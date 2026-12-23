@@ -108,7 +108,7 @@
         ]);
 
         writeJSON('localStorage', KEYS.jadwal, [
-            j(1, 'JWL-001', 'Coach Fahmi', 'Boxing Basic & Muay Thai', 'Senin', '08:00:00', '09:30:00', 12, 'Aktif'),
+            j(1, 'JWL-001', 'Coach Fahmi', 'Boxing Pro & Muay Thai', 'Senin', '08:00:00', '09:30:00', 12, 'Aktif'),
             j(2, 'JWL-002', 'Coach Dimas', 'Yoga', 'Rabu', '16:00:00', '17:30:00', 15, 'Aktif'),
             j(3, 'JWL-003', 'Coach Dina', 'HIIT', 'Jumat', '18:00:00', '19:00:00', 10, 'Penuh'),
             j(4, 'JWL-004', 'Coach Rizky', 'Muay Thai', 'Sabtu', '09:00:00', '10:30:00', 12, 'Libur')
