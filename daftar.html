@@ -115,10 +115,27 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/app.js"></script>
-  <script>
+   <script>
     (function () {
       const form = document.getElementById('register-form');
       const alerts = document.getElementById('alerts');
+
+      function readList(key) {
+        try {
+          return JSON.parse(localStorage.getItem(key) || '[]');
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function nextMemberCode(members) {
+        const maxNum = members.reduce((mx, m) => {
+          const match = String(m.kode_member || '').match(/(\d+)$/);
+          const n = match ? parseInt(match[1], 10) : 0;
+          return n > mx ? n : mx;
+        }, 0);
+        return 'MBR-' + String(maxNum + 1).padStart(3, '0');
+      }
 
       form.addEventListener('submit', function (e) {
         e.preventDefault();
@@ -133,15 +150,19 @@
         [nama, email, noHp, password, confirmPassword].forEach((el) => el.classList.remove('is-invalid'));
 
         let valid = true;
-        if (!nama.value.trim()) {
+        const namaVal = nama.value.trim();
+        const emailVal = email.value.trim().toLowerCase();
+        const hpVal = noHp.value.trim();
+
+        if (!namaVal) {
           nama.classList.add('is-invalid');
           valid = false;
         }
-        if (!email.value.trim() || !email.checkValidity()) {
+        if (!emailVal || !email.checkValidity()) {
           email.classList.add('is-invalid');
           valid = false;
         }
-        if (!noHp.value.trim()) {
+        if (!hpVal) {
           noHp.classList.add('is-invalid');
           valid = false;
         }
@@ -153,27 +174,58 @@
           confirmPassword.classList.add('is-invalid');
           valid = false;
         }
-
         if (!valid) return;
 
-        // Simpan draft pendaftaran lokal sementara (belum ada backend/auth database)
-        const pendingMembers = JSON.parse(localStorage.getItem('rangers_pending_members') || '[]');
-        pendingMembers.push({
-          nama: nama.value.trim(),
-          email: email.value.trim().toLowerCase(),
-          no_hp: noHp.value.trim(),
-          created_at: new Date().toISOString()
+        if (window.Gym && typeof Gym.seed === 'function') {
+          Gym.seed();
+        }
+
+        const existingUsers = readList('gym_users_auth');
+        const sudahAda = existingUsers.some((u) => String(u.email || '').toLowerCase() === emailVal);
+        if (sudahAda) {
+          email.classList.add('is-invalid');
+          document.getElementById('err-email').textContent = 'Email sudah terdaftar.';
+          return;
+        }
+
+        const members = readList('gym_member_gym');
+        const nextMemberId = members.reduce((mx, m) => Math.max(mx, Number(m.id) || 0), 0) + 1;
+        const kodeMember = nextMemberCode(members);
+        const now = new Date().toISOString().slice(0, 19).replace('T', ' ');
+
+        members.push({
+          id: nextMemberId,
+          kode_member: kodeMember,
+          nama_member: namaVal,
+          email: emailVal,
+          no_hp: hpVal,
+          paket_membership: 'Monthly Basic',
+          created_at: now,
+          updated_at: now
         });
-        localStorage.setItem('rangers_pending_members', JSON.stringify(pendingMembers));
+        localStorage.setItem('gym_member_gym', JSON.stringify(members));
+
+        const nextUserId = existingUsers.reduce((mx, u) => Math.max(mx, Number(u.id) || 0), 0) + 1;
+        // Simulasi lokal untuk GitHub Pages (tanpa backend).
+        existingUsers.push({
+          id: nextUserId,
+          member_id: nextMemberId,
+          nama: namaVal,
+          email: emailVal,
+          password: password.value,
+          role: 'member'
+        });
+        localStorage.setItem('gym_users_auth', JSON.stringify(existingUsers));
 
         alerts.innerHTML = `
           <div class="alert alert-success py-2 small" role="alert">
-            Pendaftaran tercatat di browser ini. Silakan lanjut ke <a href="login.html" class="alert-link">halaman login</a>.
+            Akun berhasil dibuat (${kodeMember}). Silakan <a href="login.html" class="alert-link">masuk di sini</a>.
           </div>
         `;
         form.reset();
       });
     })();
   </script>
+
 </body>
 </html>
