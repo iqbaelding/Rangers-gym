@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Daftar - Rangers Camp &amp; Boxing Gym</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <style>
+    .login-bg {
+      position: relative;
+      background-image: url('images/gym.jpg');
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
+    }
+
+    .login-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 0;
+    }
+
+    .login-bg > .container {
+      position: relative;
+      z-index: 1;
+    }
+
+    .register-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .register-link a {
+      color: #dc3545;
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .register-link a:hover {
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body class="login-bg d-flex align-items-center min-vh-100 py-4">
+  <div class="container">
+    <div class="row justify-content-center">
+      <div class="col-12 col-sm-10 col-md-6 col-lg-4">
+        <div class="card border-0 shadow-lg bg-white bg-opacity-95">
+          <div class="card-body p-4">
+            <div class="text-center mb-4">
+              <div class="fw-bold fs-4">
+                <i class="bi bi-activity text-danger me-1"></i>Rangers Camp &amp; Boxing Gym &#x1f94a;
+              </div>
+              <p class="text-muted small mb-0">Buat akun member baru</p>
+            </div>
+
+            <div id="alerts"></div>
+
+            <form id="register-form" novalidate>
+              <div class="mb-3">
+                <label for="nama" class="form-label small fw-medium">Nama Lengkap</label>
+                <input type="text" id="nama" name="nama" class="form-control" placeholder="Nama lengkap kamu" required>
+                <div class="invalid-feedback" id="err-nama">Nama wajib diisi.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="email" class="form-label small fw-medium">Email</label>
+                <input type="email" id="email" name="email" class="form-control" placeholder="nama@email.com" required>
+                <div class="invalid-feedback" id="err-email">Masukkan email yang valid.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="no_hp" class="form-label small fw-medium">No. WhatsApp / HP</label>
+                <input type="tel" id="no_hp" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx" required>
+                <div class="invalid-feedback" id="err-hp">Nomor HP wajib diisi.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="password" class="form-label small fw-medium">Password</label>
+                <input type="password" id="password" name="password" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required>
+                <div class="invalid-feedback" id="err-password">Password minimal 6 karakter.</div>
+              </div>
+
+              <div class="mb-4">
+                <label for="confirm_password" class="form-label small fw-medium">Konfirmasi Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Ulangi password" required>
+                <div class="invalid-feedback" id="err-confirm">Konfirmasi password tidak cocok.</div>
+              </div>
+
+              <button type="submit" class="btn btn-danger w-100 fw-semibold py-2">
+                Daftar Sekarang
+              </button>
+            </form>
+
+            <div class="register-link">
+              Sudah punya akun? <a href="login.html">Masuk di sini</a>
+            </div>
+
+            <div class="text-center mt-3">
+              <a href="index.html" class="small text-decoration-none text-muted">
+                &larr; Kembali ke Frontpage
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const form = document.getElementById('register-form');
+      const alerts = document.getElementById('alerts');
+
+      form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        alerts.innerHTML = '';
+
+        const nama = document.getElementById('nama');
+        const email = document.getElementById('email');
+        const noHp = document.getElementById('no_hp');
+        const password = document.getElementById('password');
+        const confirmPassword = document.getElementById('confirm_password');
+
+        [nama, email, noHp, password, confirmPassword].forEach((el) => el.classList.remove('is-invalid'));
+
+        let valid = true;
+        if (!nama.value.trim()) {
+          nama.classList.add('is-invalid');
+          valid = false;
+        }
+        if (!email.value.trim() || !email.checkValidity()) {
+          email.classList.add('is-invalid');
+          valid = false;
+        }
+        if (!noHp.value.trim()) {
+          noHp.classList.add('is-invalid');
+          valid = false;
+        }
+        if (password.value.length < 6) {
+          password.classList.add('is-invalid');
+          valid = false;
+        }
+        if (confirmPassword.value !== password.value || !confirmPassword.value) {
+          confirmPassword.classList.add('is-invalid');
+          valid = false;
+        }
+
+        if (!valid) return;
+
+        // Simpan draft pendaftaran lokal sementara (belum ada backend/auth database)
+        const pendingMembers = JSON.parse(localStorage.getItem('rangers_pending_members') || '[]');
+        pendingMembers.push({
+          nama: nama.value.trim(),
+          email: email.value.trim().toLowerCase(),
+          no_hp: noHp.value.trim(),
+          created_at: new Date().toISOString()
+        });
+        localStorage.setItem('rangers_pending_members', JSON.stringify(pendingMembers));
+
+        alerts.innerHTML = `
+          <div class="alert alert-success py-2 small" role="alert">
+            Pendaftaran tercatat di browser ini. Silakan lanjut ke <a href="login.html" class="alert-link">halaman login</a>.
+          </div>
+        `;
+        form.reset();
+      });
+    })();
+  </script>
+</body>
+</html>
