@@ -23,11 +23,27 @@
             background: rgba(15, 23, 42, 0.65);
             z-index: 0;
         }
+  .login-bg > .container {
+  position: relative;
+  z-index: 1;
+}
 
-        .login-bg > .container {
-            position: relative;
-            z-index: 1;
-        }
+.register-link {
+  text-align: center;
+  margin-top: 20px;
+  font-size: 14px;
+  color: #666;
+}
+
+.register-link a {
+  color: #dc3545;
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.register-link a:hover {
+  text-decoration: underline;
+}
     </style>
 </head>
 <body class="login-bg d-flex align-items-center min-vh-100 py-4">
@@ -76,6 +92,10 @@
                                 Masuk
                             </button>
                         </form>
+                        <div class="register-link">
+  Belum punya akun? <a href="daftar.html">Daftar di sini</a>
+</div>
+
 
                         <div class="text-center mt-3">
                             <a href="index.html" class="small text-decoration-none text-muted">
