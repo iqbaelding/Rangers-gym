@@ -35,12 +35,18 @@ body.ember-auth-bg > .container {
 }
 
 .ember-auth-card {
-  background-color: rgba(18, 21, 27, 0.56) !important;
+  background: linear-gradient(180deg, rgba(18, 21, 27, 0.36), rgba(10, 12, 16, 0.28)) !important;
   border: 1px solid var(--ember-border) !important;
   border-radius: 12px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-  backdrop-filter: blur(6px);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(4px);
 }
+
+.ember-auth-card .card-body,
+.ember-auth-card form {
+  background: transparent !important;
+}
+
 .ember-top-strip {
   height: 3px;
   background: linear-gradient(90deg, #dc3545, #ff5c6c, #7f1d1d);
