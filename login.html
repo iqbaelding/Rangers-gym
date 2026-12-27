@@ -399,6 +399,10 @@
   backdrop-filter: blur(1px) !important;
 }
 @media (max-width: 991.98px) {
+  .ember-auth-bg {
+    background-attachment: scroll !important;
+  }
+
   .ember-auth-bg .container {
     overflow-x: clip;
     padding-left: 0.75rem;
@@ -407,6 +411,19 @@
 
   .ember-side-panel .fight-card-frame {
     padding: 1.15rem;
+  }
+
+  .ember-side-panel .fight-card-frame,
+  .ember-auth-card,
+  .ember-auth-card .card-body,
+  .ember-auth-card form {
+    background: linear-gradient(180deg, rgba(14, 15, 18, 0.28), rgba(9, 10, 12, 0.22)) !important;
+    backdrop-filter: blur(2px) !important;
+  }
+
+  .fight-card-frame .border,
+  .fight-card-frame [class*="bg-"] {
+    background-color: rgba(14, 15, 18, 0.26) !important;
   }
 
   .ember-side-panel .hero-headline,
@@ -433,7 +450,7 @@
 
   <div class="container">
     <div class="row justify-content-center align-items-center g-4">
-     <div class="col-12 col-lg-6 order-2 order-lg-1 ember-side-panel pe-lg-4 mt-3 mt-lg-0">
+    <div class="col-12 col-lg-6 ember-side-panel pe-lg-4 mb-3 mb-lg-0">
         <div class="fight-card-frame">
           <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
             <span class="locker-pass-tag">
