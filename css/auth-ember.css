@@ -26,9 +26,8 @@ body.ember-auth-bg::before {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(circle at 75% 20%, rgba(220, 53, 69, 0.14), transparent 48%),
-    linear-gradient(90deg, rgba(11, 13, 16, 0.52) 0%, rgba(11, 13, 16, 0.32) 55%, rgba(11, 13, 16, 0.62) 100%);
-  z-index: 0;
+    radial-gradient(circle at 75% 20%, rgba(220, 53, 69, 0.10), transparent 52%),
+    linear-gradient(90deg, rgba(11, 13, 16, 0.26) 0%, rgba(11, 13, 16, 0.12) 55%, rgba(11, 13, 16, 0.34) 100%);
 }
 body.ember-auth-bg > .container {
   position: relative;
