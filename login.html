@@ -24,7 +24,7 @@
 
     body.ember-auth-bg {
       position: relative;
-      background: 
+      background:
         radial-gradient(circle at 24% 28%, rgba(196, 37, 41, 0.22) 0%, rgba(7, 7, 9, 0.85) 56%, #070709 100%),
         linear-gradient(135deg, rgba(158, 27, 30, 0.16), rgba(7, 7, 9, 0.94)),
         url("assets/bg-ring.jpg") center / cover no-repeat fixed var(--abyss-bg);
@@ -43,7 +43,7 @@
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     }
 
-    /* Partikel bara api (embers) */
+    /* Partikel bara api (embers) di background */
     .ember-sparks {
       position: fixed;
       inset: 0;
@@ -241,6 +241,82 @@
       font-weight: 600;
     }
 
+    /* Container Logo dengan Efek Api Bergerak */
+    .fire-badge-container {
+      position: relative;
+      display: inline-block;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    /* Api berkobar di pinggiran logo (Animated Fire Aura) */
+    .fire-badge-container::before {
+      content: "";
+      position: absolute;
+      inset: -4px -6px -2px -6px;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 40%, rgba(255, 85, 0, 0.75) 0%, rgba(196, 37, 41, 0.4) 45%, transparent 75%);
+      filter: blur(8px) contrast(1.5);
+      border-radius: 50%;
+      mix-blend-mode: screen;
+      opacity: 0.9;
+      animation: firePulse 1.8s ease-in-out infinite alternate, burn-flare 3s linear infinite;
+      pointer-events: none;
+    }
+
+    /* Lapisan lidah api bergerak tambahan */
+    .fire-badge-container::after {
+      content: "";
+      position: absolute;
+      inset: -12px -16px -4px -16px;
+      z-index: 1;
+      background: radial-gradient(circle at 50% 30%, rgba(255, 120, 0, 0.5) 0%, rgba(220, 30, 30, 0.25) 50%, transparent 80%);
+      filter: blur(12px);
+      mix-blend-mode: color-dodge;
+      opacity: 0.8;
+      transform-origin: bottom center;
+      animation: burn-flare 2.2s ease-in-out infinite alternate;
+      pointer-events: none;
+    }
+
+    .card-logo-badge {
+      position: relative;
+      z-index: 3;
+      max-height: 110px;
+      width: auto;
+      display: block;
+      filter: 
+        drop-shadow(0 0 8px rgba(255, 69, 0, 0.65))
+        drop-shadow(0 0 20px rgba(196, 37, 41, 0.5));
+      animation: logoGlow 2.5s ease-in-out infinite alternate;
+    }
+
+    /* Animasi pergerakan api & fluktuasi bara */
+    @keyframes burn-flare {
+      0% {
+        transform: scale(0.96) skewX(-2deg) translateY(2px);
+        filter: blur(8px) hue-rotate(0deg) contrast(1.4);
+      }
+      50% {
+        transform: scale(1.05) skewX(3deg) translateY(-3px);
+        filter: blur(10px) hue-rotate(15deg) contrast(1.6);
+      }
+      100% {
+        transform: scale(0.98) skewX(-3deg) translateY(1px);
+        filter: blur(7px) hue-rotate(-5deg) contrast(1.3);
+      }
+    }
+
+    @keyframes firePulse {
+      0% { opacity: 0.75; transform: scale(0.95); }
+      100% { opacity: 1; transform: scale(1.06); }
+    }
+
+    @keyframes logoGlow {
+      0% { filter: drop-shadow(0 0 6px rgba(255, 69, 0, 0.5)) drop-shadow(0 0 16px rgba(196, 37, 41, 0.4)); }
+      100% { filter: drop-shadow(0 0 12px rgba(255, 85, 0, 0.85)) drop-shadow(0 0 25px rgba(220, 30, 30, 0.6)); }
+    }
+
     .field-code-label {
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
@@ -332,11 +408,6 @@
   <div class="container">
     <div class="row justify-content-center align-items-center g-4">
       <div class="col-lg-6 d-none d-lg-block ember-side-panel pe-lg-4">
-        <!-- Logo Emblem Atas -->
-        <div class="text-center text-lg-start mb-3">
-          <img src="assets/logo-alboxing.png" alt="ALBOXING CAMP" class="img-fluid" style="max-height: 140px; filter: drop-shadow(0 0 15px rgba(196, 37, 41, 0.4));">
-        </div>
-
         <div class="fight-card-frame">
           <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
             <span class="locker-pass-tag">
@@ -387,6 +458,12 @@
             <div class="card-body p-4 p-md-5">
               <div class="text-center mb-4">
                 <div class="ember-brand-tag mb-1">ALBOXING CAMP🥊</div>
+                
+                <!-- Logo Badge Berapi Bergerak -->
+                <div class="fire-badge-container mb-2">
+                  <img src="assets/logo-alboxing.png" alt="ALBOXING CAMP" class="img-fluid card-logo-badge">
+                </div>
+
                 <div class="ember-brand-title fs-3 font-display text-white">
                   <i class="bi bi-shield-lock-fill text-ember-accent me-1"></i>Login Akun
                 </div>
