@@ -35,12 +35,12 @@ body.ember-auth-bg > .container {
 }
 
 .ember-auth-card {
-  background-color: var(--ember-card) !important;
+  background-color: rgba(18, 21, 27, 0.56) !important;
   border: 1px solid var(--ember-border) !important;
   border-radius: 12px;
-  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(6px);
 }
-
 .ember-top-strip {
   height: 3px;
   background: linear-gradient(90deg, #dc3545, #ff5c6c, #7f1d1d);
