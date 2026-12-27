@@ -1,0 +1,144 @@
+:root {
+  --ember-bg: #0b0d10;
+  --ember-card: #12151b;
+  --ember-input: #0b0d10;
+  --ember-border: rgba(220, 53, 69, 0.38);
+  --ember-red: #dc3545;
+  --ember-red-hover: #bb2d3b;
+  --ember-text: #f3f4f6;
+  --ember-muted: #9ca3af;
+}
+
+body.ember-auth-bg {
+  position: relative;
+  background-color: var(--ember-bg);
+  background-image: url('../images/gym.jpg');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--ember-text);
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+body.ember-auth-bg::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 75% 20%, rgba(220, 53, 69, 0.22), transparent 45%),
+    linear-gradient(90deg, rgba(11, 13, 16, 0.94) 0%, rgba(11, 13, 16, 0.78) 55%, rgba(11, 13, 16, 0.88) 100%);
+  z-index: 0;
+}
+
+body.ember-auth-bg > .container {
+  position: relative;
+  z-index: 1;
+}
+
+.ember-auth-card {
+  background-color: var(--ember-card) !important;
+  border: 1px solid var(--ember-border) !important;
+  border-radius: 12px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+}
+
+.ember-top-strip {
+  height: 3px;
+  background: linear-gradient(90deg, #dc3545, #ff5c6c, #7f1d1d);
+  border-radius: 12px 12px 0 0;
+}
+
+.ember-brand-tag {
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ember-red);
+  font-weight: 700;
+}
+
+.ember-brand-title {
+  color: #ffffff;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+.ember-auth-card .form-label {
+  color: #e5e7eb;
+}
+
+.ember-auth-card .form-control {
+  background-color: var(--ember-input);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #ffffff;
+}
+
+.ember-auth-card .form-control::placeholder {
+  color: #6b7280;
+}
+
+.ember-auth-card .form-control:focus {
+  background-color: var(--ember-input);
+  color: #ffffff;
+  border-color: var(--ember-red);
+  box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.22);
+}
+
+.ember-auth-card .btn-outline-secondary {
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #d1d5db;
+}
+
+.ember-auth-card .btn-outline-secondary:hover {
+  background-color: rgba(220, 53, 69, 0.18);
+  border-color: var(--ember-red);
+  color: #ffffff;
+}
+
+.ember-auth-card .btn-danger {
+  background-color: var(--ember-red);
+  border-color: var(--ember-red);
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.ember-auth-card .btn-danger:hover {
+  background-color: var(--ember-red-hover);
+  border-color: var(--ember-red-hover);
+}
+
+.ember-auth-card .text-muted,
+.ember-auth-card .register-link {
+  color: var(--ember-muted) !important;
+}
+
+.ember-auth-card .register-link a {
+  color: #ff4d5e;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.ember-auth-card .register-link a:hover {
+  text-decoration: underline;
+}
+
+.ember-side-panel h1 {
+  font-weight: 900;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.ember-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(220, 53, 69, 0.16);
+  border: 1px solid rgba(220, 53, 69, 0.4);
+  color: #ff6b7a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
