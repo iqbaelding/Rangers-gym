@@ -12,7 +12,7 @@
 body.ember-auth-bg {
   position: relative;
   background-color: var(--ember-bg);
-  background-image: url('../images/boxing-ring.jpg.jpeg');
+  background-image: url('../images/bg-ring.jpeg')
   background-size: cover;
   background-position: center;
   background-repeat: no-repeat;
@@ -26,11 +26,10 @@ body.ember-auth-bg::before {
   position: fixed;
   inset: 0;
   background:
-    radial-gradient(circle at 75% 20%, rgba(220, 53, 69, 0.22), transparent 45%),
-    linear-gradient(90deg, rgba(11, 13, 16, 0.94) 0%, rgba(11, 13, 16, 0.78) 55%, rgba(11, 13, 16, 0.88) 100%);
+    radial-gradient(circle at 75% 20%, rgba(220, 53, 69, 0.14), transparent 48%),
+    linear-gradient(90deg, rgba(11, 13, 16, 0.52) 0%, rgba(11, 13, 16, 0.32) 55%, rgba(11, 13, 16, 0.62) 100%);
   z-index: 0;
 }
-
 body.ember-auth-bg > .container {
   position: relative;
   z-index: 1;
