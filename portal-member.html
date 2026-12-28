@@ -461,7 +461,7 @@
 
         let tierFromDOM = '';
         const rootText = appRoot?.innerText || '';
-        const matchTier = rootText.match(/(VIP Camp All-Access|Annual VIP[^\n]*|Weekly Pass[^\n]*|Daily Pass[^\n]*|Monthly Basic)/i);
+        const matchTier = rootText.match(/(VIP Camp All-Access|Annual VIP[^\n]*|Monthly Pro|Weekly Pass[^\n]*|Daily Pass[^\n]*|Monthly Basic)/i);
         if (matchTier) tierFromDOM = matchTier[0].trim();
 
         const mapVal = memberEmail && tierMap[memberEmail];
@@ -470,9 +470,10 @@
 
       function getTierLevel(tierName) {
         const t = String(tierName || '').toLowerCase();
-        if (t.includes('all-access') || t.includes('vip')) return 4;
-        if (t.includes('annual')) return 3;
-        if (t.includes('weekly') || t.includes('monthly')) return 2;
+        if (t.includes('all-access') || t.includes('vip camp')) return 5;
+        if (t.includes('annual') || t.includes('vip')) return 4;
+        if (t.includes('pro')) return 3;
+        if (t.includes('monthly') || t.includes('weekly')) return 2;
         if (t.includes('daily')) return 1;
         return 2;
       }
@@ -660,7 +661,7 @@
 
         const rules = [
           { selector: '#tab-weight', minLevel: 2, label: 'Weekly Pass / Monthly Basic or higher' },
-          { selector: '#tab-training', minLevel: 3, label: 'Annual VIP / VIP Camp All-Access' }
+          { selector: '#tab-training', minLevel: 4, label: 'Annual VIP / VIP Camp All-Access' }
         ];
 
         rules.forEach((rule) => {
@@ -697,6 +698,27 @@
             delete pane.dataset.originalHtml;
           }
         });
+
+        // Fallback: sinkronkan kartu Pembayaran Terakhir dari localStorage (gym_pembayaran)
+        try {
+          const payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]');
+          const myPay = [...payments].reverse().find((p) =>
+            (memberCode !== 'ALX-MEMBER' && p.kode_member === memberCode) ||
+            (memberLabel && String(p.nama_member || '').trim().toLowerCase() === String(memberLabel).trim().toLowerCase())
+          );
+          const payCard = Array.from(document.querySelectorAll('#app-root .card, #app-root .ember-stat'))
+            .find((el) => /pembayaran terakhir/i.test(el.textContent));
+
+          if (myPay && payCard && /belum ada/i.test(payCard.textContent)) {
+            const nominalFmt = 'Rp' + Number(myPay.nominal || 0).toLocaleString('id-ID');
+            const badgeColor = /lunas|paid/i.test(myPay.status) ? 'text-success' : 'text-warning';
+            payCard.innerHTML = `
+              <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
+              <div class="fs-5 fw-bold ${badgeColor}">${myPay.status || 'Menunggu Pembayaran'}</div>
+              <div class="small text-secondary">${nominalFmt} &bull; s/d ${myPay.berlaku_sampai || '-'}</div>
+            `;
+          }
+        } catch (_) {}
 
         bindSuiteEvents();
         renderLogs();
