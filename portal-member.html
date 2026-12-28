@@ -464,6 +464,51 @@
       document.getElementById('member-tier-badge').textContent = finalTier;
       document.getElementById('hero-member-subtitle').textContent = `Welcome, ${memberLabel} (${finalTier}) — all camp tools are in the sidebar and tabs.`;
 
+      // === FEATURE GATING BY MEMBERSHIP TIER ===
+      (function applyTierAccess(tierName) {
+        const t = String(tierName || '').toLowerCase();
+
+        let level = 2; // default Monthly Basic
+        if (t.includes('daily')) level = 1;
+        else if (t.includes('weekly') || t.includes('monthly')) level = 2;
+        else if (t.includes('all-access')) level = 4;
+        else if (t.includes('vip') || t.includes('annual')) level = 3;
+
+        const rules = [
+          { selector: '#tab-weight', minLevel: 2, label: 'Weekly Pass / Monthly Basic or higher' },
+          { selector: '#tab-training', minLevel: 3, label: 'Annual VIP / VIP Camp All-Access' }
+        ];
+
+        rules.forEach((rule) => {
+          if (level >= rule.minLevel) return;
+
+          document.querySelectorAll(`[data-bs-target="${rule.selector}"], [data-open-tab="${rule.selector}"]`).forEach((btn) => {
+            if (!btn.innerHTML.includes('bi-lock')) {
+              btn.innerHTML += ' <i class="bi bi-lock-fill text-warning ms-1"></i>';
+            }
+          });
+
+          const pane = document.querySelector(rule.selector);
+          if (pane) {
+            pane.innerHTML = `
+              <div class="ember-card p-4 p-md-5 text-center">
+                <div class="mb-3">
+                  <i class="bi bi-shield-lock-fill text-danger" style="font-size: 2.5rem;"></i>
+                </div>
+                <h3 class="h5 text-white mb-2">Feature Locked</h3>
+                <p class="small text-secondary mb-3">
+                  Your current plan (<strong class="text-light">${tierName}</strong>) does not include this feature.<br>
+                  Upgrade to <strong class="text-danger">${rule.label}</strong> to unlock full access.
+                </p>
+                <a href="daftar.html" class="btn btn-danger btn-sm fw-semibold">
+                  <i class="bi bi-arrow-up-circle me-1"></i> Upgrade Membership
+                </a>
+              </div>
+            `;
+          }
+        });
+      })(finalTier);
+
       // Reliable logout (clears session keys without wiping member database)
       document.getElementById('btn-hero-logout').addEventListener('click', () => {
         if (window.Gym && window.Gym.auth && typeof window.Gym.auth.logout === 'function') {
@@ -533,6 +578,7 @@
         document.getElementById('stat-log-count').textContent = logs.length;
         document.getElementById('stat-total-rounds').textContent = logs.reduce((s, x) => s + (Number(x.rounds) || 0), 0) + ' rounds logged';
         const el = document.getElementById('training-log-list');
+        if (!el) return;
         el.innerHTML = logs.length ? logs.map((l, i) => `
           <div class="p-2 bg-black border border-secondary border-opacity-25 d-flex justify-content-between align-items-start">
             <div><strong class="text-white small">${l.type} (${l.rounds}R)</strong><div class="small text-secondary">${l.date} &bull; ${l.coach}</div>${l.notes ? `<div class="small text-light">${l.notes}</div>` : ''}</div>
@@ -543,7 +589,7 @@
           const a = getLogs(); a.splice(Number(b.dataset.del), 1); localStorage.setItem(KEYS.logs, JSON.stringify(a)); renderLogs();
         }));
       }
-      document.getElementById('training-log-form').addEventListener('submit', (e) => {
+      document.getElementById('training-log-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const a = getLogs();
         a.unshift({
@@ -557,7 +603,7 @@
         document.getElementById('log-notes').value = '';
         renderLogs();
       });
-      document.getElementById('btn-clear-logs').addEventListener('click', () => { localStorage.removeItem(KEYS.logs); renderLogs(); });
+      document.getElementById('btn-clear-logs')?.addEventListener('click', () => { localStorage.removeItem(KEYS.logs); renderLogs(); });
       renderLogs();
 
       // Weight
@@ -570,12 +616,15 @@
         const diff = Math.abs(d.current - d.target).toFixed(1);
         document.getElementById('stat-weight-class').textContent = cls;
         document.getElementById('stat-weight-diff').textContent = `${diff} kg to target`;
-        document.getElementById('w-result-class').textContent = cls;
-        document.getElementById('w-result-summary').textContent = `${d.current} kg -> ${d.target} kg`;
-        document.getElementById('w-result-bmi').textContent = `BMI: ${bmi}`;
-        document.getElementById('w-progress-bar').style.width = Math.max(10, Math.min(100, 100 - diff * 8)) + '%';
+        const wClass = document.getElementById('w-result-class');
+        if (wClass) {
+          wClass.textContent = cls;
+          document.getElementById('w-result-summary').textContent = `${d.current} kg -> ${d.target} kg`;
+          document.getElementById('w-result-bmi').textContent = `BMI: ${bmi}`;
+          document.getElementById('w-progress-bar').style.width = Math.max(10, Math.min(100, 100 - diff * 8)) + '%';
+        }
       }
-      document.getElementById('weight-form').addEventListener('submit', (e) => {
+      document.getElementById('weight-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         localStorage.setItem(KEYS.weight, JSON.stringify({ current: +document.getElementById('w-current').value, target: +document.getElementById('w-target').value, height: +document.getElementById('w-height').value }));
         renderWeight();
@@ -588,19 +637,20 @@
       function renderGear() {
         const s = getGear();
         const el = document.getElementById('gear-checklist-container');
+        if (!el) return;
         el.innerHTML = gearList.map((g, i) => `<div class="col-md-6"><label class="p-2 bg-black border border-secondary border-opacity-25 d-flex gap-2 w-100"><input type="checkbox" class="form-check-input" data-g="${i}" ${s[i] ? 'checked' : ''}><span class="small ${s[i] ? 'text-decoration-line-through text-secondary' : 'text-white'}">${g}</span></label></div>`).join('');
         el.querySelectorAll('[data-g]').forEach((cb) => cb.addEventListener('change', () => { const st = getGear(); st[cb.dataset.g] = cb.checked; localStorage.setItem(KEYS.gear, JSON.stringify(st)); renderGear(); }));
       }
-      document.getElementById('btn-reset-gear').addEventListener('click', () => { localStorage.removeItem(KEYS.gear); renderGear(); });
+      document.getElementById('btn-reset-gear')?.addEventListener('click', () => { localStorage.removeItem(KEYS.gear); renderGear(); });
       renderGear();
 
       // Profile
-      document.getElementById('profile-form').addEventListener('submit', (e) => {
+      document.getElementById('profile-form')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const nick = document.getElementById('p-nickname').value.trim();
         localStorage.setItem(KEYS.profile, JSON.stringify({ nick, wa: document.getElementById('p-emergency').value.trim() }));
         if (nick) document.getElementById('stat-member-name').textContent = nick;
-        const m = document.getElementById('profile-saved-msg'); m.classList.remove('d-none'); setTimeout(() => m.classList.add('d-none'), 2000);
+        const m = document.getElementById('profile-saved-msg'); if (m) { m.classList.remove('d-none'); setTimeout(() => m.classList.add('d-none'), 2000); }
       });
     })();
   </script>
