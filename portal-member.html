@@ -509,10 +509,6 @@
         }
       }
 
-      const tierMap = (() => {
-        try { return JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}'); } catch (_) { return {}; }
-      })();
-
       function getStoredUpgradeTier() {
         try {
           const map = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}');
@@ -542,18 +538,16 @@
         } catch (_) {}
 
         const upgradedTier = getStoredUpgradeTier();
-        const memberTier = matchedMember?.paket_membership || matchedMember?.tier || '';
+        if (upgradedTier) return upgradedTier;
 
+        const memberTier = matchedMember?.paket_membership || matchedMember?.tier || '';
         let tierFromDOM = '';
         const matchTier = (appRoot?.innerText || '').match(
           /(VIP Camp All-Access|Annual VIP[^\n]*|Monthly Pro|Weekly Pass[^\n]*|Daily Pass[^\n]*|Monthly Basic)/i
         );
         if (matchTier) tierFromDOM = matchTier[0].trim();
 
-        if (upgradedTier && getTierLevel(upgradedTier) >= getTierLevel(memberTier)) {
-          return upgradedTier;
-        }
-        return memberTier || upgradedTier || tierFromDOM || 'Monthly Basic';
+        return memberTier || tierFromDOM || 'Monthly Basic';
       }
 
       function getTierLevel(tierName) {
@@ -638,6 +632,7 @@
         const payStatus = document.getElementById('upgrade-payment-status')?.value || 'Menunggu Pembayaran';
         const nowIso = new Date().toISOString().slice(0, 10);
         const expDate = new Date(Date.now() + plan.days * 86400000).toISOString().slice(0, 10);
+        const invoiceNo = `INV-${nowIso.replace(/-/g, '')}-UPG`;
 
         let members = [];
         try { members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]'); } catch (_) {}
@@ -667,7 +662,9 @@
         try { payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]'); } catch (_) {}
         payments.push({
           id: payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1,
-          member_id: matchedMember?.id || null,
+          no_invoice: invoiceNo,
+          invoice: invoiceNo,
+          member_id: matchedMember?.id || (activeCode === 'MBR-001' ? 1 : null),
           kode_member: activeCode,
           nama_member: matchedMember?.nama_member || memberLabel,
           email: matchedMember?.email || memberEmail,
@@ -873,6 +870,40 @@
         }
       }
 
+      function syncPaymentHistoryTable(activeTier, nominal, statusText, expDate, payDate, invoiceNo) {
+        if (!appRoot) return;
+        const tables = Array.from(appRoot.querySelectorAll('table'));
+        const payTable = tables.find((t) => /invoice|riwayat pembayaran|berlaku s\/d/i.test(t.innerText)) || tables[tables.length - 1];
+        const tbody = payTable?.querySelector('tbody');
+        if (!tbody) return;
+
+        const inv = invoiceNo || `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-UPG`;
+        const nominalFmt = 'Rp' + Number(nominal || 0).toLocaleString('id-ID');
+        const tglBayar = payDate || new Date().toISOString().slice(0, 10);
+        const isPaid = /lunas|paid/i.test(statusText);
+        const badgeClass = isPaid ? 'text-bg-primary' : 'text-bg-warning';
+
+        let upgRow = tbody.querySelector('tr[data-upgrade-row="1"]');
+        if (!upgRow) {
+          upgRow = document.createElement('tr');
+          upgRow.setAttribute('data-upgrade-row', '1');
+          tbody.prepend(upgRow);
+        }
+
+        const rowSig = `${inv}|${activeTier}|${nominalFmt}|${tglBayar}|${expDate}|${statusText}`;
+        if (upgRow.dataset.rowSig === rowSig) return;
+
+        upgRow.innerHTML = `
+          <td>${inv}</td>
+          <td>${activeTier}</td>
+          <td>${nominalFmt}</td>
+          <td>${tglBayar}</td>
+          <td>${expDate}</td>
+          <td><span class="badge ${badgeClass}">${statusText}</span></td>
+        `;
+        upgRow.dataset.rowSig = rowSig;
+      }
+
       function syncPaymentCard() {
         try {
           const root = document.getElementById('app-root');
@@ -889,7 +920,7 @@
           const myPay = [...payments].reverse().find((p) =>
             (activeCode && activeCode !== 'ALX-MEMBER' && String(p.kode_member || '').toUpperCase() === activeCode) ||
             (memberEmail && String(p.email || '').trim().toLowerCase() === memberEmail) ||
-            (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
+            (nameLower && nameLower !== 'member' && String(p.nama_member || '').trim().toLowerCase() === nameLower)
           );
 
           const nominal = myPay ? Number(myPay.nominal || fallback.nominal) : fallback.nominal;
@@ -902,18 +933,29 @@
             el.children.length === 0 && /pembayaran terakhir/i.test(el.textContent.trim())
           );
           const box = labelEl?.parentElement;
-          if (!box) return;
+          if (box) {
+            const keySig = `${activeCode}|${nominalFmt}|${statusText}|${expDate}`;
+            if (box.dataset.paySig !== keySig) {
+              box.innerHTML = `
+                <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
+                <div class="fs-5 fw-bold ${badgeColor}">${nominalFmt}</div>
+                <div class="small text-secondary">${statusText} &bull; s/d ${expDate}</div>
+              `;
+              box.dataset.paySig = keySig;
+              box.setAttribute('data-pay-sig', keySig);
+            }
+          }
 
-          const keySig = `${activeCode}|${nominalFmt}|${statusText}|${expDate}`;
-          if (box.dataset.paySig === keySig) return;
-
-          box.innerHTML = `
-            <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
-            <div class="fs-5 fw-bold ${badgeColor}">${nominalFmt}</div>
-            <div class="small text-secondary">${statusText} &bull; s/d ${expDate}</div>
-          `;
-          box.dataset.paySig = keySig;
-          box.setAttribute('data-pay-sig', keySig);
+          if (myPay || getStoredUpgradeTier()) {
+            syncPaymentHistoryTable(
+              activeTier,
+              nominal,
+              statusText,
+              expDate,
+              myPay?.tanggal_bayar,
+              myPay?.no_invoice || myPay?.invoice
+            );
+          }
         } catch (_) {}
       }
 
