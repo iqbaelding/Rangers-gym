@@ -20,9 +20,38 @@
     }
 
     body[data-mode="portal"] {
-      background-color: var(--ember-bg) !important;
+      background-color: transparent !important;
       color: var(--ember-text) !important;
       margin: 0;
+      position: relative;
+    }
+
+    .video-bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background: var(--ember-bg);
+    }
+
+    .video-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.55) contrast(1.06);
+    }
+
+    .video-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 10, 12, 0.38), rgba(8, 6, 8, 0.82));
+    }
+
+    .ember-quote-hero,
+    .ember-shell {
+      position: relative;
+      z-index: 1;
     }
 
     /* Hero Quote Banner */
@@ -72,7 +101,9 @@
     .ember-sidebar {
       width: 255px;
       flex-shrink: 0;
-      background: #0d0a0d;
+      background: rgba(13, 10, 13, 0.84);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border-right: 1px solid var(--ember-border);
       padding: 1rem 0.85rem;
     }
@@ -110,11 +141,10 @@
       border-color: var(--ember-border);
     }
 
-    /* Camp Ring Status Widget in Sidebar */
     .ember-sidebar-widget {
       margin-top: 1.35rem;
       padding: 0.9rem;
-      background: linear-gradient(180deg, rgba(185, 28, 28, 0.16) 0%, rgba(13, 10, 13, 0.94) 100%);
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.18) 0%, rgba(13, 10, 13, 0.90) 100%);
       border: 1px solid var(--ember-border);
       font-size: 0.8rem;
     }
@@ -129,12 +159,11 @@
       margin-right: 6px;
     }
 
-    /* Main Area: grid halus + red ambient glow */
     .ember-main {
       flex: 1;
       min-width: 0;
       padding: 1.25rem;
-      background-color: var(--ember-bg);
+      background-color: rgba(8, 7, 9, 0.42);
       background-image:
         radial-gradient(circle at 85% 8%, rgba(220, 38, 38, 0.14), transparent 38%),
         radial-gradient(circle at 15% 85%, rgba(185, 28, 28, 0.10), transparent 42%),
@@ -144,7 +173,9 @@
     }
 
     .ember-card {
-      background: var(--ember-panel);
+      background: rgba(18, 14, 17, 0.80);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border: 1px solid var(--ember-border);
       clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
     }
@@ -152,7 +183,9 @@
     .ember-stat {
       position: relative;
       overflow: hidden;
-      background: linear-gradient(145deg, #1b1317 0%, #110c0f 100%);
+      background: linear-gradient(145deg, rgba(27, 19, 23, 0.86) 0%, rgba(17, 12, 15, 0.88) 100%);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
       border: 1px solid rgba(239, 68, 68, 0.22);
       border-left: 3px solid var(--ember-accent);
       padding: 1rem 1.1rem;
@@ -182,7 +215,6 @@
       text-align: center;
     }
 
-    /* Hide duplicate top nav/sidebar & duplicate logout inside #app-root */
     body[data-mode="portal"] #app-root > nav,
     body[data-mode="portal"] #app-root > header,
     body[data-mode="portal"] #app-root .navbar,
@@ -197,7 +229,7 @@
     body[data-mode="portal"] .card,
     body[data-mode="portal"] .bg-white,
     body[data-mode="portal"] .list-group-item {
-      background-color: var(--ember-panel) !important;
+      background-color: rgba(18, 14, 17, 0.82) !important;
       color: var(--ember-text) !important;
       border-color: var(--ember-border) !important;
     }
@@ -206,14 +238,14 @@
     body[data-mode="portal"] .table tbody,
     body[data-mode="portal"] .table tr,
     body[data-mode="portal"] .table td {
-      background-color: var(--ember-panel) !important;
+      background-color: rgba(18, 14, 17, 0.82) !important;
       color: var(--ember-text) !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
 
     body[data-mode="portal"] .table thead th,
     body[data-mode="portal"] .table-light {
-      background-color: var(--ember-panel-2) !important;
+      background-color: rgba(25, 18, 22, 0.90) !important;
       color: #fca5a5 !important;
       border-color: var(--ember-border) !important;
     }
@@ -225,7 +257,7 @@
 
     body[data-mode="portal"] .form-control,
     body[data-mode="portal"] .form-select {
-      background-color: #0d0a0c !important;
+      background-color: rgba(13, 10, 12, 0.88) !important;
       color: #f3f4f6 !important;
       border-color: rgba(255, 255, 255, 0.16) !important;
     }
@@ -259,6 +291,12 @@
   </style>
 </head>
 <body data-mode="portal">
+  <div class="video-bg-wrap" aria-hidden="true">
+    <video class="video-bg" autoplay muted loop playsinline preload="metadata">
+      <source src="images/videos.ring-bg.mp4" type="video/mp4">
+    </video>
+    <div class="video-bg-overlay"></div>
+  </div>
 
   <!-- HERO QUOTE BANNER -->
   <section class="ember-quote-hero py-4">
@@ -486,9 +524,7 @@
           <div class="small text-secondary mb-3">
             Current plan: <strong class="text-danger" id="upgrade-current-tier">Monthly Basic</strong>
           </div>
-
           <div class="row g-2 mb-3" id="upgrade-plan-list"></div>
-
           <div class="row g-2 align-items-end">
             <div class="col-md-6">
               <label for="upgrade-payment-method" class="form-label small text-light">Payment Method</label>
@@ -523,6 +559,7 @@
   <script src="js/app.js"></script>
   <script src="js/portal.js"></script>
   <script src="js/booking-sync.js"></script>
+  <script src="js/alboxing-sound.js"></script>
   <script>
     (function () {
       const BRAND = 'ALBOXING CAMP\u{1F94A}';
@@ -534,631 +571,3 @@
         { name: 'Monthly Basic', price: 300000, days: 30, level: 2, desc: 'Standard monthly classes + Weight & Target.' },
         { name: 'Monthly Pro', price: 400000, days: 30, level: 3, desc: 'Priority classes + extended conditioning.' },
         { name: 'Annual VIP (12-Month)', price: 2800000, days: 365, level: 4, desc: 'Unlocks Training & Sparring Log + priority ring.' },
-        { name: 'VIP Camp All-Access', price: 650000, days: 30, level: 5, desc: 'Full ring, sparring eligibility & all camp tools.' }
-      ];
-
-      // Level tier:
-      // 1 = Daily Pass (1-Day)
-      // 2 = Weekly Pass (7-Day) & Monthly Basic
-      // 3 = Monthly Pro
-      // 4 = Annual VIP (12-Month)
-      // 5 = VIP Camp All-Access
-      const TIER_REQUIREMENTS = {
-        '#tab-training': { minLevel: 4, label: 'Annual VIP (12-Month)' },
-        '#tab-weight':   { minLevel: 3, label: 'Monthly Pro' },
-        '#tab-gear':     { minLevel: 3, label: 'Monthly Pro' }
-      };
-
-      // Clone nav to mobile offcanvas
-      const desktopNav = document.getElementById('desktop-sidebar');
-      const mobileNav = document.getElementById('mobile-nav-clone');
-      if (desktopNav && mobileNav) mobileNav.innerHTML = desktopNav.innerHTML;
-
-      // Polesan #2: Sinkronkan kelas .active di sidebar (desktop & mobile) saat tab diklik
-      function setActiveSidebarTab(targetSelector) {
-        document.querySelectorAll('.ember-sidebar .ember-nav-link, #mobile-nav-clone .ember-nav-link').forEach((link) => {
-          const isTabMatch = targetSelector && link.getAttribute('data-open-tab') === targetSelector;
-          link.classList.toggle('active', Boolean(isTabMatch));
-        });
-      }
-
-      // Tab switcher from sidebar
-      document.querySelectorAll('[data-open-tab]').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          const target = btn.getAttribute('data-open-tab');
-          setActiveSidebarTab(target);
-          const tabTrigger = document.querySelector(`[data-bs-target="${target}"]`);
-          if (tabTrigger) bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
-          const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
-          if (oc) oc.hide();
-        });
-      });
-
-      // Sinkronkan juga kalau user klik nav-pills langsung
-      document.querySelectorAll('#memberSuiteTabs [data-bs-target]').forEach((pill) => {
-        pill.addEventListener('shown.bs.tab', (e) => {
-          setActiveSidebarTab(e.target.getAttribute('data-bs-target'));
-        });
-      });
-
-      const appRoot = document.getElementById('app-root');
-      function cleanPortalDOM() {
-        document.title = document.title.replace(/IRONPULSE|Rangers camp\s*&\s*Boxing Gym/gi, BRAND);
-        if (!appRoot) return;
-        const walker = document.createTreeWalker(appRoot, NodeFilter.SHOW_TEXT);
-        const nodes = [];
-        let n;
-        while ((n = walker.nextNode())) {
-          if (/ranger\s*camp\s*&\s*fitness|ironpulse|coach\s*rizky/i.test(n.nodeValue)) nodes.push(n);
-        }
-        nodes.forEach((node) => {
-          node.nodeValue = node.nodeValue
-            .replace(/RANGER CAMP\s*&\s*FITNESS/gi, BRAND)
-            .replace(/IRONPULSE/gi, BRAND)
-            .replace(/Coach\s*Rizky/gi, COACH);
-        });
-      }
-      cleanPortalDOM();
-
-      // Identity & membership tier
-      const authKeys = ['gym_session', 'gym_current_user', 'gym_auth_user', 'alboxing_active_user', 'alboxing_user', 'currentUser', 'loggedInUser'];
-      let memberLabel = 'Member';
-      let memberEmail = '';
-      let memberCode = 'ALX-MEMBER';
-
-      for (const k of authKeys) {
-        const raw = localStorage.getItem(k);
-        if (!raw) continue;
-        try {
-          const obj = JSON.parse(raw);
-          const userObj = obj?.user || obj;
-          memberLabel = userObj?.nama || userObj?.name || userObj?.email || memberLabel;
-          memberEmail = (userObj?.email || '').trim().toLowerCase();
-          if (userObj?.kode_member) memberCode = userObj.kode_member;
-          break;
-        } catch (_) {
-          memberLabel = raw;
-          break;
-        }
-      }
-
-      function getTierLevel(tierName) {
-        const t = String(tierName || '').toLowerCase();
-        if (t.includes('all-access') || t.includes('vip camp')) return 5;
-        if (t.includes('annual') || t.includes('vip')) return 4;
-        if (t.includes('pro')) return 3;
-        if (t.includes('monthly') || t.includes('weekly')) return 2;
-        if (t.includes('daily')) return 1;
-        return 2;
-      }
-
-      function getStoredUpgradeTier() {
-        try {
-          const map = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}');
-          if (memberEmail && map[memberEmail]) return map[memberEmail];
-          const domCode = (appRoot?.innerText || '').match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
-          const activeCode = domCode || memberCode;
-          if (activeCode && activeCode !== 'ALX-MEMBER' && map[`code:${activeCode}`]) {
-            return map[`code:${activeCode}`];
-          }
-        } catch (_) {}
-        return localStorage.getItem('alboxing_selected_tier') || '';
-      }
-
-      function detectActiveTier() {
-        let matchedMember = null;
-        try {
-          const members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]');
-          const domCode = (appRoot?.innerText || '').match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
-          const nameLower = String(memberLabel || '').trim().toLowerCase();
-          matchedMember = members.find((m) =>
-            (memberEmail && String(m.email || '').toLowerCase() === memberEmail) ||
-            (domCode && String(m.kode_member || '').toUpperCase() === domCode) ||
-            (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
-            (nameLower && nameLower !== 'member' && String(m.nama_member || '').trim().toLowerCase() === nameLower)
-          );
-          if (matchedMember?.kode_member) memberCode = matchedMember.kode_member;
-        } catch (_) {}
-
-        const upgradedTier = getStoredUpgradeTier();
-        if (upgradedTier) return upgradedTier;
-
-        const memberTier = matchedMember?.paket_membership || matchedMember?.tier || '';
-        let tierFromDOM = '';
-        const matchTier = (appRoot?.innerText || '').match(
-          /(VIP Camp All-Access|Annual VIP[^\n]*|Monthly Pro|Weekly Pass[^\n]*|Daily Pass[^\n]*|Monthly Basic)/i
-        );
-        if (matchTier) tierFromDOM = matchTier[0].trim();
-
-        return memberTier || tierFromDOM || 'Monthly Basic';
-      }
-
-      // Polesan #1: Sinkronkan KPI Bookings, Training Sessions, dan Weight Class dari localStorage
-      function syncKPIFromStorage(activeCode, activeName) {
-        const codeUpper = String(activeCode || '').trim().toUpperCase();
-        const nameLower = String(activeName || '').trim().toLowerCase();
-
-        // 1) Active Bookings (cek beberapa kemungkinan key localStorage)
-        let bookingCount = 0;
-        const bookingKeys = ['alboxing_bookings', 'gym_bookings', 'booking_kelas', 'member_bookings'];
-        for (const key of bookingKeys) {
-          try {
-            const raw = JSON.parse(localStorage.getItem(key) || 'null');
-            if (!Array.isArray(raw)) continue;
-            const filtered = raw.filter((b) => {
-              if (!b || typeof b !== 'object') return false;
-              const bCode = String(b.kode_member || b.memberCode || '').toUpperCase();
-              const bEmail = String(b.email || '').toLowerCase();
-              const bName = String(b.nama_member || b.member_name || '').trim().toLowerCase();
-              if (!bCode && !bEmail && !bName) return true;
-              return (codeUpper && bCode === codeUpper) ||
-                (memberEmail && bEmail === memberEmail) ||
-                (nameLower && bName === nameLower);
-            });
-            bookingCount = filtered.length;
-            if (bookingCount > 0) break;
-          } catch (_) {}
-        }
-        const bookingEl = document.getElementById('stat-booking-count');
-        if (bookingEl) bookingEl.textContent = String(bookingCount);
-
-        // 2) Training Sessions & Total Rounds
-        let logCount = 0;
-        let totalRounds = 0;
-        try {
-          const logs = JSON.parse(localStorage.getItem('alboxing_training_logs') || '[]');
-          if (Array.isArray(logs)) {
-            logCount = logs.length;
-            totalRounds = logs.reduce((sum, item) => sum + (Number(item?.rounds) || 0), 0);
-          }
-        } catch (_) {}
-        const logCountEl = document.getElementById('stat-log-count');
-        const totalRoundsEl = document.getElementById('stat-total-rounds');
-        if (logCountEl) logCountEl.textContent = String(logCount);
-        if (totalRoundsEl) totalRoundsEl.textContent = `${totalRounds} rounds logged`;
-
-        // 3) Weight Class & Target Diff
-        try {
-          const weightProfile = JSON.parse(localStorage.getItem('alboxing_weight_profile') || 'null');
-          const classEl = document.getElementById('stat-weight-class');
-          const diffEl = document.getElementById('stat-weight-diff');
-          if (weightProfile && classEl && diffEl) {
-            if (weightProfile.weightClass) classEl.textContent = weightProfile.weightClass;
-            const cur = Number(weightProfile.current);
-            const tgt = Number(weightProfile.target);
-            if (!Number.isNaN(cur) && !Number.isNaN(tgt)) {
-              const diff = (cur - tgt).toFixed(1);
-              diffEl.textContent = Number(diff) > 0 ? `${diff} kg to cut` : `${Math.abs(Number(diff))} kg to gain`;
-            }
-          }
-        } catch (_) {}
-      }
-
-      function applyTierLocks() {
-        const activeTier = detectActiveTier();
-        const level = getTierLevel(activeTier);
-
-        Object.entries(TIER_REQUIREMENTS).forEach(([selector, req]) => {
-          const pane = document.querySelector(selector);
-          if (!pane) return;
-
-          const locked = level < req.minLevel;
-
-          document.querySelectorAll(`[data-bs-target="${selector}"], [data-open-tab="${selector}"]`).forEach((btn) => {
-            btn.classList.toggle('opacity-50', locked);
-            let lockIcon = btn.querySelector('.tier-lock-badge');
-            if (locked && !lockIcon) {
-              lockIcon = document.createElement('i');
-              lockIcon.className = 'bi bi-lock-fill ms-1 small text-warning tier-lock-badge';
-              btn.appendChild(lockIcon);
-            } else if (!locked && lockIcon) {
-              lockIcon.remove();
-            }
-          });
-
-          const originalContent = pane.querySelectorAll(':scope > *:not(.ember-tier-lock)');
-          originalContent.forEach((el) => {
-            el.style.display = locked ? 'none' : '';
-          });
-
-          let overlay = pane.querySelector('.ember-tier-lock');
-          if (locked && !overlay) {
-            overlay = document.createElement('div');
-            overlay.className = 'ember-card p-4 p-md-5 text-center ember-tier-lock';
-            overlay.innerHTML = `
-              <i class="bi bi-lock-fill fs-1 text-danger d-block mb-2"></i>
-              <div class="ember-kicker mb-1">Feature Locked // ${activeTier}</div>
-              <h3 class="h5 text-white mb-2">Upgrade to ${req.label}</h3>
-              <p class="small text-secondary mb-3">
-                Fitur ini terkunci untuk paket <strong>${activeTier}</strong> ke bawah.
-                Upgrade membership untuk membuka akses penuh.
-              </p>
-              <button type="button" class="btn btn-danger btn-sm fw-semibold" data-open-upgrade>
-                <i class="bi bi-arrow-up-circle me-1"></i> Upgrade Membership
-              </button>
-            `;
-            pane.prepend(overlay);
-          } else if (!locked && overlay) {
-            overlay.remove();
-          }
-        });
-      }
-
-      function readPaymentsFromStorage() {
-        const keys = ['gym_pembayaran', 'alboxing_payments', 'pembayaran_gym'];
-        for (const key of keys) {
-          try {
-            const raw = JSON.parse(localStorage.getItem(key) || 'null');
-            if (Array.isArray(raw) && raw.length) return raw;
-          } catch (_) {}
-        }
-        return [];
-      }
-
-      function syncPaymentFallbackStrong(activeCode, activeName, activeTier) {
-        if (!appRoot) return;
-        const payments = readPaymentsFromStorage();
-        const nameLower = String(activeName || '').trim().toLowerCase();
-        const codeUpper = String(activeCode || '').trim().toUpperCase();
-
-        let matched = payments.filter((p) =>
-          (codeUpper && String(p.kode_member || '').toUpperCase() === codeUpper) ||
-          (memberEmail && String(p.email || '').toLowerCase() === memberEmail) ||
-          (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
-        );
-
-        if (!matched.length && payments.length === 1) {
-          matched = payments;
-        }
-
-        let domLastPaymentText = '';
-        appRoot.querySelectorAll('*').forEach((el) => {
-          if (el.children.length === 0 && /rp\s*[\d.,]+/i.test(el.textContent.trim())) {
-            const parentText = el.parentElement?.innerText || '';
-            if (/pembayaran terakhir/i.test(parentText)) {
-              domLastPaymentText = el.textContent.trim();
-            }
-          }
-        });
-
-        if (matched.length) {
-          const latest = matched[matched.length - 1];
-          const nominalNum = Number(String(latest.nominal ?? '').replace(/[^\d]/g, '')) || 0;
-          const nominalFmt = `Rp${nominalNum.toLocaleString('id-ID')}`;
-
-          appRoot.querySelectorAll('*').forEach((el) => {
-            if (el.children.length === 0 && /^belum ada$/i.test(el.textContent.trim())) {
-              const parentText = el.parentElement?.innerText || '';
-              if (/pembayaran terakhir/i.test(parentText) && nominalNum > 0) {
-                el.textContent = nominalFmt;
-              }
-            }
-          });
-        }
-
-        const tables = Array.from(appRoot.querySelectorAll('table'));
-        const payTable = tables.find((t) => /invoice/i.test(t.innerText) && /nominal/i.test(t.innerText));
-        if (!payTable) return;
-
-        const tbody = payTable.querySelector('tbody');
-        if (!tbody) return;
-
-        if (matched.length) {
-          const nextSig = matched.map((p) => `${p.no_invoice || p.invoice || ''}|${p.nominal}|${p.status}`).join('~');
-          if (tbody.dataset.paySig === nextSig) return;
-          tbody.dataset.paySig = nextSig;
-          tbody.innerHTML = matched.slice().reverse().map((p) => {
-            const amt = Number(String(p.nominal ?? '').replace(/[^\d]/g, '')) || 0;
-            const isPaid = /lunas|paid/i.test(String(p.status || ''));
-            return `
-              <tr>
-                <td>${p.no_invoice || p.invoice || '-'}</td>
-                <td>${p.paket_membership || p.paket || activeTier || '-'}</td>
-                <td>Rp${amt.toLocaleString('id-ID')}</td>
-                <td>${p.tanggal_bayar || p.tanggal || '-'}</td>
-                <td>${p.berlaku_sampai || '-'}</td>
-                <td><span class="badge text-bg-${isPaid ? 'success' : 'warning'}">${p.status || 'Menunggu'}</span></td>
-              </tr>
-            `;
-          }).join('');
-        } else if (domLastPaymentText && /belum ada catatan pembayaran/i.test(tbody.innerText)) {
-          const sig = `dom:${codeUpper}:${domLastPaymentText}`;
-          if (tbody.dataset.paySig === sig) return;
-          tbody.dataset.paySig = sig;
-          tbody.innerHTML = `
-            <tr>
-              <td>${codeUpper || 'INV-SYNC'}</td>
-              <td>${activeTier || 'Monthly Basic'}</td>
-              <td>${domLastPaymentText}</td>
-              <td>-</td>
-              <td>-</td>
-              <td><span class="badge text-bg-success">Tercatat</span></td>
-            </tr>
-          `;
-        }
-      }
-
-      // Filter tabel "Cek Jadwal Trainer" berdasarkan dropdown hari & tombol Filter
-      function applyTrainerScheduleFilter() {
-        if (!appRoot) return;
-        const tables = Array.from(appRoot.querySelectorAll('table'));
-        const scheduleTable = tables.find((t) => /trainer/i.test(t.innerText) && /hari/i.test(t.innerText));
-        if (!scheduleTable) return;
-
-        const card = scheduleTable.closest('.card, .ember-card') || scheduleTable.parentElement;
-        const daySelect = card?.querySelector('select');
-        if (!daySelect) return;
-
-        const rawVal = String(daySelect.value || '').trim().toLowerCase();
-        const showAll = !rawVal || rawVal === 'all' || rawVal.includes('semua') || rawVal.includes('setiap');
-
-        const rows = Array.from(scheduleTable.querySelectorAll('tbody tr'));
-        rows.forEach((tr) => {
-          if (tr.classList.contains('empty-filter-row')) return;
-          const rowText = tr.innerText.toLowerCase();
-          const match = showAll || rowText.includes(rawVal);
-          tr.style.display = match ? '' : 'none';
-        });
-
-        const tbody = scheduleTable.querySelector('tbody');
-        if (!tbody) return;
-        const visibleCount = rows.filter((r) => !r.classList.contains('empty-filter-row') && r.style.display !== 'none').length;
-        let emptyRow = tbody.querySelector('.empty-filter-row');
-
-        if (visibleCount === 0) {
-          if (!emptyRow) {
-            emptyRow = document.createElement('tr');
-            emptyRow.className = 'empty-filter-row';
-            emptyRow.innerHTML = `<td colspan="6" class="text-center text-secondary py-3">Tidak ada jadwal trainer untuk hari <strong>${daySelect.options[daySelect.selectedIndex]?.text || rawVal}</strong>.</td>`;
-            tbody.appendChild(emptyRow);
-          }
-        } else if (emptyRow) {
-          emptyRow.remove();
-        }
-      }
-
-      appRoot?.addEventListener('change', (e) => {
-        if (e.target.matches('select')) applyTrainerScheduleFilter();
-      });
-
-      appRoot?.addEventListener('click', (e) => {
-        const btn = e.target.closest('button');
-        if (btn && /filter/i.test(btn.textContent || '')) {
-          e.preventDefault();
-          applyTrainerScheduleFilter();
-        }
-      });
-
-      // Polesan #3: Reset state signature jika akun / kode member berganti
-      let lastSyncedMemberKey = '';
-      function resetAccountStateIfChanged(activeCode, activeName) {
-        const nextKey = `${String(activeCode || '').toUpperCase()}|${String(activeName || '').trim().toLowerCase()}`;
-        if (lastSyncedMemberKey && lastSyncedMemberKey !== nextKey) {
-          document.querySelectorAll('[data-pay-sig]').forEach((el) => delete el.dataset.paySig);
-        }
-        lastSyncedMemberKey = nextKey;
-      }
-
-      function syncHeaderAndKPI() {
-        cleanPortalDOM();
-        const rootText = appRoot?.innerText || '';
-        const domCode = rootText.match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
-        const haloMatch = rootText.match(/Halo,\s*([^\n—]+)/i);
-        const activeName = (haloMatch?.[1] || memberLabel || 'Member').trim();
-        const activeCode = domCode || memberCode;
-        const activeTier = detectActiveTier();
-
-        resetAccountStateIfChanged(activeCode, activeName);
-
-        document.getElementById('stat-member-name').textContent = activeName;
-        document.getElementById('stat-member-code').textContent = activeCode;
-        document.getElementById('member-tier-badge').textContent = activeTier;
-        document.getElementById('hero-member-subtitle').textContent =
-          `Welcome, ${activeName} (${activeTier}) — all camp tools are in the sidebar and tabs.`;
-
-        const bookingsList = document.getElementById('member-bookings-list');
-        if (bookingsList && !bookingsList.children.length) {
-          bookingsList.innerHTML = `
-            <div class="col-12">
-              <div class="ember-empty-state">
-                <i class="bi bi-calendar2-plus fs-2 text-danger d-block mb-2"></i>
-                <div class="fw-semibold text-white mb-1">No active class bookings yet</div>
-                <div class="small text-secondary mb-3">Book a bag work, mitt, or sparring session to sync it here.</div>
-                <a href="jadwal.html" class="btn btn-outline-danger btn-sm">Open Schedule</a>
-              </div>
-            </div>
-          `;
-        }
-
-        syncKPIFromStorage(activeCode, activeName);
-        applyTierLocks();
-        syncPaymentFallbackStrong(activeCode, activeName, activeTier);
-        applyTrainerScheduleFilter();
-      }
-
-      let syncTimer = null;
-      function scheduleSync() {
-        clearTimeout(syncTimer);
-        syncTimer = setTimeout(syncHeaderAndKPI, 60);
-      }
-
-      syncHeaderAndKPI();
-      if (appRoot) {
-        new MutationObserver(scheduleSync).observe(appRoot, { childList: true, subtree: true });
-      }
-
-      // Upgrade modal logic
-      let selectedUpgradePlan = 'Annual VIP (12-Month)';
-      const upgradeModalEl = document.getElementById('upgradeMembershipModal');
-      const upgradeModal = upgradeModalEl ? bootstrap.Modal.getOrCreateInstance(upgradeModalEl) : null;
-      const methodSelect = document.getElementById('upgrade-payment-method');
-      const statusSelect = document.getElementById('upgrade-payment-status');
-      const paymentBox = document.getElementById('upgrade-payment-box');
-
-      function renderPaymentJokeBox(confirmed) {
-        if (!paymentBox || !methodSelect) return;
-        const method = methodSelect.value || 'Transfer Bank';
-        paymentBox.innerHTML = `
-          <div class="ember-free-box">
-            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
-              <span class="ember-kicker">CAMP PASS // ${method}</span>
-              <span class="badge text-bg-${confirmed ? 'success' : 'danger'}">${confirmed ? 'Lunas' : 'Gratis'}</span>
-            </div>
-            <div class="fw-bold text-white mb-1">udahlah buat kamu mah gratis :v</div>
-            <div class="small text-secondary mb-3">
-              Bukan bank, bukan QRIS — jalur VIP camp langsung beres tanpa tagihan.
-            </div>
-            <button type="button" class="btn btn-danger btn-sm fw-semibold" id="btn-upgrade-free-ok">
-              <i class="bi bi-check2-circle me-1"></i> Oke
-            </button>
-          </div>
-        `;
-
-        document.getElementById('btn-upgrade-free-ok')?.addEventListener('click', () => {
-          if (statusSelect) statusSelect.value = 'Lunas';
-          renderPaymentJokeBox(true);
-          document.getElementById('btn-confirm-upgrade')?.click();
-        });
-      }
-
-      methodSelect?.addEventListener('change', () => renderPaymentJokeBox(false));
-      upgradeModalEl?.addEventListener('shown.bs.modal', () => renderPaymentJokeBox(false));
-
-      function openUpgradeModal(recommendedPlan) {
-        const activeTier = detectActiveTier();
-        document.getElementById('upgrade-current-tier').textContent = activeTier;
-        document.getElementById('upgrade-feedback').innerHTML = '';
-
-        selectedUpgradePlan = recommendedPlan || (
-          TIER_CATALOG.some((p) => p.name.toLowerCase() === activeTier.toLowerCase())
-            ? activeTier
-            : 'Annual VIP (12-Month)'
-        );
-
-        const listEl = document.getElementById('upgrade-plan-list');
-        if (listEl) {
-          listEl.innerHTML = TIER_CATALOG.map((plan) => {
-            const isActive = plan.name.toLowerCase() === selectedUpgradePlan.toLowerCase();
-            return `
-              <div class="col-md-6">
-                <div class="ember-plan-option ${isActive ? 'active' : ''}" data-plan="${plan.name}">
-                  <div class="d-flex justify-content-between align-items-center">
-                    <strong class="text-white small">${plan.name}</strong>
-                    <span class="badge text-bg-danger">Rp${plan.price.toLocaleString('id-ID')}</span>
-                  </div>
-                  <div class="small text-secondary mt-1">${plan.desc} (${plan.days} days)</div>
-                </div>
-              </div>
-            `;
-          }).join('');
-
-          listEl.querySelectorAll('.ember-plan-option').forEach((card) => {
-            card.addEventListener('click', () => {
-              selectedUpgradePlan = card.dataset.plan;
-              listEl.querySelectorAll('.ember-plan-option').forEach((c) => c.classList.remove('active'));
-              card.classList.add('active');
-            });
-          });
-        }
-
-        renderPaymentJokeBox(false);
-        if (upgradeModal) upgradeModal.show();
-      }
-
-      document.addEventListener('click', (e) => {
-        if (e.target.closest('[data-open-upgrade]')) {
-          e.preventDefault();
-          const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
-          if (oc) oc.hide();
-          openUpgradeModal('Annual VIP (12-Month)');
-        }
-      });
-
-      document.getElementById('btn-confirm-upgrade')?.addEventListener('click', () => {
-        const plan = TIER_CATALOG.find((p) => p.name === selectedUpgradePlan) || TIER_CATALOG[4];
-        const payMethod = document.getElementById('upgrade-payment-method')?.value || 'Transfer Bank';
-        const payStatus = document.getElementById('upgrade-payment-status')?.value || 'Menunggu Pembayaran';
-        const nowIso = new Date().toISOString().slice(0, 10);
-        const expDate = new Date(Date.now() + plan.days * 86400000).toISOString().slice(0, 10);
-        const invoiceNo = `INV-${nowIso.replace(/-/g, '')}-UPG`;
-
-        let members = [];
-        try { members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]'); } catch (_) {}
-        const domCode = (appRoot?.innerText || '').match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
-        const nameLower = String(memberLabel || '').trim().toLowerCase();
-        const matchedMember = members.find((m) =>
-          (memberEmail && String(m.email || '').trim().toLowerCase() === memberEmail) ||
-          (domCode && String(m.kode_member || '').toUpperCase() === domCode) ||
-          (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
-          (nameLower && nameLower !== 'member' && String(m.nama_member || '').trim().toLowerCase() === nameLower)
-        );
-        if (matchedMember) {
-          matchedMember.paket_membership = plan.name;
-          matchedMember.updated_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
-          localStorage.setItem('gym_member_gym', JSON.stringify(members));
-        }
-
-        let map = {};
-        try { map = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}'); } catch (_) {}
-        if (memberEmail) map[memberEmail] = plan.name;
-        const activeCode = matchedMember?.kode_member || domCode || memberCode;
-        if (activeCode && activeCode !== 'ALX-MEMBER') map[`code:${activeCode}`] = plan.name;
-        localStorage.setItem('alboxing_user_tiers', JSON.stringify(map));
-        localStorage.setItem('alboxing_selected_tier', plan.name);
-
-        let payments = [];
-        try { payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]'); } catch (_) {}
-        payments.push({
-          id: payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1,
-          no_invoice: invoiceNo,
-          invoice: invoiceNo,
-          member_id: matchedMember?.id || (activeCode === 'MBR-001' ? 1 : null),
-          kode_member: activeCode,
-          nama_member: matchedMember?.nama_member || memberLabel,
-          email: matchedMember?.email || memberEmail,
-          paket_membership: plan.name,
-          metode_bayar: payMethod,
-          nominal: plan.price,
-          status: payStatus,
-          tanggal_bayar: nowIso,
-          berlaku_sampai: expDate
-        });
-        localStorage.setItem('gym_pembayaran', JSON.stringify(payments));
-
-        document.querySelectorAll('[data-pay-sig]').forEach((el) => delete el.dataset.paySig);
-        syncHeaderAndKPI();
-        document.getElementById('upgrade-feedback').innerHTML = `
-          <div class="alert alert-success py-2 small mb-0">
-            Updated to <strong>${plan.name}</strong> (Rp${plan.price.toLocaleString('id-ID')} • ${payStatus}).
-          </div>
-        `;
-      });
-
-      // Logout handler untuk tombol di hero banner (dengan konfirmasi singkat)
-      document.getElementById('btn-hero-logout')?.addEventListener('click', (e) => {
-        e.preventDefault();
-        if (!window.confirm('Logout dari akun member ALBOXING CAMP?')) return;
-
-        if (typeof window.logoutMember === 'function') {
-          window.logoutMember();
-          return;
-        }
-        if (typeof window.logout === 'function') {
-          window.logout();
-          return;
-        }
-
-        const legacyLogout = appRoot?.querySelector('button[id*="logout"], a[id*="logout"], .btn-logout');
-        if (legacyLogout) {
-          legacyLogout.click();
-          return;
-        }
-
-        authKeys.forEach((k) => localStorage.removeItem(k));
-        window.location.href = 'daftar.html';
-      });
-    })();
-  </script>
-  <script src="js/alboxing-sound.js"></script>
-</body>
-</html>
