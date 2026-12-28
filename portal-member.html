@@ -661,65 +661,36 @@
 
       function syncPaymentCard() {
         try {
+          const activeTier = detectActiveTier();
+          const fallback = getTierPriceFallback(activeTier);
           const payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]');
-          const members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]');
           const nameLower = String(memberLabel || '').trim().toLowerCase();
 
-          const matchedMember = members.find((m) =>
-            (memberEmail && String(m.email || '').trim().toLowerCase() === memberEmail) ||
-            (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
-            (nameLower && String(m.nama_member || '').trim().toLowerCase() === nameLower)
-          );
-
-          let myPay = [...payments].reverse().find((p) =>
-            (matchedMember && Number(p.member_id) === Number(matchedMember.id)) ||
+          const myPay = [...payments].reverse().find((p) =>
             (memberEmail && String(p.email || '').trim().toLowerCase() === memberEmail) ||
             (memberCode !== 'ALX-MEMBER' && p.kode_member === memberCode) ||
             (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
           );
 
-          const activeTier = detectActiveTier();
-          if (!myPay && matchedMember) {
-            const fallback = getTierPriceFallback(activeTier);
-            const today = new Date().toISOString().slice(0, 10);
-            const expDate = new Date(Date.now() + fallback.days * 86400000).toISOString().slice(0, 10);
-            myPay = {
-              id: payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1,
-              member_id: matchedMember.id,
-              kode_member: matchedMember.kode_member || memberCode,
-              nama_member: matchedMember.nama_member || memberLabel,
-              email: matchedMember.email || memberEmail,
-              paket_membership: activeTier,
-              metode_bayar: 'Transfer Bank',
-              nominal: fallback.nominal,
-              status: 'Menunggu Pembayaran',
-              tanggal_bayar: today,
-              berlaku_sampai: expDate
-            };
-            payments.push(myPay);
-            localStorage.setItem('gym_pembayaran', JSON.stringify(payments));
-          }
-
-          if (!myPay) return;
-
-          const nominalFmt = 'Rp' + Number(myPay.nominal || 0).toLocaleString('id-ID');
-          const statusText = myPay.status || 'Menunggu Pembayaran';
+          const nominal = myPay ? Number(myPay.nominal || fallback.nominal) : fallback.nominal;
+          const statusText = myPay?.status || 'Menunggu Pembayaran';
+          const nominalFmt = 'Rp' + nominal.toLocaleString('id-ID');
           const badgeColor = /lunas|paid/i.test(statusText) ? 'text-success' : 'text-warning';
-          const extra = [
-            nominalFmt,
-            myPay.metode_bayar,
-            myPay.berlaku_sampai ? `s/d ${myPay.berlaku_sampai}` : ''
-          ].filter(Boolean).join(' • ');
+          const expDate = myPay?.berlaku_sampai || new Date(Date.now() + fallback.days * 86400000).toISOString().slice(0, 10);
 
-          const candidates = Array.from(document.querySelectorAll('#app-root .card, #app-root .ember-stat, #app-root [class*="card"], #app-root > div > div'))
-            .filter((el) => /pembayaran terakhir/i.test(el.textContent));
+          const root = document.getElementById('app-root');
+          if (!root) return;
 
-          const payCard = candidates.sort((a, b) => a.textContent.length - b.textContent.length)[0];
-          if (payCard) {
-            payCard.innerHTML = `
+          const allEls = Array.from(root.querySelectorAll('div, p, span, h5, h6'));
+          const labelEl = allEls.find((el) =>
+            el.children.length === 0 && /pembayaran terakhir/i.test(el.textContent.trim())
+          );
+
+          if (labelEl && labelEl.parentElement) {
+            labelEl.parentElement.innerHTML = `
               <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
-              <div class="fs-5 fw-bold ${badgeColor}">${statusText}</div>
-              <div class="small text-secondary">${extra}</div>
+              <div class="fs-5 fw-bold ${badgeColor}">${nominalFmt}</div>
+              <div class="small text-secondary">${statusText} &bull; s/d ${expDate}</div>
             `;
           }
         } catch (_) {}
