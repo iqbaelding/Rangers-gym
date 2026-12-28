@@ -13,7 +13,7 @@
   <style>
     :root {
       --abyss-bg: #070709;
-      --steel-surface: rgba(14, 14, 18, 0.92);
+      --steel-surface: rgba(14, 14, 18, 0.86);
       --steel-border: rgba(255, 255, 255, 0.14);
       --ember-base: #9E1B1E;
       --ember-hover: #C42529;
@@ -22,14 +22,31 @@
       --muted-steel: #9C9FA6;
     }
 
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+    }
+
     body.ember-auth-bg {
       position: relative;
-      background:
-        radial-gradient(circle at 24% 28%, rgba(196, 37, 41, 0.22) 0%, rgba(7, 7, 9, 0.85) 56%, #070709 100%),
-        linear-gradient(135deg, rgba(158, 27, 30, 0.16), rgba(7, 7, 9, 0.94)),
-     url("images/bg-ring.jpeg") center / cover no-repeat fixed var(--abyss-bg);
+      background-color: var(--abyss-bg) !important;
       color: var(--bone-text);
-      overflow-x: hidden;
+      isolation: isolate;
+    }
+
+    /* Layer Background Gambar + Gradasi (100% kompatibel di HP & Laptop) */
+    body.ember-auth-bg::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(circle at 24% 28%, rgba(196, 37, 41, 0.22) 0%, rgba(7, 7, 9, 0.72) 56%, rgba(7, 7, 9, 0.92) 100%),
+        linear-gradient(135deg, rgba(158, 27, 30, 0.16), rgba(7, 7, 9, 0.82)),
+        url("images/bg-ring.jpeg") center center / cover no-repeat var(--abyss-bg);
+      transform: translateZ(0);
     }
 
     /* Film grain tipis agar terasa gritty & mahal */
@@ -37,7 +54,7 @@
       content: "";
       position: fixed;
       inset: 0;
-      z-index: 0;
+      z-index: -1;
       pointer-events: none;
       opacity: 0.065;
       background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
@@ -96,18 +113,19 @@
     }
 
     /* Frame kiri dengan sudut crosshair merah */
-.fight-card-frame {
-  position: relative;
-  padding: 1.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: linear-gradient(180deg, rgba(14, 15, 18, 0.30), rgba(9, 10, 12, 0.24)) !important;
-  backdrop-filter: blur(2px);
-}
+    .fight-card-frame {
+      position: relative;
+      padding: 1.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      background: linear-gradient(180deg, rgba(14, 15, 18, 0.34), rgba(9, 10, 12, 0.28)) !important;
+      backdrop-filter: blur(3px);
+      -webkit-backdrop-filter: blur(3px);
+    }
 
-.fight-card-frame .border,
-.fight-card-frame [class*="bg-"] {
-  background-color: rgba(14, 15, 18, 0.28) !important;
-}
+    .fight-card-frame .border,
+    .fight-card-frame [class*="bg-"] {
+      background-color: rgba(14, 15, 18, 0.28) !important;
+    }
 
     .fight-card-frame::before,
     .fight-card-frame::after {
@@ -164,6 +182,7 @@
       border: 1px solid rgba(255, 255, 255, 0.11);
       border-left: 2px solid var(--ember-base);
       backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
       transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
     }
 
@@ -200,6 +219,7 @@
     /* Kartu login dengan sudut chamfered (terpotong 45 derajat) & efek logam gelap */
     .chamfer-shell {
       position: relative;
+      width: 100%;
       padding: 2px;
       background: linear-gradient(155deg, rgba(196, 37, 41, 0.85), rgba(255, 255, 255, 0.14) 38%, rgba(255, 255, 255, 0.06) 70%, rgba(196, 37, 41, 0.75));
       clip-path: polygon(22px 0, calc(100% - 22px) 0, 100% 22px, 100% calc(100% - 22px), calc(100% - 22px) 100%, 22px 100%, 0 calc(100% - 22px), 0 22px);
@@ -216,11 +236,17 @@
           transparent 2px,
           transparent 6px
         ),
-        var(--steel-surface) !important;
+        rgba(14, 15, 18, 0.72) !important;
       border: none !important;
       border-radius: 0 !important;
       clip-path: polygon(21px 0, calc(100% - 21px) 0, 100% 21px, 100% calc(100% - 21px), calc(100% - 21px) 100%, 21px 100%, 0 calc(100% - 21px), 0 21px);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .ember-auth-card .card-body,
+    .ember-auth-card form {
+      background: transparent !important;
     }
 
     .ember-top-strip {
@@ -245,7 +271,6 @@
       padding: 12px;
     }
 
-    /* Api berkobar di pinggiran logo (Animated Fire Aura) */
     .fire-badge-container::before {
       content: "";
       position: absolute;
@@ -260,7 +285,6 @@
       pointer-events: none;
     }
 
-    /* Lapisan lidah api bergerak tambahan */
     .fire-badge-container::after {
       content: "";
       position: absolute;
@@ -281,13 +305,12 @@
       max-height: 110px;
       width: auto;
       display: block;
-      filter: 
+      filter:
         drop-shadow(0 0 8px rgba(255, 69, 0, 0.65))
         drop-shadow(0 0 20px rgba(196, 37, 41, 0.5));
       animation: logoGlow 2.5s ease-in-out infinite alternate;
     }
 
-    /* Animasi pergerakan api & fluktuasi bara */
     @keyframes burn-flare {
       0% {
         transform: scale(0.96) skewX(-2deg) translateY(2px);
@@ -354,7 +377,6 @@
       background-color: rgba(158, 27, 30, 0.28);
     }
 
-    /* Tombol bevel metalik + glow merah menyala saat hover */
     .btn-mech-ember {
       position: relative;
       background: linear-gradient(180deg, #B52226 0%, #7F1518 100%);
@@ -392,53 +414,70 @@
       font-size: 0.74rem;
       color: var(--muted-steel);
     }
-.ember-auth-card,
-.ember-auth-card .card-body,
-.ember-auth-card form {
-  background: linear-gradient(180deg, rgba(18, 21, 27, 0.14), rgba(10, 12, 16, 0.10)) !important;
-  backdrop-filter: blur(1px) !important;
-}
-@media (max-width: 991.98px) {
-  .ember-auth-bg {
-    background-attachment: scroll !important;
-  }
 
-  .ember-auth-bg .container {
-    overflow-x: clip;
-    padding-left: 0.75rem;
-    padding-right: 0.75rem;
-  }
+    /* Penyesuaian Mobile agar identik & proporsional dengan Laptop */
+    @media (max-width: 991.98px) {
+      body.ember-auth-bg {
+        padding-top: 1.25rem !important;
+        padding-bottom: 1.75rem !important;
+        align-items: flex-start !important;
+      }
 
-  .ember-side-panel .fight-card-frame {
-    padding: 1.15rem;
-  }
+      body.ember-auth-bg::before {
+        background-position: 50% 18%;
+      }
 
-  .ember-side-panel .fight-card-frame,
-  .ember-auth-card,
-  .ember-auth-card .card-body,
-  .ember-auth-card form {
-    background: linear-gradient(180deg, rgba(14, 15, 18, 0.28), rgba(9, 10, 12, 0.22)) !important;
-    backdrop-filter: blur(2px) !important;
-  }
+      .ember-auth-bg > .container {
+        width: 100%;
+        max-width: 100%;
+        padding-left: 1rem;
+        padding-right: 1rem;
+      }
 
-  .fight-card-frame .border,
-  .fight-card-frame [class*="bg-"] {
-    background-color: rgba(14, 15, 18, 0.26) !important;
-  }
+      .ember-side-panel {
+        margin-bottom: 0.5rem !important;
+      }
 
-  .ember-side-panel .hero-headline,
-  .ember-side-panel h1 {
-    font-size: clamp(1.5rem, 6.5vw, 2.15rem) !important;
-    line-height: 1.15 !important;
-  }
+      .ember-side-panel .fight-card-frame {
+        padding: 1.25rem;
+      }
 
-  .ember-side-panel .fight-card-frame::before,
-  .ember-side-panel .fight-card-frame::after {
-    width: 12px;
-    height: 12px;
-  }
-}
+      .ember-side-panel .hero-headline,
+      .ember-side-panel h1 {
+        font-size: clamp(1.55rem, 6.8vw, 2.2rem) !important;
+        line-height: 1.12 !important;
+      }
 
+      .stat-glass-grid {
+        gap: 0.5rem;
+      }
+
+      .stat-glass-box {
+        padding: 0.65rem 0.6rem;
+      }
+
+      .stat-glass-value {
+        font-size: 1.15rem;
+      }
+
+      .stat-glass-label {
+        font-size: 0.68rem;
+      }
+
+      .ember-auth-card .card-body {
+        padding: 1.5rem 1.25rem !important;
+      }
+
+      .card-logo-badge {
+        max-height: 92px;
+      }
+
+      .ember-side-panel .fight-card-frame::before,
+      .ember-side-panel .fight-card-frame::after {
+        width: 14px;
+        height: 14px;
+      }
+    }
   </style>
 </head>
 <body class="ember-auth-bg d-flex align-items-center min-vh-100 py-4">
@@ -450,7 +489,7 @@
 
   <div class="container">
     <div class="row justify-content-center align-items-center g-4">
-    <div class="col-12 col-lg-6 ember-side-panel pe-lg-4 mb-3 mb-lg-0">
+      <div class="col-12 col-lg-6 ember-side-panel pe-lg-4 mb-2 mb-lg-0">
         <div class="fight-card-frame">
           <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
             <span class="locker-pass-tag">
@@ -494,7 +533,7 @@
         </div>
       </div>
 
-      <div class="col-12 col-sm-10 col-md-7 col-lg-5">
+      <div class="col-12 col-sm-10 col-md-8 col-lg-5">
         <div class="chamfer-shell">
           <div class="card ember-auth-card overflow-hidden">
             <div class="ember-top-strip"></div>
@@ -504,7 +543,7 @@
                 
                 <!-- Logo Badge Berapi Bergerak -->
                 <div class="fire-badge-container mb-2">
-<img src="images/logo-alboxing.png" alt="ALBOXING CAMP" class="img-fluid card-logo-badge">
+                  <img src="images/logo-alboxing.png" alt="ALBOXING CAMP" class="img-fluid card-logo-badge">
                 </div>
 
                 <div class="ember-brand-title fs-3 font-display text-white">
