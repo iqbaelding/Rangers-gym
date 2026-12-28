@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Boxing Round Timer - ALBOXING CAMP🥊</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link href="css/auth-ember.css" rel="stylesheet">
+  <style>
+    :root {
+      --abyss-bg: #070709;
+      --ember-base: #9E1B1E;
+      --ember-hover: #C42529;
+      --bone-text: #F2EFE9;
+      --muted-steel: #9C9FA6;
+      --rest-green: #1ea866;
+      --warn-amber: #f59e0b;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--abyss-bg);
+      color: var(--bone-text);
+    }
+
+    body, .ember-auth-bg, .ember-auth-bg::before, .ember-auth-bg::after {
+      background-image: none !important;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      opacity: 0.9;
+      filter: brightness(1.08) contrast(1.1) saturate(1.12);
+    }
+
+    .bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 35%, rgba(196, 37, 41, 0.16), rgba(7, 7, 9, 0.65) 75%),
+        linear-gradient(180deg, rgba(7, 7, 9, 0.35) 0%, rgba(7, 7, 9, 0.82) 100%);
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .font-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .text-ember-accent { color: #E04347 !important; }
+
+    .chamfer-panel {
+      padding: 2px;
+      background: linear-gradient(155deg, rgba(196, 37, 41, 0.9), rgba(255, 255, 255, 0.14) 40%, rgba(255, 255, 255, 0.06) 70%, rgba(196, 37, 41, 0.8));
+      clip-path: polygon(20px 0, calc(100% - 20px) 0, 100% 20px, 100% calc(100% - 20px), calc(100% - 20px) 100%, 20px 100%, 0 calc(100% - 20px), 0 20px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.85);
+    }
+
+    .ember-surface {
+      background: rgba(14, 15, 18, 0.9);
+      clip-path: polygon(19px 0, calc(100% - 19px) 0, 100% 19px, 100% calc(100% - 19px), calc(100% - 19px) 100%, 19px 100%, 0 calc(100% - 19px), 0 19px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .ember-top-strip {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--ember-hover), #ff5a36, var(--ember-hover), transparent);
+    }
+
+    .timer-display {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: clamp(3.6rem, 13vw, 6.4rem);
+      font-weight: 700;
+      line-height: 1;
+      letter-spacing: 0.04em;
+      text-shadow: 0 0 28px rgba(196, 37, 41, 0.55);
+      transition: color 0.2s ease, text-shadow 0.2s ease;
+    }
+
+    .mode-rest .timer-display {
+      color: #6ef2b4;
+      text-shadow: 0 0 28px rgba(30, 168, 102, 0.55);
+    }
+
+    .mode-warn .timer-display {
+      color: #fcd34d;
+      text-shadow: 0 0 28px rgba(245, 158, 11, 0.55);
+    }
+
+    .phase-badge {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      font-size: 0.95rem;
+      padding: 0.35rem 1.1rem;
+      border-radius: 2px;
+      background: rgba(196, 37, 41, 0.22);
+      border: 1px solid rgba(224, 67, 71, 0.7);
+      color: #ff9c9e;
+    }
+
+    .mode-rest .phase-badge {
+      background: rgba(30, 168, 102, 0.2);
+      border-color: rgba(110, 242, 180, 0.65);
+      color: #a6f3c5;
+    }
+
+    .mode-warn .phase-badge {
+      background: rgba(245, 158, 11, 0.2);
+      border-color: rgba(252, 211, 77, 0.65);
+      color: #fde68a;
+    }
+
+    .progress {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .progress-bar {
+      background: linear-gradient(90deg, #9E1B1E, #ff5733);
+      transition: width 0.25s linear;
+    }
+
+    .mode-rest .progress-bar {
+      background: linear-gradient(90deg, #137a49, #34d399);
+    }
+
+    .btn-mech-ember {
+      background: linear-gradient(180deg, #B52226 0%, #7F1518 100%);
+      border: 1px solid #DE3A3E;
+      color: var(--bone-text);
+      border-radius: 2px;
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .btn-mech-ember:hover {
+      background: linear-gradient(180deg, #CE2B30 0%, #94191C 100%);
+      color: #fff;
+    }
+
+    .form-control {
+      background-color: rgba(6, 6, 8, 0.94) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      color: var(--bone-text) !important;
+      border-radius: 2px !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <img src="images/bg-camp.png.jpeg?v=4" alt="">
+  </div>
+
+  <div class="page-wrap">
+    <div class="container" style="max-width: 760px;">
+      <!-- Top Bar -->
+      <div class="chamfer-panel mb-4">
+        <div class="ember-surface overflow-hidden">
+          <div class="ember-top-strip"></div>
+          <div class="p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <img src="images/logo-alboxing.png" alt="ALBOXING CAMP" style="height: 48px; width: auto;">
+              <div>
+                <div class="font-tech small text-ember-accent">ALBOXING CAMP🥊 // TRAINING TOOL</div>
+                <h1 class="h4 mb-0 font-display text-white">Boxing Round Timer</h1>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="jadwal.html" class="btn btn-outline-light btn-sm">Jadwal Kelas</a>
+              <a href="login.html" class="btn btn-mech-ember btn-sm">Login</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Timer Card -->
+      <div class="chamfer-panel mb-4" id="timer-card">
+        <div class="ember-surface p-4 p-md-5 text-center">
+          <div class="d-flex justify-content-center align-items-center gap-2 mb-3">
+            <span class="phase-badge" id="phase-label">READY</span>
+          </div>
+
+          <div class="font-tech small text-secondary mb-1" id="round-label">RONDE 1 / 5</div>
+          <div class="timer-display mb-3" id="clock">03:00</div>
+
+          <div class="progress mb-4">
+            <div class="progress-bar" id="progress-bar" style="width: 100%;"></div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <button type="button" class="btn btn-mech-ember px-4 py-2 fs-5" id="btn-start">
+              <i class="bi bi-play-fill me-1"></i>Mulai
+            </button>
+            <button type="button" class="btn btn-outline-warning px-4 py-2 font-display" id="btn-pause" disabled>
+              <i class="bi bi-pause-fill me-1"></i>Jeda
+            </button>
+            <button type="button" class="btn btn-outline-secondary px-4 py-2 text-light font-display" id="btn-reset">
+              <i class="bi bi-arrow-counterclockwise me-1"></i>Reset
+            </button>
+          </div>
+
+          <!-- Preset Cepat -->
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-4">
+            <button type="button" class="btn btn-sm btn-outline-secondary text-light preset-btn" data-work="180" data-rest="60" data-rounds="5">Boxing 3m / 1m (5R)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary text-light preset-btn" data-work="120" data-rest="30" data-rounds="4">Pemula 2m / 30s (4R)</button>
+            <button type="button" class="btn btn-sm btn-outline-secondary text-light preset-btn" data-work="45" data-rest="15" data-rounds="8">HIIT Bag 45s / 15s (8R)</button>
+          </div>
+
+          <!-- Pengaturan Custom -->
+          <div class="row g-2 text-start pt-3 border-top border-secondary border-opacity-25">
+            <div class="col-4">
+              <label for="inp-work" class="form-label font-tech small text-secondary mb-1">WORK (DETIK)</label>
+              <input type="number" id="inp-work" class="form-control form-control-sm" value="180" min="10" max="600">
+            </div>
+            <div class="col-4">
+              <label for="inp-rest" class="form-label font-tech small text-secondary mb-1">REST (DETIK)</label>
+              <input type="number" id="inp-rest" class="form-control form-control-sm" value="60" min="5" max="300">
+            </div>
+            <div class="col-4">
+              <label for="inp-rounds" class="form-label font-tech small text-secondary mb-1">RONDE</label>
+              <input type="number" id="inp-rounds" class="form-control form-control-sm" value="5" min="1" max="20">
+            </div>
+          </div>
+
+          <div class="mt-3 d-flex justify-content-center align-items-center gap-2 small text-secondary">
+            <input class="form-check-input m-0" type="checkbox" id="chk-sound" checked>
+            <label for="chk-sound" class="form-check-label font-tech">Aktifkan Bunyi Bel Ronde</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="text-center small text-secondary font-tech">
+        <a href="index.html" class="text-secondary text-decoration-none">&larr; Kembali ke Frontpage</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const card = document.getElementById('timer-card');
+      const clockEl = document.getElementById('clock');
+      const phaseEl = document.getElementById('phase-label');
+      const roundEl = document.getElementById('round-label');
+      const progressEl = document.getElementById('progress-bar');
+
+      const btnStart = document.getElementById('btn-start');
+      const btnPause = document.getElementById('btn-pause');
+      const btnReset = document.getElementById('btn-reset');
+
+      const inpWork = document.getElementById('inp-work');
+      const inpRest = document.getElementById('inp-rest');
+      const inpRounds = document.getElementById('inp-rounds');
+      const chkSound = document.getElementById('chk-sound');
+
+      let workSec = 180;
+      let restSec = 60;
+      let totalRounds = 5;
+
+      let currentRound = 1;
+      let phase = 'work'; // 'work' | 'rest' | 'done'
+      let timeLeft = workSec;
+      let timerId = null;
+      let audioCtx = null;
+
+      function playBell(freq = 880, dur = 0.25, repeats = 1) {
+        if (!chkSound.checked) return;
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          for (let i = 0; i < repeats; i++) {
+            const start = audioCtx.currentTime + i * 0.3;
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.35, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + dur);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(start);
+            osc.stop(start + dur);
+          }
+        } catch (_) {}
+      }
+
+      function fmt(sec) {
+        const m = String(Math.floor(sec / 60)).padStart(2, '0');
+        const s = String(sec % 60).padStart(2, '0');
+        return `${m}:${s}`;
+      }
+
+      function render() {
+        clockEl.textContent = fmt(timeLeft);
+        roundEl.textContent = `RONDE ${Math.min(currentRound, totalRounds)} / ${totalRounds}`;
+        card.classList.remove('mode-rest', 'mode-warn');
+
+        if (phase === 'work') {
+          phaseEl.textContent = timerId ? (timeLeft <= 10 ? '10 DETIK TERAKHIR!' : 'FIGHT / WORK') : 'READY';
+          if (timerId && timeLeft <= 10) card.classList.add('mode-warn');
+          progressEl.style.width = `${(timeLeft / workSec) * 100}%`;
+        } else if (phase === 'rest') {
+          phaseEl.textContent = 'REST / ISTIRAHAT';
+          card.classList.add('mode-rest');
+          progressEl.style.width = `${(timeLeft / restSec) * 100}%`;
+        } else {
+          phaseEl.textContent = 'SELESAI!';
+          progressEl.style.width = '0%';
+        }
+      }
+
+      function syncConfig() {
+        workSec = Math.max(10, Number(inpWork.value) || 180);
+        restSec = Math.max(5, Number(inpRest.value) || 60);
+        totalRounds = Math.max(1, Number(inpRounds.value) || 5);
+      }
+
+      function resetAll() {
+        clearInterval(timerId);
+        timerId = null;
+        syncConfig();
+        currentRound = 1;
+        phase = 'work';
+        timeLeft = workSec;
+        btnStart.disabled = false;
+        btnPause.disabled = true;
+        render();
+      }
+
+      function tick() {
+        if (timeLeft > 1) {
+          timeLeft--;
+          if (phase === 'work' && timeLeft === 10) playBell(620, 0.12, 2);
+          render();
+          return;
+        }
+
+        if (phase === 'work') {
+          if (currentRound >= totalRounds) {
+            phase = 'done';
+            timeLeft = 0;
+            clearInterval(timerId);
+            timerId = null;
+            btnStart.disabled = false;
+            btnPause.disabled = true;
+            playBell(980, 0.3, 3);
+            render();
+            return;
+          }
+          phase = 'rest';
+          timeLeft = restSec;
+          playBell(520, 0.28, 2);
+        } else {
+          currentRound++;
+          phase = 'work';
+          timeLeft = workSec;
+          playBell(880, 0.32, 1);
+        }
+        render();
+      }
+
+      btnStart.addEventListener('click', () => {
+        if (timerId) return;
+        if (phase === 'done') resetAll();
+        playBell(880, 0.32, 1);
+        timerId = setInterval(tick, 1000);
+        btnStart.disabled = true;
+        btnPause.disabled = false;
+        render();
+      });
+
+      btnPause.addEventListener('click', () => {
+        clearInterval(timerId);
+        timerId = null;
+        btnStart.disabled = false;
+        btnPause.disabled = true;
+        render();
+      });
+
+      btnReset.addEventListener('click', resetAll);
+
+      [inpWork, inpRest, inpRounds].forEach((el) => {
+        el.addEventListener('change', () => {
+          if (!timerId) resetAll();
+        });
+      });
+
+      document.querySelectorAll('.preset-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          inpWork.value = btn.dataset.work;
+          inpRest.value = btn.dataset.rest;
+          inpRounds.value = btn.dataset.rounds;
+          resetAll();
+        });
+      });
+
+      resetAll();
+    })();
+  </script>
+</body>
+</html>
