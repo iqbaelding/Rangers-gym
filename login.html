@@ -416,68 +416,175 @@
     }
 
     /* Penyesuaian Mobile agar identik & proporsional dengan Laptop */
-    @media (max-width: 991.98px) {
-      body.ember-auth-bg {
-        padding-top: 1.25rem !important;
-        padding-bottom: 1.75rem !important;
-        align-items: flex-start !important;
-      }
+   @media (max-width: 991.98px) {
+  body.ember-auth-bg {
+    padding: 0.45rem 0 !important;
+    align-items: center !important;
+  }
 
-      body.ember-auth-bg::before {
-        background-position: 50% 18%;
-      }
+  .ember-auth-bg > .container {
+    width: 100% !important;
+    max-width: 100% !important;
+    padding-left: 0.35rem !important;
+    padding-right: 0.35rem !important;
+  }
 
-      .ember-auth-bg > .container {
-        width: 100%;
-        max-width: 100%;
-        padding-left: 1rem;
-        padding-right: 1rem;
-      }
+  .ember-auth-bg > .container > .row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: stretch !important;
+    gap: 0.35rem !important;
+    margin: 0 !important;
+  }
 
-      .ember-side-panel {
-        margin-bottom: 0.5rem !important;
-      }
+  /* Panel kiri (CAMP // 01) */
+  .ember-side-panel {
+    flex: 0 0 53% !important;
+    max-width: 53% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
 
-      .ember-side-panel .fight-card-frame {
-        padding: 1.25rem;
-      }
+  .ember-side-panel .fight-card-frame {
+    height: 100%;
+    padding: 0.45rem !important;
+  }
 
-      .ember-side-panel .hero-headline,
-      .ember-side-panel h1 {
-        font-size: clamp(1.55rem, 6.8vw, 2.2rem) !important;
-        line-height: 1.12 !important;
-      }
+  .locker-pass-tag {
+    font-size: 0.46rem !important;
+    padding: 0.15rem 0.3rem !important;
+    letter-spacing: 0.04em !important;
+  }
 
-      .stat-glass-grid {
-        gap: 0.5rem;
-      }
+  .ember-side-panel .font-tech.small {
+    font-size: 0.46rem !important;
+  }
 
-      .stat-glass-box {
-        padding: 0.65rem 0.6rem;
-      }
+  .ember-side-panel .hero-headline,
+  .ember-side-panel h1 {
+    font-size: 0.62rem !important;
+    line-height: 1.12 !important;
+    margin-bottom: 0.35rem !important;
+  }
 
-      .stat-glass-value {
-        font-size: 1.15rem;
-      }
+  .ember-side-panel p.fs-6 {
+    font-size: 0.5rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 0.4rem !important;
+  }
 
-      .stat-glass-label {
-        font-size: 0.68rem;
-      }
+  .ember-side-panel .d-flex.flex-wrap.gap-3 {
+    gap: 0.2rem 0.35rem !important;
+    font-size: 0.48rem !important;
+    margin-bottom: 0.4rem !important;
+  }
 
-      .ember-auth-card .card-body {
-        padding: 1.5rem 1.25rem !important;
-      }
+  .stat-glass-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 0.22rem !important;
+    margin-bottom: 0.4rem !important;
+  }
 
-      .card-logo-badge {
-        max-height: 92px;
-      }
+  .stat-glass-box {
+    padding: 0.28rem 0.22rem !important;
+  }
 
-      .ember-side-panel .fight-card-frame::before,
-      .ember-side-panel .fight-card-frame::after {
-        width: 14px;
-        height: 14px;
-      }
-    }
+  .stat-glass-value {
+    font-size: 0.62rem !important;
+  }
+
+  .stat-glass-label {
+    font-size: 0.42rem !important;
+    line-height: 1.1 !important;
+  }
+
+  .camp-meta-strip {
+    font-size: 0.43rem !important;
+    padding-top: 0.35rem !important;
+    letter-spacing: 0.02em !important;
+  }
+
+  /* Panel kanan (LOGIN AKUN) */
+  .ember-auth-bg > .container > .row > div:last-child {
+    flex: 0 0 47% !important;
+    max-width: 47% !important;
+    padding: 0 !important;
+  }
+
+  .chamfer-shell {
+    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px) !important;
+  }
+
+  .ember-auth-card {
+    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px) !important;
+  }
+
+  .ember-auth-card .card-body {
+    padding: 0.55rem 0.42rem !important;
+  }
+
+  .ember-brand-tag {
+    font-size: 0.46rem !important;
+    letter-spacing: 0.06em !important;
+  }
+
+  .fire-badge-container {
+    padding: 4px !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  .card-logo-badge {
+    max-height: 36px !important;
+  }
+
+  .ember-brand-title {
+    font-size: 0.72rem !important;
+  }
+
+  .ember-auth-card p.small {
+    font-size: 0.46rem !important;
+  }
+
+  .field-code-label {
+    font-size: 0.44rem !important;
+    letter-spacing: 0.04em !important;
+    margin-bottom: 0.15rem !important;
+  }
+
+  .ember-auth-card .form-control {
+    font-size: 0.56rem !important;
+    padding: 0.28rem 0.35rem !important;
+    min-height: 0 !important;
+  }
+
+  .btn-toggle-eye {
+    padding: 0.2rem 0.35rem !important;
+    font-size: 0.56rem !important;
+  }
+
+  .ember-auth-card .btn-link {
+    font-size: 0.48rem !important;
+  }
+
+  .btn-mech-ember {
+    font-size: 0.58rem !important;
+    padding: 0.34rem 0.25rem !important;
+    letter-spacing: 0.04em !important;
+  }
+
+  .register-link,
+  .micro-ops-footer,
+  .ember-auth-card .text-center.mt-3 a {
+    font-size: 0.45rem !important;
+    margin-top: 0.35rem !important;
+    padding-top: 0.3rem !important;
+  }
+
+  .mobile-bg-photo img {
+    object-position: 50% 18% !important;
+    opacity: 0.55 !important;
+  }
+}
     .mobile-bg-photo {
   position: fixed;
   inset: 0;
