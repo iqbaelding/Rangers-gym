@@ -8,13 +8,51 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
     :root { --ember-bg:#080709; --ember-panel:#120e11; --ember-crimson:#b91c1c; --ember-accent:#ef4444; --ember-border:rgba(239,68,68,.35); }
-    body { background:var(--ember-bg)!important; color:#f3f4f6!important; min-height:100vh; }
-    .ember-card { background:var(--ember-panel); border:1px solid var(--ember-border); }
+    body { background:transparent!important; color:#f3f4f6!important; min-height:100vh; position:relative; }
+
+    .video-bg-wrap {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      overflow: hidden;
+      pointer-events: none;
+      background: var(--ember-bg);
+    }
+    .video-bg {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: brightness(0.65) contrast(1.05);
+    }
+    .video-bg-overlay {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at center, rgba(15, 10, 12, 0.35), rgba(8, 6, 8, 0.78));
+    }
+
+    main.container { position: relative; z-index: 1; }
+    .ember-card {
+      background: rgba(18, 14, 17, 0.78);
+      border: 1px solid var(--ember-border);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
     .ember-kicker { font-size:.72rem; letter-spacing:.16em; text-transform:uppercase; color:#f87171; font-weight:700; }
-    .form-control,.form-select { background:#0d0a0c!important; color:#f3f4f6!important; border-color:rgba(255,255,255,.16)!important; }
+    .form-control,.form-select {
+      background: rgba(13, 10, 12, 0.85)!important;
+      color:#f3f4f6!important;
+      border-color:rgba(255,255,255,.16)!important;
+    }
   </style>
 </head>
 <body>
+  <div class="video-bg-wrap" aria-hidden="true">
+    <video class="video-bg" autoplay muted loop playsinline preload="metadata">
+      <source src="images/vidio.boxing-bg.mp4" type="video/mp4">
+    </video>
+    <div class="video-bg-overlay"></div>
+  </div>
+
   <main class="container py-4" style="max-width:760px;">
     <div class="d-flex justify-content-between align-items-center mb-3">
       <div>
