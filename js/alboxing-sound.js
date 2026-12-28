@@ -11,7 +11,7 @@
 
   let ctx = null;
   let muted = localStorage.getItem(MUTE_KEY) === "1";
-  let btn = null;
+  let unlocked = false;
 
   function getAudioCtx() {
     if (muted) return null;
@@ -54,42 +54,22 @@
 
   audio.addEventListener("loadedmetadata", restoreTimeOnce, { once: true });
 
-  function syncToggleUI() {
-    const isOn = !muted && localStorage.getItem(STORAGE_KEY) === "1";
-    if (btn) {
-      btn.innerHTML = isOn
-        ? '<i class="bi bi-volume-up-fill me-1"></i> Sound On'
-        : '<i class="bi bi-volume-mute-fill me-1"></i> Sound Off';
-      btn.setAttribute("aria-pressed", String(isOn));
-    }
-    document.querySelectorAll("[data-sound-toggle], #btn-toggle-sound").forEach((el) => {
-      el.innerHTML = isOn
-        ? '<i class="bi bi-volume-up-fill me-1"></i> Sound'
-        : '<i class="bi bi-volume-mute-fill me-1"></i> Muted';
-    });
-  }
-
   async function playAudio() {
     if (muted) return false;
     restoreTimeOnce();
     try {
       await audio.play();
       localStorage.setItem(STORAGE_KEY, "1");
-      syncToggleUI();
       return true;
     } catch (_) {
-      syncToggleUI();
       return false;
     }
   }
 
-  function pauseAudio(keepActiveFlag = false) {
+  function pauseAudio() {
     saveCurrentTime();
     audio.pause();
-    if (!keepActiveFlag) {
-      localStorage.setItem(STORAGE_KEY, "0");
-    }
-    syncToggleUI();
+    localStorage.setItem(STORAGE_KEY, "0");
   }
 
   const AlboxingSound = {
@@ -117,73 +97,34 @@
       muted = !muted;
       localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
       if (muted) {
-        pauseAudio(false);
+        pauseAudio();
       } else {
         await playAudio();
         this.click();
       }
-      syncToggleUI();
       return muted;
     },
     play: playAudio,
-    pause: () => pauseAudio(false)
+    pause: pauseAudio
   };
 
   window.AlboxingSound = AlboxingSound;
 
-  function createFloatingButton() {
-    const el = document.createElement("button");
-    el.id = "global-audio-toggle";
-    el.type = "button";
-    el.style.cssText = [
-      "position:fixed",
-      "right:16px",
-      "bottom:16px",
-      "z-index:1080",
-      "background:#120e11",
-      "color:#f3f4f6",
-      "border:1px solid rgba(239,68,68,0.6)",
-      "border-radius:6px",
-      "padding:0.45rem 0.78rem",
-      "font-size:0.82rem",
-      "font-weight:600",
-      "cursor:pointer",
-      "box-shadow:0 6px 20px rgba(0,0,0,0.45)"
-    ].join(";");
-    el.addEventListener("click", (e) => {
-      e.preventDefault();
-      AlboxingSound.toggleMute();
-    });
-    return el;
+  function unlockOnFirstInteraction() {
+    if (unlocked || muted) return;
+    unlocked = true;
+    getAudioCtx();
+    playAudio();
   }
 
-  function mountButton() {
-    if (!document.body) return;
-    if (!btn) btn = createFloatingButton();
-    if (!document.getElementById("global-audio-toggle")) {
-      document.body.appendChild(btn);
-    }
-    syncToggleUI();
-  }
-
-  if (document.readyState === "loading") {
-    document.addEventListener("DOMContentLoaded", mountButton);
-  } else {
-    mountButton();
-  }
-
-  if (localStorage.getItem(STORAGE_KEY) === "1" && !muted) {
-    const resumeOnInteract = () => {
-      playAudio();
-    };
-    window.addEventListener("pointerdown", resumeOnInteract, { once: true });
-    window.addEventListener("keydown", resumeOnInteract, { once: true });
-  }
+  ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
+    window.addEventListener(evt, unlockOnFirstInteraction, { once: true, passive: true });
+  });
 
   window.addEventListener("pagehide", saveCurrentTime);
 
   document.addEventListener("click", (e) => {
-    if (e.target.closest("[data-sound-toggle], #btn-toggle-sound")) {
+    if (e.target.closest("[data-sound-toggle], #btn-toggle-sound, #global-audio-toggle")) {
       e.preventDefault();
       AlboxingSound.toggleMute();
       return;
