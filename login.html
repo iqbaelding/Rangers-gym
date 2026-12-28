@@ -13,8 +13,6 @@
   <style>
     :root {
       --abyss-bg: #070709;
-      --steel-surface: rgba(14, 14, 18, 0.86);
-      --steel-border: rgba(255, 255, 255, 0.14);
       --ember-base: #9E1B1E;
       --ember-hover: #C42529;
       --ember-glow: rgba(196, 37, 41, 0.42);
@@ -22,49 +20,51 @@
       --muted-steel: #9C9FA6;
     }
 
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
     html, body {
       min-height: 100%;
       margin: 0;
       padding: 0;
       overflow-x: hidden;
-    }
-
-    body.ember-auth-bg {
-      position: relative;
-      background-color: var(--abyss-bg) !important;
+      background-color: var(--abyss-bg);
       color: var(--bone-text);
-      isolation: isolate;
     }
 
-    /* Layer Background Gambar + Gradasi (100% kompatibel di HP & Laptop) */
-    body.ember-auth-bg::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      background:
-        radial-gradient(circle at 24% 28%, rgba(196, 37, 41, 0.22) 0%, rgba(7, 7, 9, 0.72) 56%, rgba(7, 7, 9, 0.92) 100%),
-        linear-gradient(135deg, rgba(158, 27, 30, 0.16), rgba(7, 7, 9, 0.82)),
-        url("images/bg-ring.jpeg") center center / cover no-repeat var(--abyss-bg);
-      transform: translateZ(0);
-    }
-
-    /* Film grain tipis agar terasa gritty & mahal */
-    body.ember-auth-bg::after {
-      content: "";
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: 0.065;
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* Partikel bara api (embers) di background */
-    .ember-sparks {
+    /* Background gambar + gradasi yang konsisten di HP & laptop */
+    .bg-layer {
       position: fixed;
       inset: 0;
       z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      opacity: 0.55;
+      filter: contrast(1.08) saturate(1.1);
+    }
+
+    .bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 25% 28%, rgba(196, 37, 41, 0.22), rgba(7, 7, 9, 0.88) 72%),
+        linear-gradient(135deg, rgba(158, 27, 30, 0.16), rgba(7, 7, 9, 0.84));
+    }
+
+    /* Partikel bara api */
+    .ember-sparks {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
       pointer-events: none;
       overflow: hidden;
     }
@@ -97,9 +97,13 @@
       100% { transform: translateY(-105vh) translateX(30px) scale(0.3); opacity: 0; }
     }
 
-    .ember-auth-bg > .container {
+    .auth-page {
       position: relative;
       z-index: 2;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      padding: 1.5rem 1rem;
     }
 
     .font-display {
@@ -112,19 +116,18 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Frame kiri dengan sudut crosshair merah */
+    .text-ember-accent {
+      color: #E04347 !important;
+    }
+
+    /* Panel kiri (Desktop) */
     .fight-card-frame {
       position: relative;
       padding: 1.75rem;
       border: 1px solid rgba(255, 255, 255, 0.12);
-      background: linear-gradient(180deg, rgba(14, 15, 18, 0.34), rgba(9, 10, 12, 0.28)) !important;
+      background: linear-gradient(180deg, rgba(14, 15, 18, 0.42), rgba(9, 10, 12, 0.34));
       backdrop-filter: blur(3px);
       -webkit-backdrop-filter: blur(3px);
-    }
-
-    .fight-card-frame .border,
-    .fight-card-frame [class*="bg-"] {
-      background-color: rgba(14, 15, 18, 0.28) !important;
     }
 
     .fight-card-frame::before,
@@ -135,6 +138,7 @@
       height: 18px;
       pointer-events: none;
     }
+
     .fight-card-frame::before {
       top: -1px;
       left: -1px;
@@ -142,6 +146,7 @@
       border-left: 2px solid var(--ember-hover);
       box-shadow: -2px -2px 12px var(--ember-glow);
     }
+
     .fight-card-frame::after {
       bottom: -1px;
       right: -1px;
@@ -161,8 +166,7 @@
       color: var(--bone-text);
       padding: 0.35rem 0.7rem;
       border: 1px solid rgba(196, 37, 41, 0.75);
-      background: rgba(158, 27, 30, 0.18);
-      box-shadow: inset 0 0 12px rgba(196, 37, 41, 0.18);
+      background: rgba(158, 27, 30, 0.22);
     }
 
     .hero-headline {
@@ -176,20 +180,10 @@
     }
 
     .stat-glass-box {
-      position: relative;
       padding: 0.8rem 0.85rem;
-      background: rgba(12, 12, 15, 0.72);
+      background: rgba(12, 12, 15, 0.75);
       border: 1px solid rgba(255, 255, 255, 0.11);
       border-left: 2px solid var(--ember-base);
-      backdrop-filter: blur(4px);
-      -webkit-backdrop-filter: blur(4px);
-      transition: border-color 0.2s ease, transform 0.2s ease, background-color 0.2s ease;
-    }
-
-    .stat-glass-box:hover {
-      border-color: rgba(196, 37, 41, 0.65);
-      background: rgba(20, 12, 13, 0.82);
-      transform: translateY(-2px);
     }
 
     .stat-glass-value {
@@ -198,7 +192,6 @@
       font-weight: 700;
       color: var(--bone-text);
       line-height: 1.1;
-      letter-spacing: 0.04em;
     }
 
     .stat-glass-label {
@@ -211,14 +204,13 @@
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       letter-spacing: 0.08em;
-      color: rgba(242, 239, 233, 0.68);
+      color: rgba(242, 239, 233, 0.72);
       border-top: 1px solid rgba(255, 255, 255, 0.1);
       padding-top: 0.85rem;
     }
 
-    /* Kartu login dengan sudut chamfered (terpotong 45 derajat) & efek logam gelap */
+    /* Kartu login */
     .chamfer-shell {
-      position: relative;
       width: 100%;
       padding: 2px;
       background: linear-gradient(155deg, rgba(196, 37, 41, 0.85), rgba(255, 255, 255, 0.14) 38%, rgba(255, 255, 255, 0.06) 70%, rgba(196, 37, 41, 0.75));
@@ -229,14 +221,7 @@
     .ember-auth-card {
       background:
         radial-gradient(circle at 50% 0%, rgba(196, 37, 41, 0.16), transparent 55%),
-        repeating-linear-gradient(
-          -45deg,
-          rgba(255, 255, 255, 0.015),
-          rgba(255, 255, 255, 0.015) 2px,
-          transparent 2px,
-          transparent 6px
-        ),
-        rgba(14, 15, 18, 0.72) !important;
+        rgba(14, 15, 18, 0.78) !important;
       border: none !important;
       border-radius: 0 !important;
       clip-path: polygon(21px 0, calc(100% - 21px) 0, 100% 21px, 100% calc(100% - 21px), calc(100% - 21px) 100%, 21px 100%, 0 calc(100% - 21px), 0 21px);
@@ -244,15 +229,9 @@
       -webkit-backdrop-filter: blur(8px);
     }
 
-    .ember-auth-card .card-body,
-    .ember-auth-card form {
-      background: transparent !important;
-    }
-
     .ember-top-strip {
       height: 3px;
       background: linear-gradient(90deg, transparent, var(--ember-hover), #ff5a36, var(--ember-hover), transparent);
-      box-shadow: 0 0 14px var(--ember-glow);
     }
 
     .ember-brand-tag {
@@ -263,77 +242,30 @@
       font-weight: 600;
     }
 
-    /* Container Logo dengan Efek Api Bergerak */
     .fire-badge-container {
       position: relative;
       display: inline-block;
       margin: 0 auto;
-      padding: 12px;
+      padding: 10px;
     }
 
     .fire-badge-container::before {
       content: "";
       position: absolute;
-      inset: -4px -6px -2px -6px;
-      z-index: 1;
-      background: radial-gradient(circle at 50% 40%, rgba(255, 85, 0, 0.75) 0%, rgba(196, 37, 41, 0.4) 45%, transparent 75%);
-      filter: blur(8px) contrast(1.5);
+      inset: -4px;
+      background: radial-gradient(circle at 50% 45%, rgba(255, 85, 0, 0.7), rgba(196, 37, 41, 0.35) 50%, transparent 75%);
+      filter: blur(9px);
       border-radius: 50%;
-      mix-blend-mode: screen;
-      opacity: 0.9;
-      animation: firePulse 1.8s ease-in-out infinite alternate, burn-flare 3s linear infinite;
-      pointer-events: none;
-    }
-
-    .fire-badge-container::after {
-      content: "";
-      position: absolute;
-      inset: -12px -16px -4px -16px;
-      z-index: 1;
-      background: radial-gradient(circle at 50% 30%, rgba(255, 120, 0, 0.5) 0%, rgba(220, 30, 30, 0.25) 50%, transparent 80%);
-      filter: blur(12px);
-      mix-blend-mode: color-dodge;
-      opacity: 0.8;
-      transform-origin: bottom center;
-      animation: burn-flare 2.2s ease-in-out infinite alternate;
       pointer-events: none;
     }
 
     .card-logo-badge {
       position: relative;
-      z-index: 3;
-      max-height: 110px;
+      z-index: 2;
+      max-height: 104px;
       width: auto;
       display: block;
-      filter:
-        drop-shadow(0 0 8px rgba(255, 69, 0, 0.65))
-        drop-shadow(0 0 20px rgba(196, 37, 41, 0.5));
-      animation: logoGlow 2.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes burn-flare {
-      0% {
-        transform: scale(0.96) skewX(-2deg) translateY(2px);
-        filter: blur(8px) hue-rotate(0deg) contrast(1.4);
-      }
-      50% {
-        transform: scale(1.05) skewX(3deg) translateY(-3px);
-        filter: blur(10px) hue-rotate(15deg) contrast(1.6);
-      }
-      100% {
-        transform: scale(0.98) skewX(-3deg) translateY(1px);
-        filter: blur(7px) hue-rotate(-5deg) contrast(1.3);
-      }
-    }
-
-    @keyframes firePulse {
-      0% { opacity: 0.75; transform: scale(0.95); }
-      100% { opacity: 1; transform: scale(1.06); }
-    }
-
-    @keyframes logoGlow {
-      0% { filter: drop-shadow(0 0 6px rgba(255, 69, 0, 0.5)) drop-shadow(0 0 16px rgba(196, 37, 41, 0.4)); }
-      100% { filter: drop-shadow(0 0 12px rgba(255, 85, 0, 0.85)) drop-shadow(0 0 25px rgba(220, 30, 30, 0.6)); }
+      filter: drop-shadow(0 0 10px rgba(255, 69, 0, 0.65));
     }
 
     .field-code-label {
@@ -350,11 +282,6 @@
       color: var(--bone-text);
       border-radius: 2px;
       padding: 0.68rem 0.9rem;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .ember-auth-card .form-control::placeholder {
-      color: #6c7078;
     }
 
     .ember-auth-card .form-control:focus {
@@ -371,14 +298,7 @@
       border-radius: 0 2px 2px 0;
     }
 
-    .btn-toggle-eye:hover {
-      border-color: var(--ember-hover);
-      color: #fff;
-      background-color: rgba(158, 27, 30, 0.28);
-    }
-
     .btn-mech-ember {
-      position: relative;
       background: linear-gradient(180deg, #B52226 0%, #7F1518 100%);
       border: 1px solid #DE3A3E;
       color: var(--bone-text);
@@ -387,26 +307,11 @@
       font-size: 1.05rem;
       letter-spacing: 0.1em;
       text-transform: uppercase;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 6px 22px rgba(158, 27, 30, 0.42);
-      transition: transform 0.08s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
-    .btn-mech-ember:hover,
-    .btn-mech-ember:focus {
+    .btn-mech-ember:hover {
       background: linear-gradient(180deg, #CE2B30 0%, #94191C 100%);
-      border-color: #FF5559;
       color: #FFFFFF;
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 0 26px rgba(222, 58, 62, 0.58);
-    }
-
-    .btn-mech-ember:active {
-      transform: translateY(2px);
-      background: #6B1114;
-      box-shadow: 0 2px 10px rgba(158, 27, 30, 0.4);
-    }
-
-    .text-ember-accent {
-      color: #E04347 !important;
     }
 
     .micro-ops-footer {
@@ -415,341 +320,158 @@
       color: var(--muted-steel);
     }
 
-    /* Penyesuaian Mobile agar identik & proporsional dengan Laptop */
-   @media (max-width: 991.98px) {
-  body.ember-auth-bg {
-    padding: 0.45rem 0 !important;
-    align-items: center !important;
-  }
+    /* HP: fokus kartu login saja, simetris & tidak terpotong */
+    @media (max-width: 991.98px) {
+      .ember-side-panel {
+        display: none;
+      }
 
-  .ember-auth-bg > .container {
-    width: 100% !important;
-    max-width: 100% !important;
-    padding-left: 0.35rem !important;
-    padding-right: 0.35rem !important;
-  }
+      .auth-page {
+        padding: 1rem 0.75rem;
+      }
 
-  .ember-auth-bg > .container > .row {
-    display: flex !important;
-    flex-wrap: nowrap !important;
-    align-items: stretch !important;
-    gap: 0.35rem !important;
-    margin: 0 !important;
-  }
+      .auth-col {
+        width: 100%;
+        max-width: 430px;
+        margin: 0 auto;
+      }
 
-  /* Panel kiri (CAMP // 01) */
-  .ember-side-panel {
-    flex: 0 0 53% !important;
-    max-width: 53% !important;
-    padding: 0 !important;
-    margin: 0 !important;
-  }
+      .ember-auth-card .card-body {
+        padding: 1.5rem 1.25rem !important;
+      }
 
-  .ember-side-panel .fight-card-frame {
-    height: 100%;
-    padding: 0.45rem !important;
-  }
-
-  .locker-pass-tag {
-    font-size: 0.46rem !important;
-    padding: 0.15rem 0.3rem !important;
-    letter-spacing: 0.04em !important;
-  }
-
-  .ember-side-panel .font-tech.small {
-    font-size: 0.46rem !important;
-  }
-
-  .ember-side-panel .hero-headline,
-  .ember-side-panel h1 {
-    font-size: 0.62rem !important;
-    line-height: 1.12 !important;
-    margin-bottom: 0.35rem !important;
-  }
-
-  .ember-side-panel p.fs-6 {
-    font-size: 0.5rem !important;
-    line-height: 1.25 !important;
-    margin-bottom: 0.4rem !important;
-  }
-
-  .ember-side-panel .d-flex.flex-wrap.gap-3 {
-    gap: 0.2rem 0.35rem !important;
-    font-size: 0.48rem !important;
-    margin-bottom: 0.4rem !important;
-  }
-
-  .stat-glass-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 0.22rem !important;
-    margin-bottom: 0.4rem !important;
-  }
-
-  .stat-glass-box {
-    padding: 0.28rem 0.22rem !important;
-  }
-
-  .stat-glass-value {
-    font-size: 0.62rem !important;
-  }
-
-  .stat-glass-label {
-    font-size: 0.42rem !important;
-    line-height: 1.1 !important;
-  }
-
-  .camp-meta-strip {
-    font-size: 0.43rem !important;
-    padding-top: 0.35rem !important;
-    letter-spacing: 0.02em !important;
-  }
-
-  /* Panel kanan (LOGIN AKUN) */
-  .ember-auth-bg > .container > .row > div:last-child {
-    flex: 0 0 47% !important;
-    max-width: 47% !important;
-    padding: 0 !important;
-  }
-
-  .chamfer-shell {
-    clip-path: polygon(10px 0, calc(100% - 10px) 0, 100% 10px, 100% calc(100% - 10px), calc(100% - 10px) 100%, 10px 100%, 0 calc(100% - 10px), 0 10px) !important;
-  }
-
-  .ember-auth-card {
-    clip-path: polygon(9px 0, calc(100% - 9px) 0, 100% 9px, 100% calc(100% - 9px), calc(100% - 9px) 100%, 9px 100%, 0 calc(100% - 9px), 0 9px) !important;
-  }
-
-  .ember-auth-card .card-body {
-    padding: 0.55rem 0.42rem !important;
-  }
-
-  .ember-brand-tag {
-    font-size: 0.46rem !important;
-    letter-spacing: 0.06em !important;
-  }
-
-  .fire-badge-container {
-    padding: 4px !important;
-    margin-bottom: 0.2rem !important;
-  }
-
-  .card-logo-badge {
-    max-height: 36px !important;
-  }
-
-  .ember-brand-title {
-    font-size: 0.72rem !important;
-  }
-
-  .ember-auth-card p.small {
-    font-size: 0.46rem !important;
-  }
-
-  .field-code-label {
-    font-size: 0.44rem !important;
-    letter-spacing: 0.04em !important;
-    margin-bottom: 0.15rem !important;
-  }
-
-  .ember-auth-card .form-control {
-    font-size: 0.56rem !important;
-    padding: 0.28rem 0.35rem !important;
-    min-height: 0 !important;
-  }
-
-  .btn-toggle-eye {
-    padding: 0.2rem 0.35rem !important;
-    font-size: 0.56rem !important;
-  }
-
-  .ember-auth-card .btn-link {
-    font-size: 0.48rem !important;
-  }
-
-  .btn-mech-ember {
-    font-size: 0.58rem !important;
-    padding: 0.34rem 0.25rem !important;
-    letter-spacing: 0.04em !important;
-  }
-
-  .register-link,
-  .micro-ops-footer,
-  .ember-auth-card .text-center.mt-3 a {
-    font-size: 0.45rem !important;
-    margin-top: 0.35rem !important;
-    padding-top: 0.3rem !important;
-  }
-
-  .mobile-bg-photo img {
-    object-position: 50% 18% !important;
-    opacity: 0.55 !important;
-  }
-}
-    .mobile-bg-photo {
-  position: fixed;
-  inset: 0;
-  z-index: -2;
-  pointer-events: none;
-  overflow: hidden;
-}
-
-.mobile-bg-photo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 15%;
-  opacity: 0.55;
-  filter: contrast(1.08) saturate(1.1);
-}
-
-.mobile-bg-photo::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 50% 20%, rgba(196, 37, 41, 0.22), rgba(7, 7, 9, 0.88) 72%),
-    linear-gradient(180deg, rgba(7, 7, 9, 0.35) 0%, rgba(7, 7, 9, 0.82) 100%);
-}
-
-.ember-auth-card {
-  background: rgba(14, 15, 18, 0.62) !important;
-}
-
-@media (max-width: 991.98px) {
-  .mobile-bg-photo img {
-    object-position: 62% 12%;
-    opacity: 0.65;
-  }
-}
-
+      .card-logo-badge {
+        max-height: 88px;
+      }
+    }
   </style>
 </head>
-<body class="ember-auth-bg d-flex align-items-center min-vh-100 py-4">
-  <div class="mobile-bg-photo" aria-hidden="true">
-  <img src="images/bg-ring.jpeg" alt="">
-</div>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <img src="images/bg-ring.jpeg" alt="">
+  </div>
 
-  <!-- Partikel Bara Api -->
   <div class="ember-sparks" aria-hidden="true">
     <span></span><span></span><span></span><span></span>
     <span></span><span></span><span></span><span></span>
   </div>
 
-  <div class="container">
-    <div class="row justify-content-center align-items-center g-4">
-      <div class="col-12 col-lg-6 ember-side-panel pe-lg-4 mb-2 mb-lg-0">
-        <div class="fight-card-frame">
-          <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
-            <span class="locker-pass-tag">
-              <i class="bi bi-lightning-charge-fill text-ember-accent"></i> CAMP // 01
-            </span>
-            <span class="small text-secondary font-tech">WEIGH-IN PORTAL</span>
-          </div>
-
-          <h1 class="display-5 fw-bold text-white mb-3 lh-1 font-display hero-headline">
-            TO BE A CHAMP YOU HAVE TO BELIEVE IN YOURSELF WHEN NO ONE ELSE WILL
-          </h1>
-
-          <p class="text-secondary fs-6 mb-4">
-            Masuk ke portal ALBOXING CAMP🥊 untuk cek jadwal kelas, status membership, dan riwayat latihan.
-          </p>
-
-          <div class="d-flex flex-wrap gap-3 small text-light opacity-75 mb-4">
-            <span><i class="bi bi-check-circle-fill text-ember-accent me-1"></i> Boxing &amp; Muay Thai</span>
-            <span><i class="bi bi-check-circle-fill text-ember-accent me-1"></i> Coach Terjadwal</span>
-            <span><i class="bi bi-check-circle-fill text-ember-accent me-1"></i> Portal Member</span>
-          </div>
-
-          <div class="stat-glass-grid mb-4">
-            <div class="stat-glass-box">
-              <div class="stat-glass-value">500+</div>
-              <div class="stat-glass-label">Member Aktif</div>
+  <main class="auth-page">
+    <div class="container">
+      <div class="row justify-content-center align-items-center g-4">
+        <div class="col-lg-6 ember-side-panel pe-lg-4">
+          <div class="fight-card-frame">
+            <div class="d-flex align-items-center justify-content-between gap-2 mb-3">
+              <span class="locker-pass-tag">
+                <i class="bi bi-lightning-charge-fill text-ember-accent"></i> CAMP // 01
+              </span>
+              <span class="small text-secondary font-tech">WEIGH-IN PORTAL</span>
             </div>
-            <div class="stat-glass-box">
-              <div class="stat-glass-value">15+</div>
-              <div class="stat-glass-label">Coach Berlisensi</div>
-            </div>
-            <div class="stat-glass-box">
-              <div class="stat-glass-value">20+</div>
-              <div class="stat-glass-label">Kelas/Minggu</div>
-            </div>
-          </div>
 
-          <div class="camp-meta-strip">
-            EST. 2026 &nbsp;&bull;&nbsp; TANGERANG &nbsp;&bull;&nbsp; OPEN DAILY 06.00 &ndash; 22.00
+            <h1 class="display-5 fw-bold text-white mb-3 lh-1 font-display hero-headline">
+              TO BE A CHAMP YOU HAVE TO BELIEVE IN YOURSELF WHEN NO ONE ELSE WILL
+            </h1>
+
+            <p class="text-secondary fs-6 mb-4">
+              Masuk ke portal ALBOXING CAMP🥊 untuk cek jadwal kelas, status membership, dan riwayat latihan.
+            </p>
+
+            <div class="d-flex flex-wrap gap-3 small text-light opacity-75 mb-4">
+              <span><i class="bi bi-check-circle-fill text-ember-accent me-1"></i> Boxing &amp; Muay Thai</span>
+              <span><i class="bi bi-check-circle-fill text-ember-accent me-1"></i> Coach Terjadwal</span>
+              <span><i class="bi bi-check-circle-fill text-ember-accent me-1"></i> Portal Member</span>
+            </div>
+
+            <div class="stat-glass-grid mb-4">
+              <div class="stat-glass-box">
+                <div class="stat-glass-value">500+</div>
+                <div class="stat-glass-label">Member Aktif</div>
+              </div>
+              <div class="stat-glass-box">
+                <div class="stat-glass-value">15+</div>
+                <div class="stat-glass-label">Coach Berlisensi</div>
+              </div>
+              <div class="stat-glass-box">
+                <div class="stat-glass-value">20+</div>
+                <div class="stat-glass-label">Kelas/Minggu</div>
+              </div>
+            </div>
+
+            <div class="camp-meta-strip">
+              EST. 2026 &nbsp;&bull;&nbsp; TANGERANG &nbsp;&bull;&nbsp; OPEN DAILY 06.00 &ndash; 22.00
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="col-12 col-sm-10 col-md-8 col-lg-5">
-        <div class="chamfer-shell">
-          <div class="card ember-auth-card overflow-hidden">
-            <div class="ember-top-strip"></div>
-            <div class="card-body p-4 p-md-5">
-              <div class="text-center mb-4">
-                <div class="ember-brand-tag mb-1">ALBOXING CAMP🥊</div>
-                
-                <!-- Logo Badge Berapi Bergerak -->
-                <div class="fire-badge-container mb-2">
-                  <img src="images/logo-alboxing.png" alt="ALBOXING CAMP" class="img-fluid card-logo-badge">
+        <div class="col-12 col-lg-5 auth-col">
+          <div class="chamfer-shell">
+            <div class="card ember-auth-card overflow-hidden">
+              <div class="ember-top-strip"></div>
+              <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                  <div class="ember-brand-tag mb-1">ALBOXING CAMP🥊</div>
+
+                  <div class="fire-badge-container mb-2">
+                    <img src="images/logo-alboxing.png" alt="ALBOXING CAMP" class="card-logo-badge">
+                  </div>
+
+                  <div class="fs-3 font-display text-white">
+                    <i class="bi bi-shield-lock-fill text-ember-accent me-1"></i>Login Akun
+                  </div>
+                  <p class="text-secondary small mb-0">Masuk sebagai Admin atau Member</p>
                 </div>
 
-                <div class="ember-brand-title fs-3 font-display text-white">
-                  <i class="bi bi-shield-lock-fill text-ember-accent me-1"></i>Login Akun
-                </div>
-                <p class="text-secondary small mb-0">Masuk sebagai Admin atau Member</p>
-              </div>
+                <div id="alerts"></div>
 
-              <div id="alerts"></div>
+                <form id="login-form" novalidate>
+                  <div class="mb-3">
+                    <label for="email" class="form-label field-code-label">INPUT // EMAIL</label>
+                    <input type="email" id="email" name="email" class="form-control" placeholder="nama@email.com" required autofocus>
+                    <div class="invalid-feedback" id="err-email">Masukkan email yang valid.</div>
+                  </div>
 
-              <form id="login-form" novalidate>
-                <div class="mb-3">
-                  <label for="email" class="form-label field-code-label">INPUT // EMAIL</label>
-                  <input type="email" id="email" name="email" class="form-control" placeholder="nama@email.com" required autofocus>
-                  <div class="invalid-feedback" id="err-email">Masukkan email yang valid.</div>
-                </div>
+                  <div class="mb-2">
+                    <label for="password" class="form-label field-code-label">PASSKEY</label>
+                    <div class="input-group">
+                      <input type="password" id="password" name="password" class="form-control" placeholder="Masukkan password" required>
+                      <button class="btn btn-toggle-eye" type="button" id="toggle-password" aria-label="Tampilkan password">
+                        <i class="bi bi-eye"></i>
+                      </button>
+                    </div>
+                    <div class="invalid-feedback d-block" id="err-password"></div>
+                  </div>
 
-                <div class="mb-2">
-                  <label for="password" class="form-label field-code-label">PASSKEY</label>
-                  <div class="input-group">
-                    <input type="password" id="password" name="password" class="form-control" placeholder="Masukkan password" required>
-                    <button class="btn btn-toggle-eye" type="button" id="toggle-password" aria-label="Tampilkan password">
-                      <i class="bi bi-eye"></i>
+                  <div class="d-flex justify-content-end mb-3">
+                    <button type="button"
+                            class="btn btn-link p-0 small text-decoration-none text-ember-accent"
+                            data-bs-toggle="modal"
+                            data-bs-target="#forgotPasswordModal">
+                      Lupa password?
                     </button>
                   </div>
-                  <div class="invalid-feedback d-block" id="err-password"></div>
-                </div>
 
-                <div class="d-flex justify-content-end mb-3">
-                  <button type="button"
-                          class="btn btn-link p-0 small text-decoration-none text-ember-accent"
-                          data-bs-toggle="modal"
-                          data-bs-target="#forgotPasswordModal">
-                    Lupa password?
+                  <button type="submit" class="btn btn-mech-ember w-100 py-2 fw-semibold">
+                    Masuk Sekarang
                   </button>
+                </form>
+
+                <div class="text-center small mt-4 text-secondary">
+                  Belum punya akun? <a href="daftar.html" class="text-ember-accent text-decoration-none fw-semibold">Daftar di sini</a>
                 </div>
 
-                <button type="submit" class="btn btn-mech-ember w-100 py-2 fw-semibold">
-                  Masuk Sekarang
-                </button>
-              </form>
-
-              <div class="register-link text-center small mt-4 text-secondary">
-                Belum punya akun? <a href="daftar.html" class="text-ember-accent text-decoration-none fw-semibold">Daftar di sini</a>
-              </div>
-
-              <div class="text-center mt-3">
-                <a href="index.html" class="small text-decoration-none text-secondary">
-                  &larr; Kembali ke Frontpage
-                </a>
-              </div>
-
-              <div class="micro-ops-footer mt-4 pt-3 text-center">
-                <div>Akses terenkripsi &bull; Operasional Gym: 06.00 &ndash; 22.00 WIB</div>
-                <div class="mt-1">
-                  <a href="jadwal.html" class="text-decoration-none text-ember-accent">
-                    Lihat Jadwal Kelas Hari Ini &rarr;
+                <div class="text-center mt-3">
+                  <a href="index.html" class="small text-decoration-none text-secondary">
+                    &larr; Kembali ke Frontpage
                   </a>
+                </div>
+
+                <div class="micro-ops-footer mt-4 pt-3 text-center">
+                  <div>Akses terenkripsi &bull; Operasional Gym: 06.00 &ndash; 22.00 WIB</div>
+                  <div class="mt-1">
+                    <a href="jadwal.html" class="text-decoration-none text-ember-accent">
+                      Lihat Jadwal Kelas Hari Ini &rarr;
+                    </a>
+                  </div>
                 </div>
               </div>
             </div>
@@ -757,9 +479,8 @@
         </div>
       </div>
     </div>
-  </div>
+  </main>
 
-  <!-- Modal Lupa Password -->
   <div class="modal fade" id="forgotPasswordModal" tabindex="-1" aria-labelledby="forgotPasswordLabel" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
       <div class="modal-content bg-dark text-light border border-secondary border-opacity-25">
@@ -805,9 +526,7 @@
           const isPass = input.type === 'password';
           input.type = isPass ? 'text' : 'password';
           const icon = btn.querySelector('i');
-          if (icon) {
-            icon.className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
-          }
+          if (icon) icon.className = isPass ? 'bi bi-eye-slash' : 'bi bi-eye';
         });
       }
 
