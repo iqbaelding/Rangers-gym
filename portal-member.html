@@ -796,6 +796,74 @@
         el.querySelectorAll('[data-g]').forEach((cb) => cb.addEventListener('change', () => { const st = getGear(); st[cb.dataset.g] = cb.checked; localStorage.setItem(KEYS.gear, JSON.stringify(st)); renderGear(); }));
       }
 
+      function applyTrainerDayFilter() {
+        if (!appRoot) return;
+        const heading = Array.from(appRoot.querySelectorAll('h1, h2, h3, h4, h5, h6, div, span'))
+          .find((el) => el.children.length === 0 && /cek jadwal trainer/i.test(el.textContent.trim()));
+        const section = heading?.closest('.card, .ember-card, section, div.mb-4, div.mb-3') || appRoot;
+        const selectEl = section.querySelector('select');
+        const table = section.querySelector('table') || appRoot.querySelector('table');
+        const tbody = table?.querySelector('tbody');
+        if (!selectEl || !tbody) return;
+
+        const selected = String(selectEl.value || '').trim().toLowerCase();
+        const isAll = !selected || /semua|all|setiap/i.test(selected);
+
+        const rows = Array.from(tbody.querySelectorAll('tr'));
+        let visibleCount = 0;
+
+        rows.forEach((tr) => {
+          if (tr.dataset.emptyFilterRow === '1') return;
+          const show = isAll || tr.textContent.toLowerCase().includes(selected);
+          tr.style.display = show ? '' : 'none';
+          if (show) visibleCount += 1;
+        });
+
+        let emptyRow = tbody.querySelector('tr[data-empty-filter-row="1"]');
+        if (!isAll && visibleCount === 0) {
+          if (!emptyRow) {
+            emptyRow = document.createElement('tr');
+            emptyRow.dataset.emptyFilterRow = '1';
+            const colCount = table.querySelectorAll('thead th').length || 6;
+            emptyRow.innerHTML = `<td colspan="${colCount}" class="text-center text-secondary py-3">Tidak ada jadwal trainer untuk hari ${selectEl.value}.</td>`;
+            tbody.appendChild(emptyRow);
+          }
+          emptyRow.style.display = '';
+        } else if (emptyRow) {
+          emptyRow.style.display = 'none';
+        }
+      }
+
+      function bindTrainerScheduleFilter() {
+        if (!appRoot) return;
+        const heading = Array.from(appRoot.querySelectorAll('h1, h2, h3, h4, h5, h6, div, span'))
+          .find((el) => el.children.length === 0 && /cek jadwal trainer/i.test(el.textContent.trim()));
+        const section = heading?.closest('.card, .ember-card, section, div.mb-4, div.mb-3') || appRoot;
+        const selectEl = section.querySelector('select');
+        const filterBtn = Array.from(section.querySelectorAll('button')).find((b) => /filter/i.test(b.textContent));
+
+        if (selectEl && !selectEl.dataset.dayFilterBound) {
+          selectEl.dataset.dayFilterBound = '1';
+          selectEl.addEventListener('change', () => {
+            if (observer) observer.disconnect();
+            applyTrainerDayFilter();
+            if (observer && appRoot) observer.observe(appRoot, { childList: true, subtree: true });
+          });
+        }
+
+        if (filterBtn && !filterBtn.dataset.dayFilterBound) {
+          filterBtn.dataset.dayFilterBound = '1';
+          filterBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            if (observer) observer.disconnect();
+            applyTrainerDayFilter();
+            if (observer && appRoot) observer.observe(appRoot, { childList: true, subtree: true });
+          });
+        }
+
+        applyTrainerDayFilter();
+      }
+
       function bindSuiteEvents() {
         const logDate = document.getElementById('log-date');
         if (logDate && !logDate.value) logDate.value = new Date().toISOString().split('T')[0];
@@ -857,6 +925,8 @@
             if (m) { m.classList.remove('d-none'); setTimeout(() => m.classList.add('d-none'), 2000); }
           });
         }
+
+        bindTrainerScheduleFilter();
       }
 
       function syncLegacyTierCard(activeTier) {
