@@ -165,6 +165,19 @@
       border-color: rgba(255, 255, 255, 0.16) !important;
     }
 
+    .ember-plan-option {
+      background: #0d0a0d;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 0.75rem 0.9rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .ember-plan-option.active {
+      border-color: var(--ember-accent);
+      background: rgba(185, 28, 28, 0.2);
+    }
+
     @media (max-width: 991.98px) {
       .ember-sidebar {
         display: none;
@@ -213,6 +226,7 @@
       <a href="#sec-overview" class="ember-nav-link active"><i class="bi bi-speedometer2"></i> Member Dashboard</a>
       <a href="jadwal.html" class="ember-nav-link"><i class="bi bi-calendar2-check"></i> Classes &amp; Ring</a>
       <a href="timer.html" class="ember-nav-link"><i class="bi bi-stopwatch"></i> Round Timer</a>
+      <button type="button" class="ember-nav-link" data-open-upgrade><i class="bi bi-arrow-up-circle"></i> Upgrade Membership</button>
       <a href="daftar.html" class="ember-nav-link"><i class="bi bi-person-plus"></i> Sign Up / Account</a>
 
       <div class="ember-nav-title mt-3">Training Suite</div>
@@ -365,6 +379,53 @@
     </main>
   </div>
 
+  <!-- UPGRADE / SWITCH MEMBERSHIP MODAL -->
+  <div class="modal fade" id="upgradeMembershipModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border border-danger border-opacity-50">
+        <div class="modal-header border-danger border-opacity-25">
+          <div>
+            <div class="ember-kicker">ALBOXING CAMP🥊 // PLAN SWITCHER</div>
+            <h5 class="modal-title text-white mb-0">Upgrade / Switch Membership</h5>
+          </div>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="small text-secondary mb-3">
+            Current plan: <strong class="text-danger" id="upgrade-current-tier">Monthly Basic</strong>
+          </div>
+
+          <div class="row g-2 mb-3" id="upgrade-plan-list"></div>
+
+          <div class="row g-2 align-items-end">
+            <div class="col-md-6">
+              <label for="upgrade-payment-method" class="form-label small text-light">Payment Method</label>
+              <select id="upgrade-payment-method" class="form-select form-select-sm">
+                <option value="Transfer Bank">Bank Transfer</option>
+                <option value="QRIS">QRIS</option>
+                <option value="Cash at Camp">Cash at Camp</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="upgrade-payment-status" class="form-label small text-light">Payment Status</label>
+              <select id="upgrade-payment-status" class="form-select form-select-sm">
+                <option value="Menunggu Pembayaran">Pending Payment</option>
+                <option value="Lunas">Paid (Instant Unlock)</option>
+              </select>
+            </div>
+          </div>
+          <div id="upgrade-feedback" class="mt-3"></div>
+        </div>
+        <div class="modal-footer border-danger border-opacity-25">
+          <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-danger btn-sm fw-semibold" id="btn-confirm-upgrade">
+            <i class="bi bi-check2-circle me-1"></i> Confirm Upgrade
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/app.js"></script>
   <script src="js/portal.js"></script>
@@ -379,6 +440,15 @@
         gear: 'alboxing_gear_checklist',
         profile: 'alboxing_member_extra_profile'
       };
+
+      const TIER_CATALOG = [
+        { name: 'Daily Pass (1-Day)', price: 50000, days: 1, level: 1, desc: 'Single-day drop-in for bag work & conditioning.' },
+        { name: 'Weekly Pass (7-Day)', price: 175000, days: 7, level: 2, desc: '7-day access + Weight & Target calculator.' },
+        { name: 'Monthly Basic', price: 300000, days: 30, level: 2, desc: 'Standard monthly classes + Weight & Target.' },
+        { name: 'Monthly Pro', price: 400000, days: 30, level: 3, desc: 'Priority classes + extended conditioning.' },
+        { name: 'Annual VIP (12-Month)', price: 2800000, days: 365, level: 4, desc: 'Unlocks Training & Sparring Log + priority ring.' },
+        { name: 'VIP Camp All-Access', price: 650000, days: 30, level: 5, desc: 'Full ring, sparring eligibility & all camp tools.' }
+      ];
 
       // Clone nav to mobile offcanvas
       const desktopNav = document.getElementById('desktop-sidebar');
@@ -480,6 +550,8 @@
 
       function getTierPriceFallback(tierName) {
         const t = String(tierName || '').toLowerCase();
+        const found = TIER_CATALOG.find((p) => p.name.toLowerCase() === t);
+        if (found) return { nominal: found.price, days: found.days };
         if (t.includes('daily')) return { nominal: 50000, days: 1 };
         if (t.includes('weekly')) return { nominal: 175000, days: 7 };
         if (t.includes('annual')) return { nominal: 2800000, days: 365 };
@@ -487,6 +559,118 @@
         if (t.includes('pro')) return { nominal: 400000, days: 30 };
         return { nominal: 300000, days: 30 };
       }
+
+      // Upgrade modal logic
+      let selectedUpgradePlan = 'Annual VIP (12-Month)';
+      const upgradeModalEl = document.getElementById('upgradeMembershipModal');
+      const upgradeModal = upgradeModalEl ? bootstrap.Modal.getOrCreateInstance(upgradeModalEl) : null;
+
+      function openUpgradeModal(recommendedPlan) {
+        const activeTier = detectActiveTier();
+        document.getElementById('upgrade-current-tier').textContent = activeTier;
+        document.getElementById('upgrade-feedback').innerHTML = '';
+
+        selectedUpgradePlan = recommendedPlan || (
+          TIER_CATALOG.some((p) => p.name.toLowerCase() === activeTier.toLowerCase())
+            ? activeTier
+            : 'Annual VIP (12-Month)'
+        );
+
+        const listEl = document.getElementById('upgrade-plan-list');
+        if (listEl) {
+          listEl.innerHTML = TIER_CATALOG.map((plan) => {
+            const isActive = plan.name.toLowerCase() === selectedUpgradePlan.toLowerCase();
+            return `
+              <div class="col-md-6">
+                <div class="ember-plan-option ${isActive ? 'active' : ''}" data-plan="${plan.name}">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <strong class="text-white small">${plan.name}</strong>
+                    <span class="badge text-bg-danger">Rp${plan.price.toLocaleString('id-ID')}</span>
+                  </div>
+                  <div class="small text-secondary mt-1">${plan.desc} (${plan.days} days)</div>
+                </div>
+              </div>
+            `;
+          }).join('');
+
+          listEl.querySelectorAll('.ember-plan-option').forEach((card) => {
+            card.addEventListener('click', () => {
+              selectedUpgradePlan = card.dataset.plan;
+              listEl.querySelectorAll('.ember-plan-option').forEach((c) => c.classList.remove('active'));
+              card.classList.add('active');
+            });
+          });
+        }
+
+        if (upgradeModal) upgradeModal.show();
+      }
+
+      document.addEventListener('click', (e) => {
+        if (e.target.closest('[data-open-upgrade]')) {
+          e.preventDefault();
+          const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
+          if (oc) oc.hide();
+          openUpgradeModal('Annual VIP (12-Month)');
+        }
+      });
+
+      document.getElementById('btn-confirm-upgrade')?.addEventListener('click', () => {
+        const plan = TIER_CATALOG.find((p) => p.name === selectedUpgradePlan) || TIER_CATALOG[4];
+        const payMethod = document.getElementById('upgrade-payment-method')?.value || 'Transfer Bank';
+        const payStatus = document.getElementById('upgrade-payment-status')?.value || 'Menunggu Pembayaran';
+        const nowIso = new Date().toISOString().slice(0, 10);
+        const expDate = new Date(Date.now() + plan.days * 86400000).toISOString().slice(0, 10);
+
+        // Update gym_member_gym
+        let members = [];
+        try { members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]'); } catch (_) {}
+        const nameLower = String(memberLabel || '').trim().toLowerCase();
+        let matchedMember = members.find((m) =>
+          (memberEmail && String(m.email || '').trim().toLowerCase() === memberEmail) ||
+          (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
+          (nameLower && String(m.nama_member || '').trim().toLowerCase() === nameLower)
+        );
+        if (matchedMember) {
+          matchedMember.paket_membership = plan.name;
+          matchedMember.updated_at = new Date().toISOString().slice(0, 19).replace('T', ' ');
+          localStorage.setItem('gym_member_gym', JSON.stringify(members));
+        }
+
+        // Update alboxing_user_tiers & selected tier
+        let map = {};
+        try { map = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}'); } catch (_) {}
+        if (memberEmail) map[memberEmail] = plan.name;
+        localStorage.setItem('alboxing_user_tiers', JSON.stringify(map));
+        localStorage.setItem('alboxing_selected_tier', plan.name);
+
+        // Append payment record
+        let payments = [];
+        try { payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]'); } catch (_) {}
+        payments.push({
+          id: payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1,
+          member_id: matchedMember?.id || null,
+          kode_member: matchedMember?.kode_member || memberCode,
+          nama_member: matchedMember?.nama_member || memberLabel,
+          email: matchedMember?.email || memberEmail,
+          paket_membership: plan.name,
+          metode_bayar: payMethod,
+          nominal: plan.price,
+          status: payStatus,
+          tanggal_bayar: nowIso,
+          berlaku_sampai: expDate
+        });
+        localStorage.setItem('gym_pembayaran', JSON.stringify(payments));
+
+        document.querySelectorAll('[data-pay-sig]').forEach((el) => delete el.dataset.paySig);
+        document.getElementById('upgrade-feedback').innerHTML = `
+          <div class="alert alert-success py-2 small mb-0">
+            Updated to <strong>${plan.name}</strong> (Rp${plan.price.toLocaleString('id-ID')} &bull; ${payStatus}).
+          </div>
+        `;
+
+        runSafeSync();
+        setTimeout(() => { if (upgradeModal) upgradeModal.hide(); }, 700);
+      });
 
       // Reliable logout (clears session keys without wiping member database)
       document.getElementById('btn-hero-logout').addEventListener('click', () => {
@@ -699,6 +883,7 @@
             <div class="small text-secondary">${statusText} &bull; s/d ${expDate}</div>
           `;
           box.dataset.paySig = keySig;
+          box.setAttribute('data-pay-sig', keySig);
         } catch (_) {}
       }
 
@@ -741,9 +926,9 @@
                   Your current plan (<strong class="text-light">${activeTier}</strong>) does not include this feature.<br>
                   Upgrade to <strong class="text-danger">${rule.label}</strong> to unlock full access.
                 </p>
-                <a href="daftar.html" class="btn btn-danger btn-sm fw-semibold">
+                <button type="button" class="btn btn-danger btn-sm fw-semibold" data-open-upgrade>
                   <i class="bi bi-arrow-up-circle me-1"></i> Upgrade Membership
-                </a>
+                </button>
               </div>
             `;
           } else if (pane.dataset.originalHtml) {
