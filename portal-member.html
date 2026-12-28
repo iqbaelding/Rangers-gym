@@ -31,11 +31,20 @@
       overflow: hidden;
       border-bottom: 1px solid var(--ember-border);
       background:
-        linear-gradient(90deg, rgba(8, 7, 9, 0.94) 0%, rgba(28, 8, 10, 0.85) 55%, rgba(8, 7, 9, 0.95) 100%),
-        radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.32), transparent 55%),
-        url("images/hero-boxing.jpg") center/cover no-repeat,
+        linear-gradient(
+          90deg,
+          rgba(8, 7, 9, 0.90) 0%,
+          rgba(18, 10, 12, 0.62) 52%,
+          rgba(8, 7, 9, 0.48) 100%
+        ),
+        url("images/hero-boxing.jpg.jpeg") center / cover no-repeat,
         #0d090b;
       clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 28px) 100%, 0 100%);
+    }
+
+    .ember-quote-hero > * {
+      position: relative;
+      z-index: 1;
     }
 
     .ember-kicker {
@@ -194,7 +203,7 @@
         <div style="max-width: 820px;">
           <div class="ember-kicker mb-1">ALBOXING CAMP🥊 // MEMBER PORTAL</div>
           <p class="ember-quote-text mb-1">
-            &ldquo;To be a champ you have to believe in yourself when no one else will.&rdquo;
+            “To be a champ you have to believe in yourself when no one else will.”
           </p>
           <div class="small text-secondary" id="hero-member-subtitle">Welcome, member — all camp tools are in the sidebar and tabs.</div>
         </div>
@@ -202,7 +211,7 @@
           <button class="btn btn-outline-light btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
             <i class="bi bi-list me-1"></i> Menu
           </button>
-          <a href="jadwal.html" class="btn btn-danger btn-sm fw-semibold">Schedule &amp; Booking</a>
+          <a href="jadwal.html" class="btn btn-danger btn-sm fw-semibold">Schedule & Booking</a>
           <a href="timer.html" class="btn btn-warning btn-sm fw-semibold">Round Timer</a>
           <button type="button" class="btn btn-outline-light btn-sm" id="btn-hero-logout">Logout</button>
         </div>
@@ -224,17 +233,17 @@
     <aside class="ember-sidebar" id="desktop-sidebar">
       <div class="ember-nav-title">Member Navigation</div>
       <a href="#sec-overview" class="ember-nav-link active"><i class="bi bi-speedometer2"></i> Member Dashboard</a>
-      <a href="jadwal.html" class="ember-nav-link"><i class="bi bi-calendar2-check"></i> Classes &amp; Ring</a>
+      <a href="jadwal.html" class="ember-nav-link"><i class="bi bi-calendar2-check"></i> Classes & Ring</a>
       <a href="timer.html" class="ember-nav-link"><i class="bi bi-stopwatch"></i> Round Timer</a>
       <button type="button" class="ember-nav-link" data-open-upgrade><i class="bi bi-arrow-up-circle"></i> Upgrade Membership</button>
       <a href="daftar.html" class="ember-nav-link"><i class="bi bi-person-plus"></i> Sign Up / Account</a>
 
       <div class="ember-nav-title mt-3">Training Suite</div>
       <button type="button" class="ember-nav-link" data-open-tab="#tab-bookings"><i class="bi bi-ticket-perforated"></i> My Bookings</button>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-training"><i class="bi bi-journal-text"></i> Training &amp; Sparring Log</button>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-weight"><i class="bi bi-activity"></i> Weight &amp; Boxing Class</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-training"><i class="bi bi-journal-text"></i> Training & Sparring Log</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-weight"><i class="bi bi-activity"></i> Weight & Boxing Class</button>
       <button type="button" class="ember-nav-link" data-open-tab="#tab-gear"><i class="bi bi-check2-square"></i> Gear Checklist</button>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-info"><i class="bi bi-megaphone"></i> Camp Info &amp; Profile</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-info"><i class="bi bi-megaphone"></i> Camp Info & Profile</button>
     </aside>
 
     <main class="ember-main">
@@ -274,10 +283,10 @@
       <!-- TABS ALL-IN-ONE -->
       <ul class="nav nav-pills gap-2 mb-3 flex-wrap" id="memberSuiteTabs" role="tablist">
         <li class="nav-item"><button class="nav-link active bg-danger" data-bs-toggle="pill" data-bs-target="#tab-bookings" type="button">My Bookings</button></li>
-        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-training" type="button">Training &amp; Sparring Log</button></li>
-        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-weight" type="button">Weight &amp; Target</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-training" type="button">Training & Sparring Log</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-weight" type="button">Weight & Target</button></li>
         <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-gear" type="button">Gear Checklist</button></li>
-        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-info" type="button">Camp Info &amp; Profile</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-info" type="button">Camp Info & Profile</button></li>
       </ul>
 
       <div class="tab-content mb-4">
@@ -312,7 +321,7 @@
                   </div>
                   <div class="col-6"><input type="number" id="log-rounds" class="form-control form-control-sm" min="1" max="30" value="6" required></div>
                   <div class="col-6"><input type="text" id="log-coach" class="form-control form-control-sm" value="Coach Fahmi Albobotoh"></div>
-                  <div class="col-12"><textarea id="log-notes" class="form-control form-control-sm" rows="2" placeholder="Session notes &amp; feedback..."></textarea></div>
+                  <div class="col-12"><textarea id="log-notes" class="form-control form-control-sm" rows="2" placeholder="Session notes & feedback..."></textarea></div>
                   <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Save Log</button></div>
                 </form>
               </div>
@@ -337,7 +346,7 @@
                   <div class="col-6"><input type="number" step="0.1" id="w-current" class="form-control form-control-sm" placeholder="Current Weight (kg)" required></div>
                   <div class="col-6"><input type="number" step="0.1" id="w-target" class="form-control form-control-sm" placeholder="Target Weight (kg)" required></div>
                   <div class="col-12"><input type="number" id="w-height" class="form-control form-control-sm" placeholder="Height (cm)" required></div>
-                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Calculate &amp; Save</button></div>
+                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Calculate & Save</button></div>
                 </form>
               </div>
               <div class="col-lg-7">
@@ -680,445 +689,10 @@
         document.querySelectorAll('[data-pay-sig]').forEach((el) => delete el.dataset.paySig);
         document.getElementById('upgrade-feedback').innerHTML = `
           <div class="alert alert-success py-2 small mb-0">
-            Updated to <strong>${plan.name}</strong> (Rp${plan.price.toLocaleString('id-ID')} &bull; ${payStatus}).
+            Updated to <strong>${plan.name}</strong> (Rp${plan.price.toLocaleString('id-ID')} • ${payStatus}).
           </div>
         `;
-
-        runSafeSync();
-        setTimeout(() => { if (upgradeModal) upgradeModal.hide(); }, 700);
       });
-
-      // Reliable logout (clears session keys without wiping member database)
-      document.getElementById('btn-hero-logout').addEventListener('click', () => {
-        if (window.Gym && window.Gym.auth && typeof window.Gym.auth.logout === 'function') {
-          try { window.Gym.auth.logout(); } catch (_) {}
-        }
-
-        const keepKeys = [
-          'gym_users_auth',
-          'gym_member_gym',
-          'gym_jadwal_trainer',
-          'gym_pembayaran',
-          'alboxing_training_logs',
-          'alboxing_weight_profile',
-          'alboxing_gear_checklist',
-          'alboxing_member_extra_profile',
-          'alboxing_user_tiers',
-          'alboxing_selected_tier'
-        ];
-
-        Object.keys(localStorage).forEach((key) => {
-          if (!keepKeys.includes(key) && /user|session|auth|login|token|active|current/i.test(key)) {
-            localStorage.removeItem(key);
-          }
-        });
-
-        sessionStorage.clear();
-        window.location.replace('login.html');
-      });
-
-      // Bookings sync
-      function renderBookings() {
-        const listEl = document.getElementById('member-bookings-list');
-        if (!listEl || !window.AlboxingBookingSync) return;
-        const items = window.AlboxingBookingSync.getMyBookings(false);
-        document.getElementById('stat-booking-count').textContent = items.length;
-        if (!items.length) {
-          listEl.innerHTML = '<div class="col-12"><div class="p-3 border border-secondary border-opacity-50 text-secondary small">No active bookings yet. Open <a href="jadwal.html" class="text-warning">Class Schedule</a> to book.</div></div>';
-          return;
-        }
-        listEl.innerHTML = items.map((b) => `
-          <div class="col-md-6">
-            <div class="p-3 border border-danger border-opacity-50 bg-black h-100 d-flex flex-column justify-content-between">
-              <div>
-                <div class="d-flex justify-content-between mb-1"><strong class="text-white">${b.title}</strong><span class="badge text-bg-success">ACTIVE</span></div>
-                <div class="small text-secondary">${b.day} &bull; ${b.time} &bull; ${b.ring}</div>
-                <div class="small text-secondary">Coach: ${b.coach}</div>
-              </div>
-              <div class="mt-3 d-flex justify-content-between">
-                <a href="timer.html" class="btn btn-outline-warning btn-sm">Round Timer</a>
-                <button type="button" class="btn btn-outline-danger btn-sm btn-cancel-booking" data-id="${b.id}">Cancel</button>
-              </div>
-            </div>
-          </div>
-        `).join('');
-        listEl.querySelectorAll('.btn-cancel-booking').forEach((btn) => {
-          btn.addEventListener('click', () => { window.AlboxingBookingSync.cancelBooking(btn.dataset.id); renderBookings(); });
-        });
-      }
-
-      // Training log
-      const getLogs = () => { try { return JSON.parse(localStorage.getItem(KEYS.logs)) || []; } catch (_) { return []; } };
-      function renderLogs() {
-        const logs = getLogs();
-        document.getElementById('stat-log-count').textContent = logs.length;
-        document.getElementById('stat-total-rounds').textContent = logs.reduce((s, x) => s + (Number(x.rounds) || 0), 0) + ' rounds logged';
-        const el = document.getElementById('training-log-list');
-        if (!el) return;
-        el.innerHTML = logs.length ? logs.map((l, i) => `
-          <div class="p-2 bg-black border border-secondary border-opacity-25 d-flex justify-content-between align-items-start">
-            <div><strong class="text-white small">${l.type} (${l.rounds}R)</strong><div class="small text-secondary">${l.date} &bull; ${l.coach}</div>${l.notes ? `<div class="small text-light">${l.notes}</div>` : ''}</div>
-            <button class="btn btn-outline-danger btn-sm" data-del="${i}"><i class="bi bi-trash"></i></button>
-          </div>
-        `).join('') : '<div class="small text-secondary">No training logs yet.</div>';
-        el.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
-          const a = getLogs(); a.splice(Number(b.dataset.del), 1); localStorage.setItem(KEYS.logs, JSON.stringify(a)); renderLogs();
-        }));
-      }
-
-      // Weight
-      const getClass = (kg) => kg <= 52 ? 'Flyweight' : kg <= 57 ? 'Featherweight' : kg <= 63 ? 'Lightweight' : kg <= 69 ? 'Welterweight' : kg <= 75 ? 'Middleweight' : kg <= 81 ? 'Light Heavyweight' : kg <= 91 ? 'Heavyweight' : 'Super Heavyweight';
-      function renderWeight() {
-        let d; try { d = JSON.parse(localStorage.getItem(KEYS.weight)); } catch (_) { return; }
-        if (!d) return;
-        const cls = getClass(d.current);
-        const bmi = (d.current / ((d.height / 100) ** 2)).toFixed(1);
-        const diff = Math.abs(d.current - d.target).toFixed(1);
-        document.getElementById('stat-weight-class').textContent = cls;
-        document.getElementById('stat-weight-diff').textContent = `${diff} kg to target`;
-        const wClass = document.getElementById('w-result-class');
-        if (wClass) {
-          wClass.textContent = cls;
-          document.getElementById('w-result-summary').textContent = `${d.current} kg -> ${d.target} kg`;
-          document.getElementById('w-result-bmi').textContent = `BMI: ${bmi}`;
-          document.getElementById('w-progress-bar').style.width = Math.max(10, Math.min(100, 100 - diff * 8)) + '%';
-        }
-      }
-
-      // Gear
-      const gearList = ['Handwraps (4.5m)', 'Boxing Gloves', 'Mouthguard', 'Headgear', 'Boxing Shoes', 'Water Bottle'];
-      const getGear = () => { try { return JSON.parse(localStorage.getItem(KEYS.gear)) || {}; } catch (_) { return {}; } };
-      function renderGear() {
-        const s = getGear();
-        const el = document.getElementById('gear-checklist-container');
-        if (!el) return;
-        el.innerHTML = gearList.map((g, i) => `<div class="col-md-6"><label class="p-2 bg-black border border-secondary border-opacity-25 d-flex gap-2 w-100"><input type="checkbox" class="form-check-input" data-g="${i}" ${s[i] ? 'checked' : ''}><span class="small ${s[i] ? 'text-decoration-line-through text-secondary' : 'text-white'}">${g}</span></label></div>`).join('');
-        el.querySelectorAll('[data-g]').forEach((cb) => cb.addEventListener('change', () => { const st = getGear(); st[cb.dataset.g] = cb.checked; localStorage.setItem(KEYS.gear, JSON.stringify(st)); renderGear(); }));
-      }
-
-      function applyTrainerDayFilter() {
-        if (!appRoot) return;
-        const heading = Array.from(appRoot.querySelectorAll('h1, h2, h3, h4, h5, h6, div, span'))
-          .find((el) => el.children.length === 0 && /cek jadwal trainer/i.test(el.textContent.trim()));
-        const section = heading?.closest('.card, .ember-card, section, div.mb-4, div.mb-3') || appRoot;
-        const selectEl = section.querySelector('select');
-        const table = section.querySelector('table') || appRoot.querySelector('table');
-        const tbody = table?.querySelector('tbody');
-        if (!selectEl || !tbody) return;
-
-        const selected = String(selectEl.value || '').trim().toLowerCase();
-        const isAll = !selected || /semua|all|setiap/i.test(selected);
-
-        const rows = Array.from(tbody.querySelectorAll('tr'));
-        let visibleCount = 0;
-
-        rows.forEach((tr) => {
-          if (tr.dataset.emptyFilterRow === '1') return;
-          const show = isAll || tr.textContent.toLowerCase().includes(selected);
-          tr.style.display = show ? '' : 'none';
-          if (show) visibleCount += 1;
-        });
-
-        let emptyRow = tbody.querySelector('tr[data-empty-filter-row="1"]');
-        if (!isAll && visibleCount === 0) {
-          if (!emptyRow) {
-            emptyRow = document.createElement('tr');
-            emptyRow.dataset.emptyFilterRow = '1';
-            const colCount = table.querySelectorAll('thead th').length || 6;
-            emptyRow.innerHTML = `<td colspan="${colCount}" class="text-center text-secondary py-3">Tidak ada jadwal trainer untuk hari ${selectEl.value}.</td>`;
-            tbody.appendChild(emptyRow);
-          }
-          emptyRow.style.display = '';
-        } else if (emptyRow) {
-          emptyRow.style.display = 'none';
-        }
-      }
-
-      function bindTrainerScheduleFilter() {
-        if (!appRoot) return;
-        const heading = Array.from(appRoot.querySelectorAll('h1, h2, h3, h4, h5, h6, div, span'))
-          .find((el) => el.children.length === 0 && /cek jadwal trainer/i.test(el.textContent.trim()));
-        const section = heading?.closest('.card, .ember-card, section, div.mb-4, div.mb-3') || appRoot;
-        const selectEl = section.querySelector('select');
-        const filterBtn = Array.from(section.querySelectorAll('button')).find((b) => /filter/i.test(b.textContent));
-
-        if (selectEl && !selectEl.dataset.dayFilterBound) {
-          selectEl.dataset.dayFilterBound = '1';
-          selectEl.addEventListener('change', () => {
-            if (observer) observer.disconnect();
-            applyTrainerDayFilter();
-            if (observer && appRoot) observer.observe(appRoot, { childList: true, subtree: true });
-          });
-        }
-
-        if (filterBtn && !filterBtn.dataset.dayFilterBound) {
-          filterBtn.dataset.dayFilterBound = '1';
-          filterBtn.addEventListener('click', (e) => {
-            e.preventDefault();
-            if (observer) observer.disconnect();
-            applyTrainerDayFilter();
-            if (observer && appRoot) observer.observe(appRoot, { childList: true, subtree: true });
-          });
-        }
-
-        applyTrainerDayFilter();
-      }
-
-      function bindSuiteEvents() {
-        const logDate = document.getElementById('log-date');
-        if (logDate && !logDate.value) logDate.value = new Date().toISOString().split('T')[0];
-
-        const logForm = document.getElementById('training-log-form');
-        if (logForm && !logForm.dataset.bound) {
-          logForm.dataset.bound = '1';
-          logForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const a = getLogs();
-            a.unshift({
-              date: document.getElementById('log-date').value,
-              type: document.getElementById('log-type').value,
-              rounds: Number(document.getElementById('log-rounds').value) || 1,
-              coach: document.getElementById('log-coach').value.trim(),
-              notes: document.getElementById('log-notes').value.trim()
-            });
-            localStorage.setItem(KEYS.logs, JSON.stringify(a));
-            document.getElementById('log-notes').value = '';
-            renderLogs();
-          });
-        }
-
-        const clearLogs = document.getElementById('btn-clear-logs');
-        if (clearLogs && !clearLogs.dataset.bound) {
-          clearLogs.dataset.bound = '1';
-          clearLogs.addEventListener('click', () => { localStorage.removeItem(KEYS.logs); renderLogs(); });
-        }
-
-        const weightForm = document.getElementById('weight-form');
-        if (weightForm && !weightForm.dataset.bound) {
-          weightForm.dataset.bound = '1';
-          weightForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            localStorage.setItem(KEYS.weight, JSON.stringify({
-              current: +document.getElementById('w-current').value,
-              target: +document.getElementById('w-target').value,
-              height: +document.getElementById('w-height').value
-            }));
-            renderWeight();
-          });
-        }
-
-        const resetGear = document.getElementById('btn-reset-gear');
-        if (resetGear && !resetGear.dataset.bound) {
-          resetGear.dataset.bound = '1';
-          resetGear.addEventListener('click', () => { localStorage.removeItem(KEYS.gear); renderGear(); });
-        }
-
-        const profileForm = document.getElementById('profile-form');
-        if (profileForm && !profileForm.dataset.bound) {
-          profileForm.dataset.bound = '1';
-          profileForm.addEventListener('submit', (e) => {
-            e.preventDefault();
-            const nick = document.getElementById('p-nickname').value.trim();
-            localStorage.setItem(KEYS.profile, JSON.stringify({ nick, wa: document.getElementById('p-emergency').value.trim() }));
-            if (nick) document.getElementById('stat-member-name').textContent = nick;
-            const m = document.getElementById('profile-saved-msg');
-            if (m) { m.classList.remove('d-none'); setTimeout(() => m.classList.add('d-none'), 2000); }
-          });
-        }
-
-        bindTrainerScheduleFilter();
-      }
-
-      function syncLegacyTierCard(activeTier) {
-        if (!appRoot) return;
-        const labelEl = Array.from(appRoot.querySelectorAll('div, p, span, h5, h6')).find((el) =>
-          el.children.length === 0 && /paket membership aktif/i.test(el.textContent.trim())
-        );
-        const valueEl = labelEl?.parentElement?.querySelector('.fs-5, .fw-bold, h4, h5, p:nth-child(2)');
-        if (valueEl && valueEl.textContent.trim() !== activeTier) {
-          valueEl.textContent = activeTier;
-        }
-      }
-
-      function syncPaymentHistoryTable(activeTier, nominal, statusText, expDate, payDate, invoiceNo) {
-        if (!appRoot) return;
-        const tables = Array.from(appRoot.querySelectorAll('table'));
-        const payTable = tables.find((t) => /invoice|riwayat pembayaran|berlaku s\/d/i.test(t.innerText)) || tables[tables.length - 1];
-        const tbody = payTable?.querySelector('tbody');
-        if (!tbody) return;
-
-        const inv = invoiceNo || `INV-${new Date().toISOString().slice(0, 10).replace(/-/g, '')}-UPG`;
-        const nominalFmt = 'Rp' + Number(nominal || 0).toLocaleString('id-ID');
-        const tglBayar = payDate || new Date().toISOString().slice(0, 10);
-        const isPaid = /lunas|paid/i.test(statusText);
-        const badgeClass = isPaid ? 'text-bg-primary' : 'text-bg-warning';
-
-        let upgRow = tbody.querySelector('tr[data-upgrade-row="1"]');
-        if (!upgRow) {
-          upgRow = document.createElement('tr');
-          upgRow.setAttribute('data-upgrade-row', '1');
-          tbody.prepend(upgRow);
-        }
-
-        const rowSig = `${inv}|${activeTier}|${nominalFmt}|${tglBayar}|${expDate}|${statusText}`;
-        if (upgRow.dataset.rowSig === rowSig) return;
-
-        upgRow.innerHTML = `
-          <td>${inv}</td>
-          <td>${activeTier}</td>
-          <td>${nominalFmt}</td>
-          <td>${tglBayar}</td>
-          <td>${expDate}</td>
-          <td><span class="badge ${badgeClass}">${statusText}</span></td>
-        `;
-        upgRow.dataset.rowSig = rowSig;
-      }
-
-      function syncPaymentCard() {
-        try {
-          const root = document.getElementById('app-root');
-          if (!root) return;
-
-          const activeTier = detectActiveTier();
-          const fallback = getTierPriceFallback(activeTier);
-          const payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]');
-          const nameLower = String(memberLabel || '').trim().toLowerCase();
-
-          const domCodeMatch = (root.innerText || '').match(/\bMBR-\d+\b/i);
-          const activeCode = domCodeMatch ? domCodeMatch[0].toUpperCase() : memberCode;
-
-          const myPay = [...payments].reverse().find((p) =>
-            (activeCode && activeCode !== 'ALX-MEMBER' && String(p.kode_member || '').toUpperCase() === activeCode) ||
-            (memberEmail && String(p.email || '').trim().toLowerCase() === memberEmail) ||
-            (nameLower && nameLower !== 'member' && String(p.nama_member || '').trim().toLowerCase() === nameLower)
-          );
-
-          const nominal = myPay ? Number(myPay.nominal || fallback.nominal) : fallback.nominal;
-          const statusText = myPay?.status || 'Menunggu Pembayaran';
-          const nominalFmt = 'Rp' + nominal.toLocaleString('id-ID');
-          const badgeColor = /lunas|paid/i.test(statusText) ? 'text-success' : 'text-warning';
-          const expDate = myPay?.berlaku_sampai || new Date(Date.now() + fallback.days * 86400000).toISOString().slice(0, 10);
-
-          const labelEl = Array.from(root.querySelectorAll('div, p, span, h5, h6')).find((el) =>
-            el.children.length === 0 && /pembayaran terakhir/i.test(el.textContent.trim())
-          );
-          const box = labelEl?.parentElement;
-          if (box) {
-            const keySig = `${activeCode}|${nominalFmt}|${statusText}|${expDate}`;
-            if (box.dataset.paySig !== keySig) {
-              box.innerHTML = `
-                <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
-                <div class="fs-5 fw-bold ${badgeColor}">${nominalFmt}</div>
-                <div class="small text-secondary">${statusText} &bull; s/d ${expDate}</div>
-              `;
-              box.dataset.paySig = keySig;
-              box.setAttribute('data-pay-sig', keySig);
-            }
-          }
-
-          if (myPay || getStoredUpgradeTier()) {
-            syncPaymentHistoryTable(
-              activeTier,
-              nominal,
-              statusText,
-              expDate,
-              myPay?.tanggal_bayar,
-              myPay?.no_invoice || myPay?.invoice
-            );
-          }
-        } catch (_) {}
-      }
-
-      function syncTierAndLocks() {
-        const activeTier = detectActiveTier();
-        const level = getTierLevel(activeTier);
-
-        document.getElementById('stat-member-name').textContent = memberLabel;
-        document.getElementById('stat-member-code').textContent = memberCode;
-        document.getElementById('member-tier-badge').textContent = activeTier;
-        document.getElementById('hero-member-subtitle').textContent =
-          `Welcome, ${memberLabel} (${activeTier}) — all camp tools are in the sidebar and tabs.`;
-
-        const rules = [
-          { selector: '#tab-weight', minLevel: 2, label: 'Weekly Pass / Monthly Basic or higher' },
-          { selector: '#tab-training', minLevel: 4, label: 'Annual VIP / VIP Camp All-Access' }
-        ];
-
-        rules.forEach((rule) => {
-          const locked = level < rule.minLevel;
-          document.querySelectorAll(`[data-bs-target="${rule.selector}"], [data-open-tab="${rule.selector}"]`).forEach((btn) => {
-            const lockIcon = btn.querySelector('.bi-lock-fill');
-            if (locked && !lockIcon) {
-              btn.insertAdjacentHTML('beforeend', ' <i class="bi bi-lock-fill text-warning ms-1"></i>');
-            } else if (!locked && lockIcon) {
-              lockIcon.remove();
-            }
-          });
-
-          const pane = document.querySelector(rule.selector);
-          if (!pane) return;
-
-          if (locked) {
-            if (!pane.dataset.originalHtml) pane.dataset.originalHtml = pane.innerHTML;
-            pane.innerHTML = `
-              <div class="ember-card p-4 p-md-5 text-center">
-                <div class="mb-3"><i class="bi bi-shield-lock-fill text-danger" style="font-size: 2.5rem;"></i></div>
-                <h3 class="h5 text-white mb-2">Feature Locked</h3>
-                <p class="small text-secondary mb-3">
-                  Your current plan (<strong class="text-light">${activeTier}</strong>) does not include this feature.<br>
-                  Upgrade to <strong class="text-danger">${rule.label}</strong> to unlock full access.
-                </p>
-                <button type="button" class="btn btn-danger btn-sm fw-semibold" data-open-upgrade>
-                  <i class="bi bi-arrow-up-circle me-1"></i> Upgrade Membership
-                </button>
-              </div>
-            `;
-          } else if (pane.dataset.originalHtml) {
-            pane.innerHTML = pane.dataset.originalHtml;
-            delete pane.dataset.originalHtml;
-          }
-        });
-
-        syncLegacyTierCard(activeTier);
-        syncPaymentCard();
-        bindSuiteEvents();
-        renderLogs();
-        renderWeight();
-        renderGear();
-      }
-
-      let isSyncing = false;
-      let observer = null;
-
-      function runSafeSync() {
-        if (isSyncing) return;
-        isSyncing = true;
-        if (observer) observer.disconnect();
-
-        try {
-          cleanPortalDOM();
-          syncTierAndLocks();
-        } finally {
-          isSyncing = false;
-          if (observer && appRoot) {
-            observer.observe(appRoot, { childList: true, subtree: true });
-          }
-        }
-      }
-
-      renderBookings();
-      runSafeSync();
-      setTimeout(runSafeSync, 300);
-      setTimeout(runSafeSync, 900);
-
-      if (appRoot) {
-        observer = new MutationObserver(() => {
-          if (isSyncing) return;
-          clearTimeout(runSafeSync._t);
-          runSafeSync._t = setTimeout(runSafeSync, 150);
-        });
-        observer.observe(appRoot, { childList: true, subtree: true });
-      }
     })();
   </script>
 </body>
