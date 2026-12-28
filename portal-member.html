@@ -12,12 +12,16 @@
       --ember-bg: #080709;
       --ember-panel: #120e11;
       --ember-panel-2: #191216;
+      --ember-crimson: #b91c1c;
+      --ember-accent: #ef4444;
       --ember-border: rgba(239, 68, 68, 0.35);
+      --ember-text: #f3f4f6;
+      --ember-muted: #a1a1aa;
     }
 
     body[data-mode="portal"] {
       background-color: var(--ember-bg) !important;
-      color: #f3f4f6 !important;
+      color: var(--ember-text) !important;
       margin: 0;
     }
 
@@ -43,14 +47,80 @@
     }
 
     .ember-quote-text {
-      font-size: clamp(1.2rem, 2.4vw, 1.85rem);
+      font-size: clamp(1.15rem, 2.3vw, 1.8rem);
       font-weight: 800;
       line-height: 1.25;
       color: #ffffff;
       text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
     }
 
-    /* Sembunyikan topbar/sidebar ganda bawaan layout lama di portal member */
+    /* Shell Sidebar + Main */
+    .ember-shell {
+      display: flex;
+      min-height: calc(100vh - 140px);
+    }
+
+    .ember-sidebar {
+      width: 255px;
+      flex-shrink: 0;
+      background: #0d0a0d;
+      border-right: 1px solid var(--ember-border);
+      padding: 1rem 0.85rem;
+    }
+
+    .ember-nav-title {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ember-muted);
+      padding: 0.35rem 0.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .ember-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      color: #e4e4e7;
+      text-decoration: none;
+      border: 1px solid transparent;
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+    }
+
+    .ember-nav-link:hover,
+    .ember-nav-link.active {
+      color: #fff;
+      background: rgba(185, 28, 28, 0.22);
+      border-color: var(--ember-border);
+    }
+
+    .ember-main {
+      flex: 1;
+      min-width: 0;
+      padding: 1.25rem;
+    }
+
+    .ember-card {
+      background: var(--ember-panel);
+      border: 1px solid var(--ember-border);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    .ember-stat {
+      background: var(--ember-panel-2);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-left: 3px solid var(--ember-accent);
+      padding: 0.9rem 1rem;
+      height: 100%;
+    }
+
+    /* Sembunyikan header ganda dari #app-root tapi pertahankan kontennya */
     body[data-mode="portal"] #app-root > nav,
     body[data-mode="portal"] #app-root > header,
     body[data-mode="portal"] #app-root .navbar,
@@ -59,21 +129,11 @@
       display: none !important;
     }
 
-    body[data-mode="portal"] #app-root .container,
-    body[data-mode="portal"] #app-root .container-fluid,
-    body[data-mode="portal"] #app-root main {
-      max-width: 1180px !important;
-      margin: 0 auto !important;
-      padding-left: 16px !important;
-      padding-right: 16px !important;
-    }
-
-    /* Dark Ember Cards & Tables */
     body[data-mode="portal"] .card,
     body[data-mode="portal"] .bg-white,
     body[data-mode="portal"] .list-group-item {
       background-color: var(--ember-panel) !important;
-      color: #f3f4f6 !important;
+      color: var(--ember-text) !important;
       border-color: var(--ember-border) !important;
     }
 
@@ -82,7 +142,7 @@
     body[data-mode="portal"] .table tr,
     body[data-mode="portal"] .table td {
       background-color: var(--ember-panel) !important;
-      color: #f3f4f6 !important;
+      color: var(--ember-text) !important;
       border-color: rgba(255, 255, 255, 0.08) !important;
     }
 
@@ -95,7 +155,7 @@
 
     body[data-mode="portal"] .text-muted,
     body[data-mode="portal"] .text-secondary {
-      color: #a1a1aa !important;
+      color: var(--ember-muted) !important;
     }
 
     body[data-mode="portal"] .form-control,
@@ -105,46 +165,203 @@
       border-color: rgba(255, 255, 255, 0.16) !important;
     }
 
-    body[data-mode="portal"] .btn-outline-secondary,
-    body[data-mode="portal"] .btn-outline-dark {
-      color: #f3f4f6 !important;
-      border-color: rgba(255, 255, 255, 0.25) !important;
+    @media (max-width: 991.98px) {
+      .ember-sidebar {
+        display: none;
+      }
     }
   </style>
 </head>
 <body data-mode="portal">
-  <section class="ember-quote-hero py-4 py-md-5">
-    <div class="container" style="max-width: 1180px;">
+
+  <!-- HERO QUOTE BANNER -->
+  <section class="ember-quote-hero py-4">
+    <div class="container-fluid px-3 px-lg-4">
       <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
         <div style="max-width: 820px;">
           <div class="ember-kicker mb-1">ALBOXING CAMP🥊 // MEMBER PORTAL</div>
-          <p class="ember-quote-text mb-0">
+          <p class="ember-quote-text mb-1">
             &ldquo;To be a champ you have to believe in yourself when no one else will.&rdquo;
           </p>
+          <div class="small text-secondary" id="hero-member-subtitle">Halo, member — semua fitur camp ada di panel kiri dan tab.</div>
         </div>
         <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-light btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
+            <i class="bi bi-list me-1"></i> Menu
+          </button>
           <a href="jadwal.html" class="btn btn-danger btn-sm fw-semibold">Jadwal &amp; Booking</a>
-          <a href="timer.html" class="btn btn-outline-light btn-sm fw-semibold">Round Timer</a>
+          <a href="timer.html" class="btn btn-warning btn-sm fw-semibold">Round Timer</a>
+          <button type="button" class="btn btn-outline-light btn-sm" id="btn-hero-logout">Logout</button>
         </div>
       </div>
     </div>
   </section>
 
-  <div id="app-root"></div>
-
-  <div class="container my-4" style="max-width: 1180px;">
-    <div class="card border-danger" id="member-bookings-panel">
-      <div class="card-body">
-        <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
-          <div>
-            <div class="small text-danger text-uppercase fw-semibold">Sync // LocalStorage</div>
-            <h2 class="h5 mb-0 text-white">Booking Kelas Saya</h2>
-          </div>
-          <a href="jadwal.html" class="btn btn-danger btn-sm">+ Booking Kelas Baru</a>
-        </div>
-        <div id="member-bookings-list" class="row g-3"></div>
-      </div>
+  <!-- MOBILE OFFCANVAS SIDEBAR -->
+  <div class="offcanvas offcanvas-start bg-dark text-light" tabindex="-1" id="mobileSidebar">
+    <div class="offcanvas-header border-bottom border-danger border-opacity-25">
+      <h5 class="offcanvas-title">ALBOXING CAMP🥊</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
     </div>
+    <div class="offcanvas-body" id="mobile-nav-clone"></div>
+  </div>
+
+  <!-- SHELL: SIDEBAR KIRI + KONTEN -->
+  <div class="ember-shell">
+    <aside class="ember-sidebar" id="desktop-sidebar">
+      <div class="ember-nav-title">Navigasi Member</div>
+      <a href="#sec-overview" class="ember-nav-link active"><i class="bi bi-speedometer2"></i> Dashboard Member</a>
+      <a href="jadwal.html" class="ember-nav-link"><i class="bi bi-calendar2-check"></i> Jadwal Kelas &amp; Ring</a>
+      <a href="timer.html" class="ember-nav-link"><i class="bi bi-stopwatch"></i> Round Timer</a>
+      <a href="daftar.html" class="ember-nav-link"><i class="bi bi-person-plus"></i> Registrasi / Akun</a>
+
+      <div class="ember-nav-title mt-3">Fitur Latihan</div>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-bookings"><i class="bi bi-ticket-perforated"></i> Booking Saya</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-training"><i class="bi bi-journal-text"></i> Log Latihan &amp; Sparring</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-weight"><i class="bi bi-activity"></i> Berat &amp; Kelas Tinju</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-gear"><i class="bi bi-check2-square"></i> Checklist Gear</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-info"><i class="bi bi-megaphone"></i> Info &amp; Profil</button>
+    </aside>
+
+    <main class="ember-main">
+      <!-- KPI -->
+      <div class="row g-3 mb-4" id="sec-overview">
+        <div class="col-6 col-xl-3">
+          <div class="ember-stat">
+            <div class="small text-secondary text-uppercase">Member</div>
+            <div class="fs-5 fw-bold text-white text-truncate" id="stat-member-name">Member</div>
+            <div class="small text-secondary" id="stat-member-code">ALX-MEMBER</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="ember-stat">
+            <div class="small text-secondary text-uppercase">Booking Aktif</div>
+            <div class="fs-5 fw-bold text-danger" id="stat-booking-count">0</div>
+            <div class="small text-secondary">Sinkron jadwal.html</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="ember-stat">
+            <div class="small text-secondary text-uppercase">Sesi Latihan</div>
+            <div class="fs-5 fw-bold text-warning" id="stat-log-count">0</div>
+            <div class="small text-secondary" id="stat-total-rounds">0 ronde tercatat</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl-3">
+          <div class="ember-stat">
+            <div class="small text-secondary text-uppercase">Kelas Berat</div>
+            <div class="fs-5 fw-bold text-success" id="stat-weight-class">-</div>
+            <div class="small text-secondary" id="stat-weight-diff">Isi di tab Berat</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TABS ALL-IN-ONE -->
+      <ul class="nav nav-pills gap-2 mb-3 flex-wrap" id="memberSuiteTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active bg-danger" data-bs-toggle="pill" data-bs-target="#tab-bookings" type="button">Booking Saya</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-training" type="button">Log Latihan &amp; Sparring</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-weight" type="button">Berat &amp; Target</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-gear" type="button">Checklist Gear</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-info" type="button">Info &amp; Profil</button></li>
+      </ul>
+
+      <div class="tab-content mb-4">
+        <div class="tab-pane fade show active" id="tab-bookings">
+          <div class="ember-card p-3 p-md-4">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+              <div>
+                <div class="ember-kicker">Sync // LocalStorage</div>
+                <h2 class="h5 mb-0 text-white">Booking Kelas Saya</h2>
+              </div>
+              <a href="jadwal.html" class="btn btn-danger btn-sm">+ Booking Kelas Baru</a>
+            </div>
+            <div id="member-bookings-list" class="row g-3"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-training">
+          <div class="row g-3">
+            <div class="col-lg-5">
+              <div class="ember-card p-3 p-md-4 h-100">
+                <h2 class="h6 text-white mb-3">Catat Sesi Latihan</h2>
+                <form id="training-log-form" class="row g-2">
+                  <div class="col-6"><input type="date" id="log-date" class="form-control form-control-sm" required></div>
+                  <div class="col-6">
+                    <select id="log-type" class="form-select form-select-sm">
+                      <option value="Heavy Bag">Heavy Bag</option>
+                      <option value="Mitt Work">Mitt Work</option>
+                      <option value="Sparring">Sparring</option>
+                      <option value="Shadowboxing">Shadowboxing</option>
+                      <option value="Conditioning">Conditioning</option>
+                    </select>
+                  </div>
+                  <div class="col-6"><input type="number" id="log-rounds" class="form-control form-control-sm" min="1" max="30" value="6" required></div>
+                  <div class="col-6"><input type="text" id="log-coach" class="form-control form-control-sm" value="Coach Fahmi Albobotoh"></div>
+                  <div class="col-12"><textarea id="log-notes" class="form-control form-control-sm" rows="2" placeholder="Catatan evaluasi..."></textarea></div>
+                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Simpan Log</button></div>
+                </form>
+              </div>
+            </div>
+            <div class="col-lg-7">
+              <div class="ember-card p-3 p-md-4 h-100">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <h2 class="h6 text-white mb-0">Riwayat Latihan</h2>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-clear-logs">Hapus Semua</button>
+                </div>
+                <div id="training-log-list" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-weight">
+          <div class="ember-card p-3 p-md-4">
+            <div class="row g-3">
+              <div class="col-lg-5">
+                <form id="weight-form" class="row g-2">
+                  <div class="col-6"><input type="number" step="0.1" id="w-current" class="form-control form-control-sm" placeholder="Berat (kg)" required></div>
+                  <div class="col-6"><input type="number" step="0.1" id="w-target" class="form-control form-control-sm" placeholder="Target (kg)" required></div>
+                  <div class="col-12"><input type="number" id="w-height" class="form-control form-control-sm" placeholder="Tinggi (cm)" required></div>
+                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Hitung &amp; Simpan</button></div>
+                </form>
+              </div>
+              <div class="col-lg-7">
+                <div class="p-3 bg-black border border-danger border-opacity-25">
+                  <div class="h5 text-white mb-1" id="w-result-class">Belum dihitung</div>
+                  <div class="small text-secondary mb-2" id="w-result-summary">Isi data berat &amp; tinggi badan.</div>
+                  <div class="small text-warning mb-1" id="w-result-bmi">BMI: -</div>
+                  <div class="progress bg-dark" style="height: 8px;"><div class="progress-bar bg-danger" id="w-progress-bar" style="width:0%"></div></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-gear">
+          <div class="ember-card p-3 p-md-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+              <h2 class="h6 text-white mb-0">Checklist Gear Wajib</h2>
+              <button type="button" class="btn btn-outline-warning btn-sm" id="btn-reset-gear">Reset</button>
+            </div>
+            <div class="row g-2" id="gear-checklist-container"></div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-info">
+          <div class="ember-card p-3 p-md-4">
+            <form id="profile-form" class="row g-2">
+              <div class="col-md-4"><input type="text" id="p-nickname" class="form-control form-control-sm" placeholder="Nama Ring"></div>
+              <div class="col-md-4"><input type="text" id="p-emergency" class="form-control form-control-sm" placeholder="WA Darurat"></div>
+              <div class="col-md-4"><button type="submit" class="btn btn-danger btn-sm w-100">Simpan Profil</button></div>
+            </form>
+            <div class="small text-success mt-2 d-none" id="profile-saved-msg">Tersimpan!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- DATA BAWAAN PORTAL.JS (Tabel Jadwal Trainer & Pembayaran) -->
+      <div id="app-root"></div>
+    </main>
   </div>
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
@@ -155,76 +372,174 @@
     (function () {
       const BRAND = 'ALBOXING CAMP\u{1F94A}';
       const COACH = 'Coach Fahmi Albobotoh';
+      const KEYS = {
+        logs: 'alboxing_training_logs',
+        weight: 'alboxing_weight_profile',
+        gear: 'alboxing_gear_checklist',
+        profile: 'alboxing_member_extra_profile'
+      };
 
+      // Clone nav ke mobile offcanvas
+      const desktopNav = document.getElementById('desktop-sidebar');
+      const mobileNav = document.getElementById('mobile-nav-clone');
+      if (desktopNav && mobileNav) mobileNav.innerHTML = desktopNav.innerHTML;
+
+      // Tab switcher dari sidebar
+      document.querySelectorAll('[data-open-tab]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-open-tab');
+          const tabTrigger = document.querySelector(`[data-bs-target="${target}"]`);
+          if (tabTrigger) bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
+          const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
+          if (oc) oc.hide();
+        });
+      });
+
+      // Rebrand teks bawaan
       function cleanPortalDOM() {
-        document.title = document.title
-          .replace(/IRONPULSE/gi, BRAND)
-          .replace(/Rangers camp\s*&\s*Boxing Gym/gi, BRAND);
-
+        document.title = document.title.replace(/IRONPULSE|Rangers camp\s*&\s*Boxing Gym/gi, BRAND);
         const root = document.getElementById('app-root');
         if (!root) return;
-
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-        const targets = [];
-        let node;
-        while ((node = walker.nextNode())) {
-          if (/ranger\s*camp\s*&\s*fitness|ironpulse|coach\s*rizky/i.test(node.nodeValue)) {
-            targets.push(node);
-          }
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) {
+          if (/ranger\s*camp\s*&\s*fitness|ironpulse|coach\s*rizky/i.test(n.nodeValue)) nodes.push(n);
         }
-        targets.forEach((n) => {
-          n.nodeValue = n.nodeValue
+        nodes.forEach((node) => {
+          node.nodeValue = node.nodeValue
             .replace(/RANGER CAMP\s*&\s*FITNESS/gi, BRAND)
             .replace(/IRONPULSE/gi, BRAND)
             .replace(/Coach\s*Rizky/gi, COACH);
         });
       }
-
       cleanPortalDOM();
       const appRoot = document.getElementById('app-root');
-      if (appRoot) {
-        new MutationObserver(cleanPortalDOM).observe(appRoot, { childList: true, subtree: true });
+      if (appRoot) new MutationObserver(cleanPortalDOM).observe(appRoot, { childList: true, subtree: true });
+
+      // Identitas & logout
+      const authKeys = ['alboxing_active_user', 'alboxing_user', 'currentUser', 'loggedInUser'];
+      let memberLabel = 'Member';
+      for (const k of authKeys) {
+        const raw = localStorage.getItem(k);
+        if (!raw) continue;
+        try {
+          const obj = JSON.parse(raw);
+          memberLabel = obj?.nama || obj?.name || obj?.email || memberLabel;
+          if (obj?.kode_member) document.getElementById('stat-member-code').textContent = obj.kode_member;
+          break;
+        } catch (_) { memberLabel = raw; break; }
       }
+      document.getElementById('stat-member-name').textContent = memberLabel;
+      document.getElementById('hero-member-subtitle').textContent = 'Halo, ' + memberLabel + ' — semua fitur camp ada di panel kiri dan tab.';
+      document.getElementById('btn-hero-logout').addEventListener('click', () => {
+        authKeys.forEach((k) => localStorage.removeItem(k));
+        window.location.href = 'login.html';
+      });
 
-      const listEl = document.getElementById('member-bookings-list');
-      if (!listEl || !window.AlboxingBookingSync) return;
-
+      // Bookings sync
       function renderBookings() {
+        const listEl = document.getElementById('member-bookings-list');
+        if (!listEl || !window.AlboxingBookingSync) return;
         const items = window.AlboxingBookingSync.getMyBookings(false);
+        document.getElementById('stat-booking-count').textContent = items.length;
         if (!items.length) {
-          listEl.innerHTML =
-            '<div class="col-12"><div class="p-3 border border-secondary border-opacity-50 text-secondary small">Belum ada booking aktif. Buka <a href="jadwal.html" class="text-warning">Jadwal Kelas</a> untuk booking.</div></div>';
+          listEl.innerHTML = '<div class="col-12"><div class="p-3 border border-secondary border-opacity-50 text-secondary small">Belum ada booking aktif. Buka <a href="jadwal.html" class="text-warning">Jadwal Kelas</a>.</div></div>';
           return;
         }
-
         listEl.innerHTML = items.map((b) => `
           <div class="col-md-6">
             <div class="p-3 border border-danger border-opacity-50 bg-black h-100 d-flex flex-column justify-content-between">
               <div>
-                <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
-                  <strong class="text-white">${b.title}</strong>
-                  <span class="badge text-bg-success">AKTIF</span>
-                </div>
+                <div class="d-flex justify-content-between mb-1"><strong class="text-white">${b.title}</strong><span class="badge text-bg-success">AKTIF</span></div>
                 <div class="small text-secondary">${b.day} &bull; ${b.time} &bull; ${b.ring}</div>
                 <div class="small text-secondary">Coach: ${b.coach}</div>
               </div>
-              <div class="mt-3 d-flex justify-content-between align-items-center">
+              <div class="mt-3 d-flex justify-content-between">
                 <a href="timer.html" class="btn btn-outline-warning btn-sm">Round Timer</a>
                 <button type="button" class="btn btn-outline-danger btn-sm btn-cancel-booking" data-id="${b.id}">Batalkan</button>
               </div>
             </div>
           </div>
         `).join('');
-
         listEl.querySelectorAll('.btn-cancel-booking').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            window.AlboxingBookingSync.cancelBooking(btn.dataset.id);
-            renderBookings();
-          });
+          btn.addEventListener('click', () => { window.AlboxingBookingSync.cancelBooking(btn.dataset.id); renderBookings(); });
         });
       }
-
       renderBookings();
+
+      // Training log
+      const logDate = document.getElementById('log-date');
+      logDate.value = new Date().toISOString().split('T')[0];
+      const getLogs = () => { try { return JSON.parse(localStorage.getItem(KEYS.logs)) || []; } catch (_) { return []; } };
+      function renderLogs() {
+        const logs = getLogs();
+        document.getElementById('stat-log-count').textContent = logs.length;
+        document.getElementById('stat-total-rounds').textContent = logs.reduce((s, x) => s + (Number(x.rounds) || 0), 0) + ' ronde tercatat';
+        const el = document.getElementById('training-log-list');
+        el.innerHTML = logs.length ? logs.map((l, i) => `
+          <div class="p-2 bg-black border border-secondary border-opacity-25 d-flex justify-content-between align-items-start">
+            <div><strong class="text-white small">${l.type} (${l.rounds}R)</strong><div class="small text-secondary">${l.date} &bull; ${l.coach}</div>${l.notes ? `<div class="small text-light">${l.notes}</div>` : ''}</div>
+            <button class="btn btn-outline-danger btn-sm" data-del="${i}"><i class="bi bi-trash"></i></button>
+          </div>
+        `).join('') : '<div class="small text-secondary">Belum ada log latihan.</div>';
+        el.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
+          const a = getLogs(); a.splice(Number(b.dataset.del), 1); localStorage.setItem(KEYS.logs, JSON.stringify(a)); renderLogs();
+        }));
+      }
+      document.getElementById('training-log-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const a = getLogs();
+        a.unshift({ date: logDate.value, type: log-type.value, rounds: Number(document.getElementById('log-rounds').value) || 1, coach: document.getElementById('log-coach').value.trim(), notes: document.getElementById('log-notes').value.trim() });
+        localStorage.setItem(KEYS.logs, JSON.stringify(a));
+        document.getElementById('log-notes').value = '';
+        renderLogs();
+      });
+      document.getElementById('btn-clear-logs').addEventListener('click', () => { localStorage.removeItem(KEYS.logs); renderLogs(); });
+      renderLogs();
+
+      // Weight
+      const getClass = (kg) => kg <= 52 ? 'Flyweight' : kg <= 57 ? 'Featherweight' : kg <= 63 ? 'Lightweight' : kg <= 69 ? 'Welterweight' : kg <= 75 ? 'Middleweight' : kg <= 81 ? 'Light Heavyweight' : kg <= 91 ? 'Heavyweight' : 'Super Heavyweight';
+      function renderWeight() {
+        let d; try { d = JSON.parse(localStorage.getItem(KEYS.weight)); } catch (_) { return; }
+        if (!d) return;
+        const cls = getClass(d.current);
+        const bmi = (d.current / ((d.height / 100) ** 2)).toFixed(1);
+        const diff = Math.abs(d.current - d.target).toFixed(1);
+        document.getElementById('stat-weight-class').textContent = cls;
+        document.getElementById('stat-weight-diff').textContent = `Selisih ${diff} kg`;
+        document.getElementById('w-result-class').textContent = cls;
+        document.getElementById('w-result-summary').textContent = `${d.current} kg -> ${d.target} kg`;
+        document.getElementById('w-result-bmi').textContent = `BMI: ${bmi}`;
+        document.getElementById('w-progress-bar').style.width = Math.max(10, Math.min(100, 100 - diff * 8)) + '%';
+      }
+      document.getElementById('weight-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        localStorage.setItem(KEYS.weight, JSON.stringify({ current: +document.getElementById('w-current').value, target: +document.getElementById('w-target').value, height: +document.getElementById('w-height').value }));
+        renderWeight();
+      });
+      renderWeight();
+
+      // Gear
+      const gearList = ['Handwrap (4.5m)', 'Sarung Tinju', 'Mouthguard', 'Headgear', 'Sepatu Tinju', 'Botol Minum'];
+      const getGear = () => { try { return JSON.parse(localStorage.getItem(KEYS.gear)) || {}; } catch (_) { return {}; } };
+      function renderGear() {
+        const s = getGear();
+        const el = document.getElementById('gear-checklist-container');
+        el.innerHTML = gearList.map((g, i) => `<div class="col-md-6"><label class="p-2 bg-black border border-secondary border-opacity-25 d-flex gap-2 w-100"><input type="checkbox" class="form-check-input" data-g="${i}" ${s[i] ? 'checked' : ''}><span class="small ${s[i] ? 'text-decoration-line-through text-secondary' : 'text-white'}">${g}</span></label></div>`).join('');
+        el.querySelectorAll('[data-g]').forEach((cb) => cb.addEventListener('change', () => { const st = getGear(); st[cb.dataset.g] = cb.checked; localStorage.setItem(KEYS.gear, JSON.stringify(st)); renderGear(); }));
+      }
+      document.getElementById('btn-reset-gear').addEventListener('click', () => { localStorage.removeItem(KEYS.gear); renderGear(); });
+      renderGear();
+
+      // Profile
+      document.getElementById('profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nick = document.getElementById('p-nickname').value.trim();
+        localStorage.setItem(KEYS.profile, JSON.stringify({ nick, wa: document.getElementById('p-emergency').value.trim() }));
+        if (nick) document.getElementById('stat-member-name').textContent = nick;
+        const m = document.getElementById('profile-saved-msg'); m.classList.remove('d-none'); setTimeout(() => m.classList.add('d-none'), 2000);
+      });
     })();
   </script>
 </body>
