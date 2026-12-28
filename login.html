@@ -150,7 +150,7 @@
       clip-path: polygon(21px 0, calc(100% - 21px) 0, 100% 21px, 100% calc(100% - 21px), calc(100% - 21px) 100%, 21px 100%, 0 calc(100% - 21px), 0 21px);
     }
 
-    /* Video khusus di dalam kartu: aman di bawah logo, muncul jelas mulai atas INPUT // EMAIL ke bawah */
+    /* Video khusus di dalam kartu: fokus wajah diturunkan agar terlihat jelas */
     .card-video-wrap {
       position: absolute;
       inset: 0;
@@ -160,19 +160,19 @@
       -webkit-mask-image: linear-gradient(
         180deg,
         transparent 0%,
-        transparent 18%,
-        rgba(0, 0, 0, 0.65) 30%,
-        rgba(0, 0, 0, 0.95) 48%,
-        #000000 66%,
+        transparent 10%,
+        rgba(0, 0, 0, 0.65) 22%,
+        rgba(0, 0, 0, 0.95) 38%,
+        #000000 58%,
         #000000 100%
       );
       mask-image: linear-gradient(
         180deg,
         transparent 0%,
-        transparent 18%,
-        rgba(0, 0, 0, 0.65) 30%,
-        rgba(0, 0, 0, 0.95) 48%,
-        #000000 66%,
+        transparent 10%,
+        rgba(0, 0, 0, 0.65) 22%,
+        rgba(0, 0, 0, 0.95) 38%,
+        #000000 58%,
         #000000 100%
       );
     }
@@ -181,7 +181,8 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center 65%;
+      /* Ubah dari 65% ke 15% (makin kecil angkanya, makin turun posisi wajahnya) */
+      object-position: center 15%;
       opacity: 1;
       filter: brightness(1.18) contrast(1.14) saturate(1.02);
     }
@@ -191,9 +192,9 @@
       inset: 0;
       background: linear-gradient(
         180deg,
-        rgba(14, 15, 18, 0.92) 0%,
-        rgba(14, 15, 18, 0.72) 26%,
-        rgba(14, 15, 18, 0.44) 54%,
+        rgba(14, 15, 18, 0.85) 0%,
+        rgba(14, 15, 18, 0.62) 26%,
+        rgba(14, 15, 18, 0.38) 54%,
         rgba(14, 15, 18, 0.24) 80%,
         rgba(14, 15, 18, 0.34) 100%
       );
@@ -416,15 +417,15 @@
 
             <div class="text-center mt-3">
               <a href="index.html" class="small text-decoration-none text-light auth-link-pill auth-link-pill--compact">
-                &larr; Kembali ke Frontpage
+                ← Kembali ke Frontpage
               </a>
             </div>
 
             <div class="micro-ops-footer mt-4 text-center">
-              <div>Akses terenkripsi &bull; Operasional Gym: 06.00 &ndash; 22.00 WIB</div>
+              <div>Akses terenkripsi • Operasional Gym: 06.00 – 22.00 WIB</div>
               <div class="mt-1">
                 <a href="jadwal.html" class="text-decoration-none text-ember-bright fw-semibold">
-                  Lihat Jadwal Kelas Hari Ini &rarr;
+                  Lihat Jadwal Kelas Hari Ini →
                 </a>
               </div>
             </div>
