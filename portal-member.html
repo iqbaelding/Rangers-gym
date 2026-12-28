@@ -100,6 +100,7 @@
       background: transparent;
       width: 100%;
       text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
     }
 
     .ember-nav-link:hover,
@@ -109,10 +110,37 @@
       border-color: var(--ember-border);
     }
 
+    /* Camp Ring Status Widget in Sidebar */
+    .ember-sidebar-widget {
+      margin-top: 1.35rem;
+      padding: 0.9rem;
+      background: linear-gradient(180deg, rgba(185, 28, 28, 0.16) 0%, rgba(13, 10, 13, 0.94) 100%);
+      border: 1px solid var(--ember-border);
+      font-size: 0.8rem;
+    }
+
+    .live-dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #22c55e;
+      box-shadow: 0 0 8px #22c55e;
+      margin-right: 6px;
+    }
+
+    /* Main Area: grid halus + red ambient glow */
     .ember-main {
       flex: 1;
       min-width: 0;
       padding: 1.25rem;
+      background-color: var(--ember-bg);
+      background-image:
+        radial-gradient(circle at 85% 8%, rgba(220, 38, 38, 0.14), transparent 38%),
+        radial-gradient(circle at 15% 85%, rgba(185, 28, 28, 0.10), transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
     }
 
     .ember-card {
@@ -122,19 +150,46 @@
     }
 
     .ember-stat {
-      background: var(--ember-panel-2);
-      border: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1b1317 0%, #110c0f 100%);
+      border: 1px solid rgba(239, 68, 68, 0.22);
       border-left: 3px solid var(--ember-accent);
-      padding: 0.9rem 1rem;
+      padding: 1rem 1.1rem;
       height: 100%;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    /* Hide duplicate top nav/sidebar from #app-root while keeping content */
+    .ember-stat:hover {
+      transform: translateY(-2px);
+      border-color: rgba(239, 68, 68, 0.55);
+      box-shadow: 0 8px 24px rgba(220, 38, 38, 0.14);
+    }
+
+    .ember-stat-icon {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 2.3rem;
+      color: rgba(239, 68, 68, 0.12);
+      pointer-events: none;
+    }
+
+    .ember-empty-state {
+      border: 1px dashed rgba(239, 68, 68, 0.35);
+      background: rgba(13, 10, 13, 0.72);
+      padding: 1.75rem 1.25rem;
+      text-align: center;
+    }
+
+    /* Hide duplicate top nav/sidebar & duplicate logout inside #app-root */
     body[data-mode="portal"] #app-root > nav,
     body[data-mode="portal"] #app-root > header,
     body[data-mode="portal"] #app-root .navbar,
     body[data-mode="portal"] #app-root .sidebar,
-    body[data-mode="portal"] #app-root aside {
+    body[data-mode="portal"] #app-root aside,
+    body[data-mode="portal"] #app-root button[id*="logout"],
+    body[data-mode="portal"] #app-root .btn-logout {
       display: none !important;
     }
 
@@ -244,6 +299,21 @@
       <button type="button" class="ember-nav-link" data-open-tab="#tab-weight"><i class="bi bi-activity"></i> Weight & Boxing Class</button>
       <button type="button" class="ember-nav-link" data-open-tab="#tab-gear"><i class="bi bi-check2-square"></i> Gear Checklist</button>
       <button type="button" class="ember-nav-link" data-open-tab="#tab-info"><i class="bi bi-megaphone"></i> Camp Info & Profile</button>
+
+      <div class="ember-sidebar-widget">
+        <div class="d-flex align-items-center fw-semibold text-white mb-1">
+          <span class="live-dot"></span> Camp Ring Status
+        </div>
+        <div class="text-secondary small mb-2">Heavy bags & conditioning lanes ready.</div>
+        <div class="d-flex justify-content-between small border-top border-danger border-opacity-25 pt-2 mb-1">
+          <span class="text-secondary">Head Coach</span>
+          <span class="text-light">Coach Fahmi</span>
+        </div>
+        <div class="d-flex justify-content-between small">
+          <span class="text-secondary">Hours</span>
+          <span class="text-warning">07:00 – 21:00</span>
+        </div>
+      </div>
     </aside>
 
     <main class="ember-main">
@@ -251,6 +321,7 @@
       <div class="row g-3 mb-4" id="sec-overview">
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
+            <i class="bi bi-person-badge ember-stat-icon"></i>
             <div class="small text-secondary text-uppercase">Active Member</div>
             <div class="fs-5 fw-bold text-white text-truncate" id="stat-member-name">Member</div>
             <div class="small text-secondary" id="stat-member-code">ALX-MEMBER</div>
@@ -259,6 +330,7 @@
         </div>
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
+            <i class="bi bi-calendar2-check ember-stat-icon"></i>
             <div class="small text-secondary text-uppercase">Active Bookings</div>
             <div class="fs-5 fw-bold text-danger" id="stat-booking-count">0</div>
             <div class="small text-secondary">Synced with jadwal.html</div>
@@ -266,6 +338,7 @@
         </div>
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
+            <i class="bi bi-stopwatch ember-stat-icon"></i>
             <div class="small text-secondary text-uppercase">Training Sessions</div>
             <div class="fs-5 fw-bold text-warning" id="stat-log-count">0</div>
             <div class="small text-secondary" id="stat-total-rounds">0 rounds logged</div>
@@ -273,6 +346,7 @@
         </div>
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
+            <i class="bi bi-trophy ember-stat-icon"></i>
             <div class="small text-secondary text-uppercase">Weight Class</div>
             <div class="fs-5 fw-bold text-success" id="stat-weight-class">-</div>
             <div class="small text-secondary" id="stat-weight-diff">Set in Weight tab</div>
@@ -476,11 +550,11 @@
       });
 
       // Rebrand legacy DOM text
+      const appRoot = document.getElementById('app-root');
       function cleanPortalDOM() {
         document.title = document.title.replace(/IRONPULSE|Rangers camp\s*&\s*Boxing Gym/gi, BRAND);
-        const root = document.getElementById('app-root');
-        if (!root) return;
-        const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+        if (!appRoot) return;
+        const walker = document.createTreeWalker(appRoot, NodeFilter.SHOW_TEXT);
         const nodes = [];
         let n;
         while ((n = walker.nextNode())) {
@@ -494,7 +568,6 @@
         });
       }
       cleanPortalDOM();
-      const appRoot = document.getElementById('app-root');
 
       // Identity & membership tier
       const authKeys = ['gym_session', 'gym_current_user', 'gym_auth_user', 'alboxing_active_user', 'alboxing_user', 'currentUser', 'loggedInUser'];
@@ -559,26 +632,39 @@
         return memberTier || tierFromDOM || 'Monthly Basic';
       }
 
-      function getTierLevel(tierName) {
-        const t = String(tierName || '').toLowerCase();
-        if (t.includes('all-access') || t.includes('vip camp')) return 5;
-        if (t.includes('annual') || t.includes('vip')) return 4;
-        if (t.includes('pro')) return 3;
-        if (t.includes('monthly') || t.includes('weekly')) return 2;
-        if (t.includes('daily')) return 1;
-        return 2;
+      function syncHeaderAndKPI() {
+        cleanPortalDOM();
+        const rootText = appRoot?.innerText || '';
+        const domCode = rootText.match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
+        const haloMatch = rootText.match(/Halo,\s*([^\n—]+)/i);
+        const activeName = (haloMatch?.[1] || memberLabel || 'Member').trim();
+        const activeCode = domCode || memberCode;
+        const activeTier = detectActiveTier();
+
+        document.getElementById('stat-member-name').textContent = activeName;
+        document.getElementById('stat-member-code').textContent = activeCode;
+        document.getElementById('member-tier-badge').textContent = activeTier;
+        document.getElementById('hero-member-subtitle').textContent =
+          `Welcome, ${activeName} (${activeTier}) — all camp tools are in the sidebar and tabs.`;
+
+        const bookingsList = document.getElementById('member-bookings-list');
+        if (bookingsList && !bookingsList.children.length) {
+          bookingsList.innerHTML = `
+            <div class="col-12">
+              <div class="ember-empty-state">
+                <i class="bi bi-calendar2-plus fs-2 text-danger d-block mb-2"></i>
+                <div class="fw-semibold text-white mb-1">No active class bookings yet</div>
+                <div class="small text-secondary mb-3">Book a bag work, mitt, or sparring session to sync it here.</div>
+                <a href="jadwal.html" class="btn btn-outline-danger btn-sm">Open Schedule</a>
+              </div>
+            </div>
+          `;
+        }
       }
 
-      function getTierPriceFallback(tierName) {
-        const t = String(tierName || '').toLowerCase();
-        const found = TIER_CATALOG.find((p) => p.name.toLowerCase() === t);
-        if (found) return { nominal: found.price, days: found.days };
-        if (t.includes('daily')) return { nominal: 50000, days: 1 };
-        if (t.includes('weekly')) return { nominal: 175000, days: 7 };
-        if (t.includes('annual')) return { nominal: 2800000, days: 365 };
-        if (t.includes('all-access') || t.includes('vip camp')) return { nominal: 650000, days: 30 };
-        if (t.includes('pro')) return { nominal: 400000, days: 30 };
-        return { nominal: 300000, days: 30 };
+      syncHeaderAndKPI();
+      if (appRoot) {
+        new MutationObserver(() => syncHeaderAndKPI()).observe(appRoot, { childList: true, subtree: true });
       }
 
       // Upgrade modal logic
@@ -687,6 +773,7 @@
         localStorage.setItem('gym_pembayaran', JSON.stringify(payments));
 
         document.querySelectorAll('[data-pay-sig]').forEach((el) => delete el.dataset.paySig);
+        syncHeaderAndKPI();
         document.getElementById('upgrade-feedback').innerHTML = `
           <div class="alert alert-success py-2 small mb-0">
             Updated to <strong>${plan.name}</strong> (Rp${plan.price.toLocaleString('id-ID')} • ${payStatus}).
