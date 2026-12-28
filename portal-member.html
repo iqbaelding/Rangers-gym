@@ -478,6 +478,16 @@
         return 2;
       }
 
+      function getTierPriceFallback(tierName) {
+        const t = String(tierName || '').toLowerCase();
+        if (t.includes('daily')) return { nominal: 50000, days: 1 };
+        if (t.includes('weekly')) return { nominal: 175000, days: 7 };
+        if (t.includes('annual')) return { nominal: 2800000, days: 365 };
+        if (t.includes('all-access') || t.includes('vip camp')) return { nominal: 650000, days: 30 };
+        if (t.includes('pro')) return { nominal: 400000, days: 30 };
+        return { nominal: 300000, days: 30 };
+      }
+
       // Reliable logout (clears session keys without wiping member database)
       document.getElementById('btn-hero-logout').addEventListener('click', () => {
         if (window.Gym && window.Gym.auth && typeof window.Gym.auth.logout === 'function') {
@@ -654,29 +664,58 @@
           const payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]');
           const members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]');
           const nameLower = String(memberLabel || '').trim().toLowerCase();
+
           const matchedMember = members.find((m) =>
-            (memberEmail && String(m.email || '').toLowerCase() === memberEmail) ||
+            (memberEmail && String(m.email || '').trim().toLowerCase() === memberEmail) ||
             (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
             (nameLower && String(m.nama_member || '').trim().toLowerCase() === nameLower)
           );
 
-          const myPay = [...payments].reverse().find((p) =>
+          let myPay = [...payments].reverse().find((p) =>
             (matchedMember && Number(p.member_id) === Number(matchedMember.id)) ||
+            (memberEmail && String(p.email || '').trim().toLowerCase() === memberEmail) ||
             (memberCode !== 'ALX-MEMBER' && p.kode_member === memberCode) ||
             (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
           );
 
-          const payCard = Array.from(document.querySelectorAll('#app-root .card, #app-root .ember-stat, #app-root [class*="card"]'))
-            .find((el) => /pembayaran terakhir/i.test(el.textContent) && el.children.length <= 4);
+          const activeTier = detectActiveTier();
+          if (!myPay && matchedMember) {
+            const fallback = getTierPriceFallback(activeTier);
+            const today = new Date().toISOString().slice(0, 10);
+            const expDate = new Date(Date.now() + fallback.days * 86400000).toISOString().slice(0, 10);
+            myPay = {
+              id: payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1,
+              member_id: matchedMember.id,
+              kode_member: matchedMember.kode_member || memberCode,
+              nama_member: matchedMember.nama_member || memberLabel,
+              email: matchedMember.email || memberEmail,
+              paket_membership: activeTier,
+              metode_bayar: 'Transfer Bank',
+              nominal: fallback.nominal,
+              status: 'Menunggu Pembayaran',
+              tanggal_bayar: today,
+              berlaku_sampai: expDate
+            };
+            payments.push(myPay);
+            localStorage.setItem('gym_pembayaran', JSON.stringify(payments));
+          }
 
-          if (myPay && payCard) {
-            const nominalFmt = 'Rp' + Number(myPay.nominal || 0).toLocaleString('id-ID');
-            const statusText = myPay.status || 'Menunggu Pembayaran';
-            const badgeColor = /lunas|paid/i.test(statusText) ? 'text-success' : 'text-warning';
-            const extra = [nominalFmt, myPay.metode_bayar, myPay.berlaku_sampai ? `s/d ${myPay.berlaku_sampai}` : '']
-              .filter(Boolean)
-              .join(' • ');
+          if (!myPay) return;
 
+          const nominalFmt = 'Rp' + Number(myPay.nominal || 0).toLocaleString('id-ID');
+          const statusText = myPay.status || 'Menunggu Pembayaran';
+          const badgeColor = /lunas|paid/i.test(statusText) ? 'text-success' : 'text-warning';
+          const extra = [
+            nominalFmt,
+            myPay.metode_bayar,
+            myPay.berlaku_sampai ? `s/d ${myPay.berlaku_sampai}` : ''
+          ].filter(Boolean).join(' • ');
+
+          const candidates = Array.from(document.querySelectorAll('#app-root .card, #app-root .ember-stat, #app-root [class*="card"], #app-root > div > div'))
+            .filter((el) => /pembayaran terakhir/i.test(el.textContent));
+
+          const payCard = candidates.sort((a, b) => a.textContent.length - b.textContent.length)[0];
+          if (payCard) {
             payCard.innerHTML = `
               <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
               <div class="fs-5 fw-bold ${badgeColor}">${statusText}</div>
@@ -747,6 +786,7 @@
       renderBookings();
       syncTierAndLocks();
       setTimeout(syncPaymentCard, 250);
+      setTimeout(syncPaymentCard, 800);
 
       if (appRoot) {
         new MutationObserver(() => {
