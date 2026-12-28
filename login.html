@@ -33,6 +33,13 @@
       color: var(--bone-text);
     }
 
+    body,
+    .ember-auth-bg,
+    .ember-auth-bg::before,
+    .ember-auth-bg::after {
+      background-image: none !important;
+    }
+
     .bg-layer {
       position: fixed;
       inset: 0;
@@ -46,8 +53,8 @@
       height: 100%;
       object-fit: cover;
       object-position: 50% 20%;
-      opacity: 0.55;
-      filter: contrast(1.08) saturate(1.1);
+      opacity: 0.96;
+      filter: brightness(1.16) contrast(1.1) saturate(1.12);
     }
 
     .bg-layer::after {
@@ -55,8 +62,8 @@
       position: absolute;
       inset: 0;
       background:
-        radial-gradient(circle at 50% 25%, rgba(196, 37, 41, 0.22), rgba(7, 7, 9, 0.88) 72%),
-        linear-gradient(135deg, rgba(158, 27, 30, 0.16), rgba(7, 7, 9, 0.84));
+        radial-gradient(circle at 50% 28%, rgba(196, 37, 41, 0.08), rgba(7, 7, 9, 0.28) 75%),
+        linear-gradient(180deg, rgba(7, 7, 9, 0.14) 0%, rgba(7, 7, 9, 0.42) 100%);
     }
 
     .ember-sparks {
@@ -131,7 +138,7 @@
     .ember-auth-card {
       background:
         radial-gradient(circle at 50% 0%, rgba(196, 37, 41, 0.16), transparent 55%),
-        rgba(14, 15, 18, 0.82) !important;
+        rgba(14, 15, 18, 0.88) !important;
       border: none !important;
       border-radius: 0 !important;
       clip-path: polygon(21px 0, calc(100% - 21px) 0, 100% 21px, 100% calc(100% - 21px), calc(100% - 21px) 100%, 21px 100%, 0 calc(100% - 21px), 0 21px);
@@ -187,7 +194,7 @@
     }
 
     .ember-auth-card .form-control {
-      background-color: rgba(6, 6, 8, 0.92);
+      background-color: rgba(6, 6, 8, 0.95);
       border: 1px solid rgba(255, 255, 255, 0.18);
       color: var(--bone-text);
       border-radius: 2px;
@@ -247,7 +254,7 @@
 </head>
 <body>
   <div class="bg-layer" aria-hidden="true">
-    <img src="images/bg-ring.jpeg" alt="">
+    <img src="images/bg-camp.png.jpeg?v=4" alt="">
   </div>
 
   <div class="ember-sparks" aria-hidden="true">
