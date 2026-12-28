@@ -661,14 +661,20 @@
 
       function syncPaymentCard() {
         try {
+          const root = document.getElementById('app-root');
+          if (!root) return;
+
           const activeTier = detectActiveTier();
           const fallback = getTierPriceFallback(activeTier);
           const payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]');
           const nameLower = String(memberLabel || '').trim().toLowerCase();
 
+          const domCodeMatch = (root.innerText || '').match(/\bMBR-\d+\b/i);
+          const activeCode = domCodeMatch ? domCodeMatch[0].toUpperCase() : memberCode;
+
           const myPay = [...payments].reverse().find((p) =>
+            (activeCode && activeCode !== 'ALX-MEMBER' && String(p.kode_member || '').toUpperCase() === activeCode) ||
             (memberEmail && String(p.email || '').trim().toLowerCase() === memberEmail) ||
-            (memberCode !== 'ALX-MEMBER' && p.kode_member === memberCode) ||
             (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
           );
 
@@ -678,21 +684,21 @@
           const badgeColor = /lunas|paid/i.test(statusText) ? 'text-success' : 'text-warning';
           const expDate = myPay?.berlaku_sampai || new Date(Date.now() + fallback.days * 86400000).toISOString().slice(0, 10);
 
-          const root = document.getElementById('app-root');
-          if (!root) return;
-
-          const allEls = Array.from(root.querySelectorAll('div, p, span, h5, h6'));
-          const labelEl = allEls.find((el) =>
+          const labelEl = Array.from(root.querySelectorAll('div, p, span, h5, h6')).find((el) =>
             el.children.length === 0 && /pembayaran terakhir/i.test(el.textContent.trim())
           );
+          const box = labelEl?.parentElement;
+          if (!box) return;
 
-          if (labelEl && labelEl.parentElement) {
-            labelEl.parentElement.innerHTML = `
-              <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
-              <div class="fs-5 fw-bold ${badgeColor}">${nominalFmt}</div>
-              <div class="small text-secondary">${statusText} &bull; s/d ${expDate}</div>
-            `;
-          }
+          const keySig = `${activeCode}|${nominalFmt}|${statusText}|${expDate}`;
+          if (box.dataset.paySig === keySig) return;
+
+          box.innerHTML = `
+            <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
+            <div class="fs-5 fw-bold ${badgeColor}">${nominalFmt}</div>
+            <div class="small text-secondary">${statusText} &bull; s/d ${expDate}</div>
+          `;
+          box.dataset.paySig = keySig;
         } catch (_) {}
       }
 
@@ -753,17 +759,37 @@
         renderGear();
       }
 
-      cleanPortalDOM();
-      renderBookings();
-      syncTierAndLocks();
-      setTimeout(syncPaymentCard, 250);
-      setTimeout(syncPaymentCard, 800);
+      let isSyncing = false;
+      let observer = null;
 
-      if (appRoot) {
-        new MutationObserver(() => {
+      function runSafeSync() {
+        if (isSyncing) return;
+        isSyncing = true;
+        if (observer) observer.disconnect();
+
+        try {
           cleanPortalDOM();
           syncTierAndLocks();
-        }).observe(appRoot, { childList: true, subtree: true });
+        } finally {
+          isSyncing = false;
+          if (observer && appRoot) {
+            observer.observe(appRoot, { childList: true, subtree: true });
+          }
+        }
+      }
+
+      renderBookings();
+      runSafeSync();
+      setTimeout(runSafeSync, 300);
+      setTimeout(runSafeSync, 900);
+
+      if (appRoot) {
+        observer = new MutationObserver(() => {
+          if (isSyncing) return;
+          clearTimeout(runSafeSync._t);
+          runSafeSync._t = setTimeout(runSafeSync, 150);
+        });
+        observer.observe(appRoot, { childList: true, subtree: true });
       }
     })();
   </script>
