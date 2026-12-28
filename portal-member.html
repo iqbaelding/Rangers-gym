@@ -189,6 +189,7 @@
     body[data-mode="portal"] #app-root .sidebar,
     body[data-mode="portal"] #app-root aside,
     body[data-mode="portal"] #app-root button[id*="logout"],
+    body[data-mode="portal"] #app-root a[id*="logout"],
     body[data-mode="portal"] #app-root .btn-logout {
       display: none !important;
     }
@@ -625,7 +626,6 @@
         return memberTier || tierFromDOM || 'Monthly Basic';
       }
 
-      // Sinkronkan tampilan pembayaran jika portal.js belum menampilkannya
       function syncPaymentFallback(activeCode, activeName) {
         if (!appRoot) return;
         let payments = [];
@@ -644,7 +644,6 @@
         const latest = matched[matched.length - 1];
         const nominalFmt = `Rp${Number(latest.nominal || 0).toLocaleString('id-ID')}`;
 
-        // Update "Pembayaran Terakhir" jika masih "Belum Ada"
         appRoot.querySelectorAll('*').forEach((el) => {
           if (el.children.length === 0 && /^belum ada$/i.test(el.textContent.trim())) {
             const parentText = el.parentElement?.innerText || '';
@@ -654,7 +653,6 @@
           }
         });
 
-        // Update tabel riwayat pembayaran jika masih kosong
         const table = appRoot.querySelector('table');
         if (table && /belum ada catatan pembayaran/i.test(table.innerText)) {
           const tbody = table.querySelector('tbody');
@@ -828,6 +826,29 @@
             Updated to <strong>${plan.name}</strong> (Rp${plan.price.toLocaleString('id-ID')} • ${payStatus}).
           </div>
         `;
+      });
+
+      // Logout handler untuk tombol di hero banner
+      document.getElementById('btn-hero-logout')?.addEventListener('click', (e) => {
+        e.preventDefault();
+
+        if (typeof window.logoutMember === 'function') {
+          window.logoutMember();
+          return;
+        }
+        if (typeof window.logout === 'function') {
+          window.logout();
+          return;
+        }
+
+        const legacyLogout = appRoot?.querySelector('button[id*="logout"], a[id*="logout"], .btn-logout');
+        if (legacyLogout) {
+          legacyLogout.click();
+          return;
+        }
+
+        authKeys.forEach((k) => localStorage.removeItem(k));
+        window.location.href = 'daftar.html';
       });
     })();
   </script>
