@@ -649,6 +649,43 @@
         }
       }
 
+      function syncPaymentCard() {
+        try {
+          const payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]');
+          const members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]');
+          const nameLower = String(memberLabel || '').trim().toLowerCase();
+          const matchedMember = members.find((m) =>
+            (memberEmail && String(m.email || '').toLowerCase() === memberEmail) ||
+            (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
+            (nameLower && String(m.nama_member || '').trim().toLowerCase() === nameLower)
+          );
+
+          const myPay = [...payments].reverse().find((p) =>
+            (matchedMember && Number(p.member_id) === Number(matchedMember.id)) ||
+            (memberCode !== 'ALX-MEMBER' && p.kode_member === memberCode) ||
+            (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
+          );
+
+          const payCard = Array.from(document.querySelectorAll('#app-root .card, #app-root .ember-stat, #app-root [class*="card"]'))
+            .find((el) => /pembayaran terakhir/i.test(el.textContent) && el.children.length <= 4);
+
+          if (myPay && payCard) {
+            const nominalFmt = 'Rp' + Number(myPay.nominal || 0).toLocaleString('id-ID');
+            const statusText = myPay.status || 'Menunggu Pembayaran';
+            const badgeColor = /lunas|paid/i.test(statusText) ? 'text-success' : 'text-warning';
+            const extra = [nominalFmt, myPay.metode_bayar, myPay.berlaku_sampai ? `s/d ${myPay.berlaku_sampai}` : '']
+              .filter(Boolean)
+              .join(' • ');
+
+            payCard.innerHTML = `
+              <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
+              <div class="fs-5 fw-bold ${badgeColor}">${statusText}</div>
+              <div class="small text-secondary">${extra}</div>
+            `;
+          }
+        } catch (_) {}
+      }
+
       function syncTierAndLocks() {
         const activeTier = detectActiveTier();
         const level = getTierLevel(activeTier);
@@ -699,27 +736,7 @@
           }
         });
 
-        // Fallback: sinkronkan kartu Pembayaran Terakhir dari localStorage (gym_pembayaran)
-        try {
-          const payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]');
-          const myPay = [...payments].reverse().find((p) =>
-            (memberCode !== 'ALX-MEMBER' && p.kode_member === memberCode) ||
-            (memberLabel && String(p.nama_member || '').trim().toLowerCase() === String(memberLabel).trim().toLowerCase())
-          );
-          const payCard = Array.from(document.querySelectorAll('#app-root .card, #app-root .ember-stat'))
-            .find((el) => /pembayaran terakhir/i.test(el.textContent));
-
-          if (myPay && payCard && /belum ada/i.test(payCard.textContent)) {
-            const nominalFmt = 'Rp' + Number(myPay.nominal || 0).toLocaleString('id-ID');
-            const badgeColor = /lunas|paid/i.test(myPay.status) ? 'text-success' : 'text-warning';
-            payCard.innerHTML = `
-              <div class="small text-secondary text-uppercase">Pembayaran Terakhir</div>
-              <div class="fs-5 fw-bold ${badgeColor}">${myPay.status || 'Menunggu Pembayaran'}</div>
-              <div class="small text-secondary">${nominalFmt} &bull; s/d ${myPay.berlaku_sampai || '-'}</div>
-            `;
-          }
-        } catch (_) {}
-
+        syncPaymentCard();
         bindSuiteEvents();
         renderLogs();
         renderWeight();
@@ -729,6 +746,7 @@
       cleanPortalDOM();
       renderBookings();
       syncTierAndLocks();
+      setTimeout(syncPaymentCard, 250);
 
       if (appRoot) {
         new MutationObserver(() => {
