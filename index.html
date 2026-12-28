@@ -1,18 +1,935 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard Member Gym</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
-    <link href="css/style.css" rel="stylesheet">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard - ALBOXING CAMP🥊</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="css/style.css" rel="stylesheet">
+  <style>
+    :root {
+      --ember-bg: #080709;
+      --ember-panel: #120e11;
+      --ember-panel-2: #191216;
+      --ember-crimson: #b91c1c;
+      --ember-accent: #ef4444;
+      --ember-border: rgba(239, 68, 68, 0.35);
+      --ember-text: #f3f4f6;
+      --ember-muted: #a1a1aa;
+    }
+
+    body {
+      background-color: var(--ember-bg) !important;
+      color: var(--ember-text) !important;
+      margin: 0;
+      min-height: 100vh;
+    }
+
+    .ember-hero {
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--ember-border);
+      background:
+        linear-gradient(90deg, rgba(8, 7, 9, 0.92) 0%, rgba(18, 10, 12, 0.75) 55%, rgba(8, 7, 9, 0.65) 100%),
+        url("images/hero-boxing.jpg.jpeg") center / cover no-repeat,
+        #0d090b;
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 14px), calc(100% - 26px) 100%, 0 100%);
+    }
+
+    .ember-kicker {
+      font-size: 0.72rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .ember-shell {
+      display: flex;
+      min-height: calc(100vh - 116px);
+    }
+
+    .ember-sidebar {
+      width: 250px;
+      flex-shrink: 0;
+      background: #0d0a0d;
+      border-right: 1px solid var(--ember-border);
+      padding: 1rem 0.85rem;
+    }
+
+    .ember-nav-title {
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--ember-muted);
+      padding: 0.35rem 0.65rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .ember-nav-link {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.6rem 0.75rem;
+      color: #e4e4e7;
+      text-decoration: none;
+      border: 1px solid transparent;
+      margin-bottom: 0.25rem;
+      font-size: 0.9rem;
+      font-weight: 500;
+      background: transparent;
+      width: 100%;
+      text-align: left;
+      transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .ember-nav-link:hover,
+    .ember-nav-link.active {
+      color: #fff;
+      background: rgba(185, 28, 28, 0.22);
+      border-color: var(--ember-border);
+    }
+
+    .ember-main {
+      flex: 1;
+      min-width: 0;
+      padding: 1.25rem;
+      background-color: var(--ember-bg);
+      background-image:
+        radial-gradient(circle at 85% 8%, rgba(220, 38, 38, 0.14), transparent 38%),
+        radial-gradient(circle at 15% 85%, rgba(185, 28, 28, 0.10), transparent 42%),
+        linear-gradient(rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+    }
+
+    .ember-card {
+      background: var(--ember-panel);
+      border: 1px solid var(--ember-border);
+      clip-path: polygon(0 0, calc(100% - 14px) 0, 100% 14px, 100% 100%, 14px 100%, 0 calc(100% - 14px));
+    }
+
+    .ember-stat {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(145deg, #1b1317 0%, #110c0f 100%);
+      border: 1px solid rgba(239, 68, 68, 0.22);
+      border-left: 3px solid var(--ember-accent);
+      padding: 1rem 1.1rem;
+      height: 100%;
+    }
+
+    .ember-stat-icon {
+      position: absolute;
+      right: 12px;
+      bottom: 8px;
+      font-size: 2.2rem;
+      color: rgba(239, 68, 68, 0.12);
+      pointer-events: none;
+    }
+
+    .table {
+      --bs-table-bg: var(--ember-panel);
+      --bs-table-color: var(--ember-text);
+      --bs-table-border-color: rgba(255, 255, 255, 0.08);
+      margin-bottom: 0;
+    }
+
+    .table thead th {
+      background-color: var(--ember-panel-2);
+      color: #fca5a5;
+      border-bottom: 1px solid var(--ember-border);
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .form-control,
+    .form-select {
+      background-color: #0d0a0c !important;
+      color: #f3f4f6 !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+
+    .form-control:focus,
+    .form-select:focus {
+      background-color: #0e0a0d !important;
+      color: #fff !important;
+      border-color: var(--ember-accent) !important;
+      box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.2) !important;
+    }
+
+    .nav-pills .nav-link.active {
+      background-color: var(--ember-crimson) !important;
+      color: #fff !important;
+    }
+
+    .modal-content {
+      background-color: var(--ember-panel);
+      color: var(--ember-text);
+      border: 1px solid var(--ember-border);
+    }
+
+    @media (max-width: 991.98px) {
+      .ember-sidebar { display: none; }
+    }
+  </style>
 </head>
 <body>
-    <div id="app-root"></div>
+  <section class="ember-hero py-3 py-md-4">
+    <div class="container-fluid px-3 px-lg-4">
+      <div class="d-flex flex-column flex-lg-row align-items-lg-center justify-content-between gap-3">
+        <div>
+          <div class="ember-kicker mb-1">ALBOXING CAMP🥊 // ADMIN CONTROL PANEL</div>
+          <h1 class="h4 fw-bold text-white mb-0">Dashboard Admin ALBOXING CAMP🥊</h1>
+          <div class="small text-secondary" id="admin-subtitle">Kelola member, verifikasi pembayaran, jadwal trainer, dan backup data lokal.</div>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-outline-light btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileAdminSidebar">
+            <i class="bi bi-list me-1"></i> Menu
+          </button>
+          <a href="portal-member.html" class="btn btn-outline-danger btn-sm">Portal Member</a>
+          <button type="button" class="btn btn-danger btn-sm fw-semibold" id="btn-admin-refresh">
+            <i class="bi bi-arrow-clockwise me-1"></i> Refresh
+          </button>
+          <button type="button" class="btn btn-outline-light btn-sm" id="btn-admin-logout">Logout</button>
+        </div>
+      </div>
+    </div>
+  </section>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="js/app.js"></script>
-    <script src="js/dashboard.js"></script>
+  <div class="offcanvas offcanvas-start bg-dark text-light" tabindex="-1" id="mobileAdminSidebar">
+    <div class="offcanvas-header border-bottom border-danger border-opacity-25">
+      <h5 class="offcanvas-title">ALBOXING CAMP🥊</h5>
+      <button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button>
+    </div>
+    <div class="offcanvas-body" id="mobile-admin-nav-clone"></div>
+  </div>
+
+  <div class="ember-shell">
+    <aside class="ember-sidebar" id="desktop-admin-sidebar">
+      <div class="ember-nav-title">Navigasi ALBOXING CAMP🥊</div>
+      <button type="button" class="ember-nav-link active" data-admin-tab="#tab-members"><i class="bi bi-people"></i> Data Member</button>
+      <button type="button" class="ember-nav-link" data-admin-tab="#tab-payments"><i class="bi bi-receipt"></i> Pembayaran</button>
+      <button type="button" class="ember-nav-link" data-admin-tab="#tab-schedules"><i class="bi bi-calendar2-week"></i> Jadwal Trainer</button>
+      <button type="button" class="ember-nav-link" data-admin-tab="#tab-tools"><i class="bi bi-hdd-stack"></i> Backup & Data</button>
+
+      <div class="ember-nav-title mt-3">Shortcut CRUD</div>
+      <a href="member-create.html" class="ember-nav-link"><i class="bi bi-person-plus"></i> Tambah Member</a>
+      <a href="member-edit.html" class="ember-nav-link"><i class="bi bi-pencil-square"></i> Edit Member</a>
+      <a href="jadwal-create.html" class="ember-nav-link"><i class="bi bi-calendar-plus"></i> Tambah Jadwal</a>
+      <a href="jadwal-edit.html" class="ember-nav-link"><i class="bi bi-calendar2-event"></i> Edit Jadwal</a>
+      <a href="jadwal-trainer.html" class="ember-nav-link"><i class="bi bi-person-badge"></i> Panel Trainer</a>
+      <a href="jadwal.html" class="ember-nav-link"><i class="bi bi-calendar2-check"></i> Jadwal Publik</a>
+      <a href="timer.html" class="ember-nav-link"><i class="bi bi-stopwatch"></i> Round Timer</a>
+      <a href="login.html" class="ember-nav-link"><i class="bi bi-box-arrow-in-right"></i> Halaman Login</a>
+    </aside>
+
+    <main class="ember-main">
+      <div id="admin-alerts"></div>
+
+      <section class="row g-3 mb-4" id="sec-kpi">
+        <div class="col-6 col-xl">
+          <div class="ember-stat">
+            <i class="bi bi-people ember-stat-icon"></i>
+            <div class="small text-secondary text-uppercase">Total Member</div>
+            <div class="fs-4 fw-bold text-white" id="kpi-total-members">0</div>
+            <div class="small text-secondary">gym_member_gym</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl">
+          <div class="ember-stat">
+            <i class="bi bi-check2-circle ember-stat-icon"></i>
+            <div class="small text-secondary text-uppercase">Lunas</div>
+            <div class="fs-4 fw-bold text-success" id="kpi-paid-count">0</div>
+            <div class="small text-secondary">Terverifikasi</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl">
+          <div class="ember-stat">
+            <i class="bi bi-hourglass-split ember-stat-icon"></i>
+            <div class="small text-secondary text-uppercase">Pending</div>
+            <div class="fs-4 fw-bold text-warning" id="kpi-pending-count">0</div>
+            <div class="small text-secondary">Menunggu bayar</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl">
+          <div class="ember-stat">
+            <i class="bi bi-cash-stack ember-stat-icon"></i>
+            <div class="small text-secondary text-uppercase">Pendapatan</div>
+            <div class="fs-5 fw-bold text-danger" id="kpi-revenue">Rp0</div>
+            <div class="small text-secondary">Akumulasi Lunas</div>
+          </div>
+        </div>
+        <div class="col-6 col-xl">
+          <div class="ember-stat">
+            <i class="bi bi-calendar2-week ember-stat-icon"></i>
+            <div class="small text-secondary text-uppercase">Jadwal Trainer</div>
+            <div class="fs-4 fw-bold text-info" id="kpi-schedule-count">0</div>
+            <div class="small text-secondary">gym_jadwal_trainer</div>
+          </div>
+        </div>
+      </section>
+
+      <ul class="nav nav-pills gap-2 mb-3 flex-wrap" id="adminTabs" role="tablist">
+        <li class="nav-item"><button class="nav-link active text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-members" type="button">Data Member</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-payments" type="button">Pembayaran</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-schedules" type="button">Jadwal Trainer</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-tools" type="button">Backup & Data</button></li>
+      </ul>
+
+      <div class="tab-content">
+        <div class="tab-pane fade show active" id="tab-members">
+          <div class="ember-card p-3 p-md-4 mb-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+              <div>
+                <div class="ember-kicker">Members // gym_member_gym</div>
+                <h2 class="h5 text-white mb-0">Manajemen Member</h2>
+              </div>
+              <div class="d-flex flex-wrap gap-2">
+                <select id="filter-member-tier" class="form-select form-select-sm" style="max-width: 210px;">
+                  <option value="all">Semua Paket</option>
+                  <option value="Daily Pass (1-Day)">Daily Pass (1-Day)</option>
+                  <option value="Weekly Pass (7-Day)">Weekly Pass (7-Day)</option>
+                  <option value="Monthly Basic">Monthly Basic</option>
+                  <option value="Monthly Pro">Monthly Pro</option>
+                  <option value="Annual VIP (12-Month)">Annual VIP (12-Month)</option>
+                  <option value="VIP Camp All-Access">VIP Camp All-Access</option>
+                </select>
+                <input type="search" id="search-member" class="form-control form-control-sm" style="max-width: 240px;" placeholder="Cari nama, email, atau MBR...">
+              </div>
+            </div>
+
+            <form id="add-member-form" class="row g-2 mb-3 p-3 bg-black border border-danger border-opacity-25">
+              <div class="col-md-3"><input type="text" id="m-nama" class="form-control form-control-sm" placeholder="Nama Member" required></div>
+              <div class="col-md-3"><input type="email" id="m-email" class="form-control form-control-sm" placeholder="Email" required></div>
+              <div class="col-md-2"><input type="text" id="m-hp" class="form-control form-control-sm" placeholder="08xxxxxxxxxx" required></div>
+              <div class="col-md-2">
+                <select id="m-tier" class="form-select form-select-sm">
+                  <option value="Daily Pass (1-Day)">Daily Pass (1-Day)</option>
+                  <option value="Weekly Pass (7-Day)">Weekly Pass (7-Day)</option>
+                  <option value="Monthly Basic" selected>Monthly Basic</option>
+                  <option value="Monthly Pro">Monthly Pro</option>
+                  <option value="Annual VIP (12-Month)">Annual VIP (12-Month)</option>
+                  <option value="VIP Camp All-Access">VIP Camp All-Access</option>
+                </select>
+              </div>
+              <div class="col-md-2"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold">+ Tambah</button></div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Kode</th>
+                    <th>Nama</th>
+                    <th>Email</th>
+                    <th>WhatsApp</th>
+                    <th>Paket Membership</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-members-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-payments">
+          <div class="ember-card p-3 p-md-4 mb-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+              <div>
+                <div class="ember-kicker">Billing // gym_pembayaran_member</div>
+                <h2 class="h5 text-white mb-0">Verifikasi Pembayaran</h2>
+              </div>
+              <select id="filter-payment-status" class="form-select form-select-sm" style="max-width: 220px;">
+                <option value="all">Semua Status</option>
+                <option value="Lunas">Lunas</option>
+                <option value="Menunggu Pembayaran">Menunggu Pembayaran</option>
+              </select>
+            </div>
+
+            <form id="add-payment-form" class="row g-2 mb-3 p-3 bg-black border border-danger border-opacity-25">
+              <div class="col-md-3"><input type="text" id="p-member-name" class="form-control form-control-sm" placeholder="Nama Member" required></div>
+              <div class="col-md-2"><input type="text" id="p-member-code" class="form-control form-control-sm" placeholder="MBR-001"></div>
+              <div class="col-md-2">
+                <select id="p-method" class="form-select form-select-sm">
+                  <option value="Transfer Bank">Transfer Bank</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="Cash at Camp">Cash at Camp</option>
+                  <option value="Gratis Camp">Gratis Camp</option>
+                </select>
+              </div>
+              <div class="col-md-2"><input type="number" id="p-nominal" class="form-control form-control-sm" placeholder="Nominal (Rp)" value="300000" min="0" required></div>
+              <div class="col-md-1">
+                <select id="p-status" class="form-select form-select-sm">
+                  <option value="Lunas">Lunas</option>
+                  <option value="Menunggu Pembayaran">Pending</option>
+                </select>
+              </div>
+              <div class="col-md-2"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold">+ Catat</button></div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Invoice</th>
+                    <th>Member</th>
+                    <th>Paket</th>
+                    <th>Metode</th>
+                    <th>Nominal</th>
+                    <th>Tanggal / Berlaku</th>
+                    <th>Status</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-payments-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-schedules">
+          <div class="ember-card p-3 p-md-4 mb-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-2 mb-3">
+              <div>
+                <div class="ember-kicker">Schedule // gym_jadwal_trainer</div>
+                <h2 class="h5 text-white mb-0">Jadwal Trainer</h2>
+              </div>
+              <select id="filter-schedule-day" class="form-select form-select-sm" style="max-width: 200px;">
+                <option value="all">Semua Hari</option>
+                <option value="Senin">Senin</option>
+                <option value="Selasa">Selasa</option>
+                <option value="Rabu">Rabu</option>
+                <option value="Kamis">Kamis</option>
+                <option value="Jumat">Jumat</option>
+                <option value="Sabtu">Sabtu</option>
+                <option value="Minggu">Minggu</option>
+              </select>
+            </div>
+
+            <form id="add-schedule-form" class="row g-2 mb-3 p-3 bg-black border border-danger border-opacity-25">
+              <div class="col-md-3"><input type="text" id="s-trainer" class="form-control form-control-sm" value="Coach Fahmi Albobotoh" required></div>
+              <div class="col-md-2">
+                <select id="s-day" class="form-select form-select-sm">
+                  <option>Senin</option><option>Selasa</option><option>Rabu</option><option>Kamis</option><option>Jumat</option><option>Sabtu</option><option>Minggu</option>
+                </select>
+              </div>
+              <div class="col-md-2"><input type="text" id="s-time" class="form-control form-control-sm" value="18:00 - 19:30" required></div>
+              <div class="col-md-3"><input type="text" id="s-class" class="form-control form-control-sm" placeholder="Kelas (e.g. Heavy Bag & Sparring)" required></div>
+              <div class="col-md-2"><button type="submit" class="btn btn-danger btn-sm w-100 fw-semibold">+ Jadwal</button></div>
+            </form>
+
+            <div class="table-responsive">
+              <table class="table table-hover align-middle">
+                <thead>
+                  <tr>
+                    <th>Trainer</th>
+                    <th>Hari</th>
+                    <th>Jam</th>
+                    <th>Kelas / Sesi</th>
+                    <th class="text-end">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="admin-schedules-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <div class="tab-pane fade" id="tab-tools">
+          <div class="ember-card p-3 p-md-4">
+            <div class="ember-kicker mb-1">LocalStorage // Maintenance</div>
+            <h2 class="h5 text-white mb-3">Export, Import & Reset Data</h2>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button type="button" class="btn btn-outline-light btn-sm" id="btn-export-json"><i class="bi bi-download me-1"></i> Export JSON</button>
+              <label class="btn btn-outline-warning btn-sm mb-0">
+                <i class="bi bi-upload me-1"></i> Import JSON
+                <input type="file" id="input-import-json" accept="application/json" hidden>
+              </label>
+              <button type="button" class="btn btn-outline-danger btn-sm" id="btn-reset-seed"><i class="bi bi-arrow-counterclockwise me-1"></i> Reset Data Contoh</button>
+            </div>
+            <textarea id="json-preview" class="form-control form-control-sm font-monospace" rows="10" readonly></textarea>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL EDIT MEMBER -->
+  <div class="modal fade" id="modalEditMember" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <form class="modal-content" id="edit-member-form">
+        <div class="modal-header border-danger border-opacity-25">
+          <h5 class="modal-title">Edit Data Member</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body row g-3">
+          <input type="hidden" id="edit-m-id">
+          <div class="col-12">
+            <label class="form-label small text-secondary">Nama Member</label>
+            <input type="text" id="edit-m-nama" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small text-secondary">Email</label>
+            <input type="email" id="edit-m-email" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small text-secondary">WhatsApp</label>
+            <input type="text" id="edit-m-hp" class="form-control form-control-sm" required>
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-secondary">Paket Membership</label>
+            <select id="edit-m-tier" class="form-select form-select-sm">
+              <option value="Daily Pass (1-Day)">Daily Pass (1-Day)</option>
+              <option value="Weekly Pass (7-Day)">Weekly Pass (7-Day)</option>
+              <option value="Monthly Basic">Monthly Basic</option>
+              <option value="Monthly Pro">Monthly Pro</option>
+              <option value="Annual VIP (12-Month)">Annual VIP (12-Month)</option>
+              <option value="VIP Camp All-Access">VIP Camp All-Access</option>
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer border-danger border-opacity-25">
+          <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Batal</button>
+          <button type="submit" class="btn btn-danger btn-sm fw-semibold">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL VERIFIKASI PEMBAYARAN -->
+  <div class="modal fade" id="modalVerifyPayment" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header border-danger border-opacity-25">
+          <h5 class="modal-title">Verifikasi Pembayaran</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body" id="verify-payment-body"></div>
+        <div class="modal-footer border-danger border-opacity-25">
+          <button type="button" class="btn btn-outline-light btn-sm" data-bs-dismiss="modal">Tutup</button>
+          <button type="button" class="btn btn-outline-warning btn-sm" id="btn-verify-pending">Tandai Pending</button>
+          <button type="button" class="btn btn-success btn-sm fw-semibold" id="btn-verify-paid">Setujui Lunas</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      var TIER_OPTIONS = [
+        'Daily Pass (1-Day)',
+        'Weekly Pass (7-Day)',
+        'Monthly Basic',
+        'Monthly Pro',
+        'Annual VIP (12-Month)',
+        'VIP Camp All-Access'
+      ];
+      var PAY_KEYS = ['gym_pembayaran_member', 'gym_pembayaran'];
+      var params = new URLSearchParams(window.location.search);
+
+      function esc(v) {
+        if (window.Gym && typeof Gym.esc === 'function') return Gym.esc(String(v == null ? '' : v));
+        return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+          return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c];
+        });
+      }
+      function readList(k) {
+        try { var d = JSON.parse(localStorage.getItem(k) || '[]'); return Array.isArray(d) ? d : []; } catch (_) { return []; }
+      }
+      function saveList(k, d) { localStorage.setItem(k, JSON.stringify(d)); }
+      function readPaymentsUnified() {
+        var a = readList('gym_pembayaran_member'), b = readList('gym_pembayaran');
+        if (!b.length) return a;
+        if (!a.length) return b;
+        var seen = new Set(a.map(function (p) { return String(p.no_invoice || p.invoice || p.id || ''); }));
+        var out = a.slice();
+        b.forEach(function (p) { var k = String(p.no_invoice || p.invoice || p.id || ''); if (!k || !seen.has(k)) out.push(p); });
+        return out;
+      }
+      function savePaymentsUnified(list) { PAY_KEYS.forEach(function (k) { saveList(k, list); }); }
+      function formatRupiah(n) { return 'Rp' + (Number(String(n == null ? 0 : n).replace(/[^\d]/g, '')) || 0).toLocaleString('id-ID'); }
+      function showAlert(msg, type) {
+        document.getElementById('admin-alerts').innerHTML =
+          '<div class="alert alert-' + (type || 'success') + ' py-2 small alert-dismissible fade show">' + msg +
+          '<button type="button" class="btn-close btn-close-white" data-bs-dismiss="alert"></button></div>';
+      }
+
+      if (params.get('reset') === '1') {
+        if (window.Gym && typeof Gym.resetData === 'function') Gym.resetData();
+        PAY_KEYS.concat(['gym_member_gym', 'gym_jadwal_trainer']).forEach(function (k) { localStorage.removeItem(k); });
+        if (window.Gym && typeof Gym.seed === 'function') Gym.seed();
+        if (window.Gym && typeof Gym.setFlash === 'function') Gym.setFlash('success', 'Data contoh dikembalikan.');
+        window.location.replace('login.html');
+        return;
+      }
+
+      if (window.Gym && typeof Gym.seed === 'function') Gym.seed();
+
+      // Guard role admin (?preview=1 untuk lihat layout tanpa login)
+      var isPreview = params.get('preview') === '1';
+      var sess = null;
+      try { sess = (window.Gym && Gym.session && Gym.session.get) ? Gym.session.get() : JSON.parse(localStorage.getItem('gym_session') || 'null'); } catch (_) {}
+
+      if (!isPreview) {
+        if (!sess || !sess.is_logged_in) {
+          if (window.Gym && Gym.setFlash) Gym.setFlash('error', 'Silakan login sebagai admin terlebih dahulu.');
+          window.location.replace('login.html');
+          return;
+        }
+        if (sess.role !== 'admin') {
+          if (window.Gym && Gym.setFlash) Gym.setFlash('error', 'Akun ini bukan admin.');
+          window.location.replace('portal-member.html');
+          return;
+        }
+      }
+
+      if (sess && (sess.nama || sess.email)) {
+        document.getElementById('admin-subtitle').textContent =
+          'Login sebagai ' + (sess.nama || sess.email) + ' (' + (sess.role || 'admin') + ') — ALBOXING CAMP🥊';
+      }
+
+      var desktopNav = document.getElementById('desktop-admin-sidebar');
+      var mobileNav = document.getElementById('mobile-admin-nav-clone');
+      if (desktopNav && mobileNav) mobileNav.innerHTML = desktopNav.innerHTML;
+
+      function switchAdminTab(sel) {
+        var trigger = document.querySelector('#adminTabs [data-bs-target="' + sel + '"]');
+        if (trigger) bootstrap.Tab.getOrCreateInstance(trigger).show();
+        document.querySelectorAll('.ember-nav-link[data-admin-tab]').forEach(function (el) {
+          el.classList.toggle('active', el.getAttribute('data-admin-tab') === sel);
+        });
+        var oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileAdminSidebar'));
+        if (oc) oc.hide();
+      }
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-admin-tab]');
+        if (btn) switchAdminTab(btn.getAttribute('data-admin-tab'));
+      });
+
+      function nextMemberCode(members) {
+        var mx = members.reduce(function (acc, m) {
+          var match = String(m.kode_member || '').match(/(\d+)$/);
+          var n = match ? parseInt(match[1], 10) : 0;
+          return n > acc ? n : acc;
+        }, 0);
+        return 'MBR-' + String(mx + 1).padStart(3, '0');
+      }
+
+      function renderKPIs(members, payments, schedules) {
+        var paid = payments.filter(function (p) { return /lunas|paid/i.test(String(p.status || '')); });
+        var rev = paid.reduce(function (s, p) { return s + (Number(String(p.nominal || 0).replace(/[^\d]/g, '')) || 0); }, 0);
+        document.getElementById('kpi-total-members').textContent = String(members.length);
+        document.getElementById('kpi-paid-count').textContent = String(paid.length);
+        document.getElementById('kpi-pending-count').textContent = String(payments.length - paid.length);
+        document.getElementById('kpi-revenue').textContent = formatRupiah(rev);
+        document.getElementById('kpi-schedule-count').textContent = String(schedules.length);
+      }
+
+      function renderMembers() {
+        var tbody = document.getElementById('admin-members-tbody');
+        var q = (document.getElementById('search-member').value || '').trim().toLowerCase();
+        var tierFilter = document.getElementById('filter-member-tier').value;
+        var members = readList('gym_member_gym').filter(function (m) {
+          var tier = m.paket_membership || m.tier || 'Monthly Basic';
+          var okTier = tierFilter === 'all' || tier.toLowerCase() === tierFilter.toLowerCase();
+          var okQ = !q || [m.kode_member, m.nama_member, m.email, m.no_hp, tier].some(function (v) { return String(v || '').toLowerCase().includes(q); });
+          return okTier && okQ;
+        });
+        if (!members.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="text-center text-secondary py-4">Belum ada data member.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = members.map(function (m) {
+          var cur = m.paket_membership || m.tier || 'Monthly Basic';
+          var opts = TIER_OPTIONS.map(function (t) {
+            return '<option value="' + esc(t) + '"' + (t.toLowerCase() === cur.toLowerCase() ? ' selected' : '') + '>' + esc(t) + '</option>';
+          }).join('');
+          return '<tr>' +
+            '<td><span class="badge text-bg-dark border border-danger border-opacity-50">' + esc(m.kode_member || '-') + '</span></td>' +
+            '<td class="fw-semibold text-white">' + esc(m.nama_member || '-') + '</td>' +
+            '<td class="small text-secondary">' + esc(m.email || '-') + '</td>' +
+            '<td class="small">' + esc(m.no_hp || '-') + '</td>' +
+            '<td><select class="form-select form-select-sm" data-change-tier="' + esc(m.id) + '">' + opts + '</select></td>' +
+            '<td class="text-end text-nowrap">' +
+              '<button type="button" class="btn btn-outline-info btn-sm me-1" data-edit-member="' + esc(m.id) + '"><i class="bi bi-pencil"></i></button>' +
+              '<button type="button" class="btn btn-outline-danger btn-sm" data-delete-member="' + esc(m.id) + '"><i class="bi bi-trash"></i></button>' +
+            '</td></tr>';
+        }).join('');
+      }
+
+      function renderPayments() {
+        var tbody = document.getElementById('admin-payments-tbody');
+        var f = document.getElementById('filter-payment-status').value;
+        var payments = readPaymentsUnified().slice().reverse().filter(function (p) {
+          if (f === 'all') return true;
+          var isPaid = /lunas|paid/i.test(String(p.status || ''));
+          return f === 'Lunas' ? isPaid : !isPaid;
+        });
+        if (!payments.length) {
+          tbody.innerHTML = '<tr><td colspan="8" class="text-center text-secondary py-4">Belum ada pembayaran.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = payments.map(function (p) {
+          var isPaid = /lunas|paid/i.test(String(p.status || ''));
+          var nextStatus = isPaid ? 'Menunggu Pembayaran' : 'Lunas';
+          return '<tr>' +
+            '<td class="small text-secondary">' + esc(p.no_invoice || p.invoice || ('PAY-' + p.id)) + '</td>' +
+            '<td><div class="fw-semibold text-white small">' + esc(p.nama_member || '-') + '</div><div class="small text-secondary">' + esc(p.kode_member || '') + '</div></td>' +
+            '<td class="small">' + esc(p.paket_membership || p.paket || '-') + '</td>' +
+            '<td class="small">' + esc(p.metode_bayar || '-') + '</td>' +
+            '<td class="fw-semibold text-white small">' + formatRupiah(p.nominal) + '</td>' +
+            '<td class="small text-secondary"><div>' + esc(p.tanggal_bayar || '-') + '</div><div>s/d ' + esc(p.berlaku_sampai || '-') + '</div></td>' +
+            '<td><span class="badge text-bg-' + (isPaid ? 'success' : 'warning') + '">' + esc(p.status || 'Menunggu Pembayaran') + '</span></td>' +
+            '<td class="text-end text-nowrap">' +
+              '<button type="button" class="btn btn-outline-light btn-sm me-1" data-verify-pay="' + esc(p.id) + '"><i class="bi bi-eye"></i></button>' +
+              '<button type="button" class="btn btn-sm ' + (isPaid ? 'btn-outline-warning' : 'btn-success') + ' me-1" data-toggle-pay="' + esc(p.id) + '" data-next-status="' + esc(nextStatus) + '">' + (isPaid ? 'Pending' : 'Lunas') + '</button>' +
+              '<button type="button" class="btn btn-outline-danger btn-sm" data-delete-pay="' + esc(p.id) + '"><i class="bi bi-trash"></i></button>' +
+            '</td></tr>';
+        }).join('');
+      }
+
+      function renderSchedules() {
+        var tbody = document.getElementById('admin-schedules-tbody');
+        var day = document.getElementById('filter-schedule-day').value;
+        var scheds = readList('gym_jadwal_trainer').filter(function (s) {
+          return day === 'all' || String(s.hari || '').toLowerCase() === day.toLowerCase();
+        });
+        if (!scheds.length) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center text-secondary py-4">Belum ada jadwal trainer.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = scheds.map(function (s) {
+          return '<tr>' +
+            '<td class="fw-semibold text-white small">' + esc(s.nama_trainer || s.trainer || '-') + '</td>' +
+            '<td><span class="badge text-bg-dark border border-danger border-opacity-50">' + esc(s.hari || '-') + '</span></td>' +
+            '<td class="small text-warning">' + esc(s.jam || s.waktu || '-') + '</td>' +
+            '<td class="small">' + esc(s.kelas || s.spesialisasi || '-') + '</td>' +
+            '<td class="text-end"><button type="button" class="btn btn-outline-danger btn-sm" data-delete-schedule="' + esc(s.id) + '"><i class="bi bi-trash"></i></button></td>' +
+          '</tr>';
+        }).join('');
+      }
+
+      function renderAll() {
+        var m = readList('gym_member_gym');
+        var p = readPaymentsUnified();
+        var s = readList('gym_jadwal_trainer');
+        renderKPIs(m, p, s);
+        renderMembers();
+        renderPayments();
+        renderSchedules();
+        document.getElementById('json-preview').value = JSON.stringify({ gym_member_gym: m, gym_pembayaran_member: p, gym_jadwal_trainer: s }, null, 2);
+      }
+
+      var editMemberModal = new bootstrap.Modal(document.getElementById('modalEditMember'));
+      var verifyModal = new bootstrap.Modal(document.getElementById('modalVerifyPayment'));
+      var activeVerifyId = null;
+
+      document.getElementById('add-member-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var members = readList('gym_member_gym');
+        var nama = document.getElementById('m-nama').value.trim();
+        var tier = document.getElementById('m-tier').value;
+        members.push({
+          id: Date.now(),
+          kode_member: nextMemberCode(members),
+          nama_member: nama,
+          email: document.getElementById('m-email').value.trim().toLowerCase(),
+          no_hp: document.getElementById('m-hp').value.trim(),
+          paket_membership: tier,
+          tier: tier,
+          tanggal_daftar: new Date().toISOString().slice(0, 10)
+        });
+        saveList('gym_member_gym', members);
+        e.target.reset();
+        document.getElementById('m-tier').value = 'Monthly Basic';
+        showAlert('Member <strong>' + esc(nama) + '</strong> ditambahkan.');
+        renderAll();
+      });
+
+      document.getElementById('admin-members-tbody').addEventListener('change', function (e) {
+        var sel = e.target.closest('[data-change-tier]');
+        if (!sel) return;
+        var members = readList('gym_member_gym').map(function (m) {
+          return String(m.id) === sel.dataset.changeTier ? Object.assign({}, m, { paket_membership: sel.value, tier: sel.value }) : m;
+        });
+        saveList('gym_member_gym', members);
+        showAlert('Paket membership diperbarui.');
+        renderAll();
+      });
+
+      document.getElementById('admin-members-tbody').addEventListener('click', function (e) {
+        var eb = e.target.closest('[data-edit-member]');
+        if (eb) {
+          var m = readList('gym_member_gym').find(function (x) { return String(x.id) === eb.dataset.editMember; });
+          if (!m) return;
+          document.getElementById('edit-m-id').value = m.id;
+          document.getElementById('edit-m-nama').value = m.nama_member || '';
+          document.getElementById('edit-m-email').value = m.email || '';
+          document.getElementById('edit-m-hp').value = m.no_hp || '';
+          document.getElementById('edit-m-tier').value = m.paket_membership || m.tier || 'Monthly Basic';
+          editMemberModal.show();
+          return;
+        }
+        var db = e.target.closest('[data-delete-member]');
+        if (db) {
+          saveList('gym_member_gym', readList('gym_member_gym').filter(function (x) { return String(x.id) !== db.dataset.deleteMember; }));
+          showAlert('Member dihapus.', 'warning');
+          renderAll();
+        }
+      });
+
+      document.getElementById('edit-member-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var id = document.getElementById('edit-m-id').value;
+        var nama = document.getElementById('edit-m-nama').value.trim();
+        var tier = document.getElementById('edit-m-tier').value;
+        var members = readList('gym_member_gym').map(function (m) {
+          return String(m.id) === id ? Object.assign({}, m, {
+            nama_member: nama,
+            email: document.getElementById('edit-m-email').value.trim().toLowerCase(),
+            no_hp: document.getElementById('edit-m-hp').value.trim(),
+            paket_membership: tier,
+            tier: tier
+          }) : m;
+        });
+        saveList('gym_member_gym', members);
+        editMemberModal.hide();
+        showAlert('Data member <strong>' + esc(nama) + '</strong> disimpan.');
+        renderAll();
+      });
+
+      document.getElementById('add-payment-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var now = new Date();
+        var exp = new Date(now); exp.setDate(exp.getDate() + 30);
+        var pays = readPaymentsUnified();
+        var nama = document.getElementById('p-member-name').value.trim();
+        pays.push({
+          id: Date.now(),
+          no_invoice: 'INV-' + now.getFullYear() + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(pays.length + 1).padStart(3, '0'),
+          kode_member: document.getElementById('p-member-code').value.trim() || '-',
+          nama_member: nama,
+          paket_membership: 'Monthly Basic',
+          metode_bayar: document.getElementById('p-method').value,
+          nominal: Number(document.getElementById('p-nominal').value) || 0,
+          tanggal_bayar: now.toISOString().slice(0, 10),
+          berlaku_sampai: exp.toISOString().slice(0, 10),
+          status: document.getElementById('p-status').value
+        });
+        savePaymentsUnified(pays);
+        e.target.reset();
+        document.getElementById('p-nominal').value = '300000';
+        showAlert('Pembayaran untuk <strong>' + esc(nama) + '</strong> dicatat.');
+        renderAll();
+      });
+
+      function setPayStatus(id, status) {
+        var pays = readPaymentsUnified().map(function (p) { return String(p.id) === String(id) ? Object.assign({}, p, { status: status }) : p; });
+        savePaymentsUnified(pays);
+        showAlert('Status pembayaran diubah ke <strong>' + esc(status) + '</strong>.');
+        renderAll();
+      }
+
+      document.getElementById('admin-payments-tbody').addEventListener('click', function (e) {
+        var vb = e.target.closest('[data-verify-pay]');
+        if (vb) {
+          var p = readPaymentsUnified().find(function (x) { return String(x.id) === vb.dataset.verifyPay; });
+          if (!p) return;
+          activeVerifyId = p.id;
+          var bukti = p.bukti_transfer ? '<div class="mt-2"><img src="' + esc(p.bukti_transfer) + '" class="img-fluid rounded border border-secondary" alt="Bukti transfer"></div>' : '<div class="small text-secondary mt-2">Tidak ada lampiran bukti transfer.</div>';
+          document.getElementById('verify-payment-body').innerHTML =
+            '<div class="small"><strong>Invoice:</strong> ' + esc(p.no_invoice || p.invoice || '-') + '</div>' +
+            '<div class="small"><strong>Member:</strong> ' + esc(p.nama_member || '-') + ' (' + esc(p.kode_member || '-') + ')</div>' +
+            '<div class="small"><strong>Nominal:</strong> ' + formatRupiah(p.nominal) + '</div>' +
+            '<div class="small"><strong>Status:</strong> ' + esc(p.status || '-') + '</div>' + bukti;
+          verifyModal.show();
+          return;
+        }
+        var tb = e.target.closest('[data-toggle-pay]');
+        if (tb) { setPayStatus(tb.dataset.togglePay, tb.dataset.nextStatus); return; }
+        var db = e.target.closest('[data-delete-pay]');
+        if (db) {
+          savePaymentsUnified(readPaymentsUnified().filter(function (x) { return String(x.id) !== db.dataset.deletePay; }));
+          showAlert('Pembayaran dihapus.', 'warning');
+          renderAll();
+        }
+      });
+
+      document.getElementById('btn-verify-paid').addEventListener('click', function () { if (activeVerifyId) { setPayStatus(activeVerifyId, 'Lunas'); verifyModal.hide(); } });
+      document.getElementById('btn-verify-pending').addEventListener('click', function () { if (activeVerifyId) { setPayStatus(activeVerifyId, 'Menunggu Pembayaran'); verifyModal.hide(); } });
+
+      document.getElementById('add-schedule-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        var scheds = readList('gym_jadwal_trainer');
+        var kelas = document.getElementById('s-class').value.trim();
+        scheds.push({ id: Date.now(), nama_trainer: document.getElementById('s-trainer').value.trim(), hari: document.getElementById('s-day').value, jam: document.getElementById('s-time').value.trim(), kelas: kelas });
+        saveList('gym_jadwal_trainer', scheds);
+        document.getElementById('s-class').value = '';
+        showAlert('Jadwal <strong>' + esc(kelas) + '</strong> ditambahkan.');
+        renderAll();
+      });
+
+      document.getElementById('admin-schedules-tbody').addEventListener('click', function (e) {
+        var db = e.target.closest('[data-delete-schedule]');
+        if (!db) return;
+        saveList('gym_jadwal_trainer', readList('gym_jadwal_trainer').filter(function (x) { return String(x.id) !== db.dataset.deleteSchedule; }));
+        showAlert('Jadwal dihapus.', 'warning');
+        renderAll();
+      });
+
+      document.getElementById('search-member').addEventListener('input', renderMembers);
+      document.getElementById('filter-member-tier').addEventListener('change', renderMembers);
+      document.getElementById('filter-payment-status').addEventListener('change', renderPayments);
+      document.getElementById('filter-schedule-day').addEventListener('change', renderSchedules);
+      document.getElementById('btn-admin-refresh').addEventListener('click', function () { renderAll(); showAlert('Data disegarkan.', 'info'); });
+
+      document.getElementById('btn-admin-logout').addEventListener('click', function () {
+        if (window.Gym && Gym.session && Gym.session.clear) Gym.session.clear();
+        localStorage.removeItem('gym_session');
+        if (window.Gym && Gym.setFlash) Gym.setFlash('success', 'Anda telah logout.');
+        window.location.href = 'login.html';
+      });
+
+      document.getElementById('btn-export-json').addEventListener('click', function () {
+        var blob = new Blob([document.getElementById('json-preview').value], { type: 'application/json' });
+        var a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = 'alboxing-camp-backup.json';
+        a.click();
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', async function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (!f) return;
+        try {
+          var d = JSON.parse(await f.text());
+          if (Array.isArray(d.gym_member_gym)) saveList('gym_member_gym', d.gym_member_gym);
+          if (Array.isArray(d.gym_pembayaran_member)) savePaymentsUnified(d.gym_pembayaran_member);
+          if (Array.isArray(d.gym_jadwal_trainer)) saveList('gym_jadwal_trainer', d.gym_jadwal_trainer);
+          showAlert('Import JSON berhasil.');
+          renderAll();
+        } catch (_) { showAlert('File JSON tidak valid.', 'danger'); }
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-reset-seed').addEventListener('click', function () {
+        PAY_KEYS.concat(['gym_member_gym', 'gym_jadwal_trainer']).forEach(function (k) { localStorage.removeItem(k); });
+        if (window.Gym && Gym.resetData) Gym.resetData();
+        if (window.Gym && Gym.seed) Gym.seed();
+        showAlert('Data contoh berhasil direset.', 'info');
+        renderAll();
+      });
+
+      renderAll();
+    })();
+  </script>
 </body>
 </html>
