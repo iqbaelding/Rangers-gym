@@ -513,29 +513,47 @@
         try { return JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}'); } catch (_) { return {}; }
       })();
 
-      function detectActiveTier() {
-        let tierFromMember = '';
+      function getStoredUpgradeTier() {
         try {
-          const members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]');
-          const nameLower = String(memberLabel || '').trim().toLowerCase();
-          const matched = members.find((m) =>
-            (memberEmail && String(m.email || '').toLowerCase() === memberEmail) ||
-            (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
-            (nameLower && String(m.nama_member || '').trim().toLowerCase() === nameLower)
-          );
-          if (matched) {
-            if (matched.kode_member) memberCode = matched.kode_member;
-            tierFromMember = matched.paket_membership || matched.tier || '';
+          const map = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}');
+          if (memberEmail && map[memberEmail]) return map[memberEmail];
+          const domCode = (appRoot?.innerText || '').match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
+          const activeCode = domCode || memberCode;
+          if (activeCode && activeCode !== 'ALX-MEMBER' && map[`code:${activeCode}`]) {
+            return map[`code:${activeCode}`];
           }
         } catch (_) {}
+        return localStorage.getItem('alboxing_selected_tier') || '';
+      }
+
+      function detectActiveTier() {
+        let matchedMember = null;
+        try {
+          const members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]');
+          const domCode = (appRoot?.innerText || '').match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
+          const nameLower = String(memberLabel || '').trim().toLowerCase();
+          matchedMember = members.find((m) =>
+            (memberEmail && String(m.email || '').toLowerCase() === memberEmail) ||
+            (domCode && String(m.kode_member || '').toUpperCase() === domCode) ||
+            (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
+            (nameLower && nameLower !== 'member' && String(m.nama_member || '').trim().toLowerCase() === nameLower)
+          );
+          if (matchedMember?.kode_member) memberCode = matchedMember.kode_member;
+        } catch (_) {}
+
+        const upgradedTier = getStoredUpgradeTier();
+        const memberTier = matchedMember?.paket_membership || matchedMember?.tier || '';
 
         let tierFromDOM = '';
-        const rootText = appRoot?.innerText || '';
-        const matchTier = rootText.match(/(VIP Camp All-Access|Annual VIP[^\n]*|Monthly Pro|Weekly Pass[^\n]*|Daily Pass[^\n]*|Monthly Basic)/i);
+        const matchTier = (appRoot?.innerText || '').match(
+          /(VIP Camp All-Access|Annual VIP[^\n]*|Monthly Pro|Weekly Pass[^\n]*|Daily Pass[^\n]*|Monthly Basic)/i
+        );
         if (matchTier) tierFromDOM = matchTier[0].trim();
 
-        const mapVal = memberEmail && tierMap[memberEmail];
-        return tierFromMember || tierFromDOM || mapVal || localStorage.getItem('alboxing_selected_tier') || 'Monthly Basic';
+        if (upgradedTier && getTierLevel(upgradedTier) >= getTierLevel(memberTier)) {
+          return upgradedTier;
+        }
+        return memberTier || upgradedTier || tierFromDOM || 'Monthly Basic';
       }
 
       function getTierLevel(tierName) {
@@ -621,14 +639,15 @@
         const nowIso = new Date().toISOString().slice(0, 10);
         const expDate = new Date(Date.now() + plan.days * 86400000).toISOString().slice(0, 10);
 
-        // Update gym_member_gym
         let members = [];
         try { members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]'); } catch (_) {}
+        const domCode = (appRoot?.innerText || '').match(/\bMBR-\d+\b/i)?.[0]?.toUpperCase() || '';
         const nameLower = String(memberLabel || '').trim().toLowerCase();
-        let matchedMember = members.find((m) =>
+        const matchedMember = members.find((m) =>
           (memberEmail && String(m.email || '').trim().toLowerCase() === memberEmail) ||
+          (domCode && String(m.kode_member || '').toUpperCase() === domCode) ||
           (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode) ||
-          (nameLower && String(m.nama_member || '').trim().toLowerCase() === nameLower)
+          (nameLower && nameLower !== 'member' && String(m.nama_member || '').trim().toLowerCase() === nameLower)
         );
         if (matchedMember) {
           matchedMember.paket_membership = plan.name;
@@ -636,20 +655,20 @@
           localStorage.setItem('gym_member_gym', JSON.stringify(members));
         }
 
-        // Update alboxing_user_tiers & selected tier
         let map = {};
         try { map = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}'); } catch (_) {}
         if (memberEmail) map[memberEmail] = plan.name;
+        const activeCode = matchedMember?.kode_member || domCode || memberCode;
+        if (activeCode && activeCode !== 'ALX-MEMBER') map[`code:${activeCode}`] = plan.name;
         localStorage.setItem('alboxing_user_tiers', JSON.stringify(map));
         localStorage.setItem('alboxing_selected_tier', plan.name);
 
-        // Append payment record
         let payments = [];
         try { payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]'); } catch (_) {}
         payments.push({
           id: payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1,
           member_id: matchedMember?.id || null,
-          kode_member: matchedMember?.kode_member || memberCode,
+          kode_member: activeCode,
           nama_member: matchedMember?.nama_member || memberLabel,
           email: matchedMember?.email || memberEmail,
           paket_membership: plan.name,
@@ -843,6 +862,17 @@
         }
       }
 
+      function syncLegacyTierCard(activeTier) {
+        if (!appRoot) return;
+        const labelEl = Array.from(appRoot.querySelectorAll('div, p, span, h5, h6')).find((el) =>
+          el.children.length === 0 && /paket membership aktif/i.test(el.textContent.trim())
+        );
+        const valueEl = labelEl?.parentElement?.querySelector('.fs-5, .fw-bold, h4, h5, p:nth-child(2)');
+        if (valueEl && valueEl.textContent.trim() !== activeTier) {
+          valueEl.textContent = activeTier;
+        }
+      }
+
       function syncPaymentCard() {
         try {
           const root = document.getElementById('app-root');
@@ -937,6 +967,7 @@
           }
         });
 
+        syncLegacyTierCard(activeTier);
         syncPaymentCard();
         bindSuiteEvents();
         renderLogs();
