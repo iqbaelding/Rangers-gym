@@ -72,6 +72,14 @@
       color: #a1a1aa !important;
     }
 
+    .ember-daftar-free-box {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.22) 0%, rgba(13, 10, 13, 0.96) 100%);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-left: 3px solid #ef4444;
+      clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 0 100%);
+      padding: 0.85rem 1rem;
+    }
+
     .register-link {
       text-align: center;
       margin-top: 18px;
@@ -99,9 +107,9 @@
             <div class="text-center mb-4">
               <div class="ember-kicker mb-1">ALBOXING CAMP🥊 // JOIN THE RING</div>
               <div class="fw-bold fs-4 text-white">
-                <i class="bi bi-activity text-danger me-1"></i>ALBOXING CAMP &#x1f94a;
+                <i class="bi bi-activity text-danger me-1"></i>ALBOXING CAMP 🥊
               </div>
-              <p class="small mb-0 mt-1">Create your member account &amp; choose a plan</p>
+              <p class="small mb-0 mt-1">Create your member account & choose a plan</p>
             </div>
 
             <div id="alerts"></div>
@@ -132,7 +140,7 @@
                   <option value="Weekly Pass (7-Day)">Weekly Pass — 7-Day Access (Rp175.000)</option>
                   <option value="Monthly Basic" selected>Monthly Basic — Standard Monthly (Rp300.000)</option>
                   <option value="Annual VIP (12-Month)">Annual VIP — 12-Month Priority (Rp2.800.000)</option>
-                  <option value="VIP Camp All-Access">VIP Camp All-Access — Full Ring &amp; Sparring (Rp650.000)</option>
+                  <option value="VIP Camp All-Access">VIP Camp All-Access — Full Ring & Sparring (Rp650.000)</option>
                 </select>
                 <div class="form-text" id="tier-benefits">Rp300.000 (30 days) — Standard monthly membership with regular class booking.</div>
               </div>
@@ -144,6 +152,7 @@
                   <option value="QRIS">QRIS</option>
                   <option value="Cash at Camp">Cash at Camp</option>
                 </select>
+                <div id="daftar-free-payment-box" class="mt-2"></div>
               </div>
 
               <div class="mb-3">
@@ -169,7 +178,7 @@
 
             <div class="text-center mt-3">
               <a href="index.html" class="small text-decoration-none text-muted">
-                &larr; Back to Frontpage
+                ← Back to Frontpage
               </a>
             </div>
           </div>
@@ -186,6 +195,7 @@
       const alerts = document.getElementById('alerts');
       const tierSelect = document.getElementById('membership_tier');
       const paymentSelect = document.getElementById('payment_method');
+      const paymentBox = document.getElementById('daftar-free-payment-box');
       const benefitsEl = document.getElementById('tier-benefits');
 
       const TIER_PRICING = {
@@ -203,6 +213,46 @@
         'Annual VIP (12-Month)': 'Best-value yearly plan with priority ring slots & perks.',
         'VIP Camp All-Access': 'Unlimited classes, sparring eligibility, locker priority & VIP camp access.'
       };
+
+      let freeConfirmed = false;
+
+      function renderPaymentJokeBox() {
+        if (!paymentBox || !paymentSelect) return;
+        const method = paymentSelect.value || 'Transfer Bank';
+        paymentBox.innerHTML = `
+          <div class="ember-daftar-free-box text-light">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+              <span class="ember-kicker">CAMP PASS // ${method}</span>
+              <span class="badge text-bg-${freeConfirmed ? 'success' : 'danger'}">${freeConfirmed ? 'Lunas' : 'Gratis'}</span>
+            </div>
+            <div class="fw-bold text-white mb-1">udahlah buat kamu mah gratis :v</div>
+            <div class="small text-secondary mb-2">
+              Bukan bank, bukan QRIS. Klik <strong>Oke</strong> buat langsung bereskan pembayaran.
+            </div>
+            <button type="button" class="btn btn-danger btn-sm fw-semibold" id="btn-daftar-free-ok">
+              <i class="bi bi-check2-circle me-1"></i> Oke
+            </button>
+          </div>
+        `;
+
+        document.getElementById('btn-daftar-free-ok')?.addEventListener('click', () => {
+          freeConfirmed = true;
+          renderPaymentJokeBox();
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else {
+            form.submit();
+          }
+        });
+      }
+
+      if (paymentSelect) {
+        paymentSelect.addEventListener('change', () => {
+          freeConfirmed = false;
+          renderPaymentJokeBox();
+        });
+        renderPaymentJokeBox();
+      }
 
       function syncTierPreview() {
         if (!tierSelect) return;
@@ -292,7 +342,6 @@
         });
         localStorage.setItem('gym_member_gym', JSON.stringify(members));
 
-        // Save payment record so portal-member.html reflects the chosen tier price
         const payments = readList('gym_pembayaran');
         const nextPayId = payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1;
         const expDate = new Date(Date.now() + plan.days * 86400000).toISOString().slice(0, 10);
@@ -302,10 +351,11 @@
           member_id: nextMemberId,
           kode_member: kodeMember,
           nama_member: namaVal,
+          email: emailVal,
           paket_membership: tierVal,
           metode_bayar: payMethod,
           nominal: plan.price,
-          status: 'Menunggu Pembayaran',
+          status: freeConfirmed ? 'Lunas' : 'Menunggu Pembayaran',
           tanggal_bayar: now.slice(0, 10),
           berlaku_sampai: expDate
         });
@@ -331,11 +381,17 @@
         alerts.innerHTML = `
           <div class="alert alert-success py-2 small" role="alert">
             Account created (${kodeMember}) with <strong>${tierVal}</strong> — ${plan.label} (${payMethod}).<br>
-            Valid until <strong>${expDate}</strong>. Please <a href="login.html" class="alert-link">sign in here</a>.
+            Redirecting to <a href="login.html" class="alert-link">sign in</a>...
           </div>
         `;
         form.reset();
+        freeConfirmed = false;
         syncTierPreview();
+        renderPaymentJokeBox();
+
+        setTimeout(() => {
+          window.location.href = 'login.html';
+        }, 700);
       });
     })();
   </script>
