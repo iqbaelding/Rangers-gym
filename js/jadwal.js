@@ -38,7 +38,7 @@
         '<div class="card border-0 shadow-sm mb-4"><div class="card-body">' +
         '<form action="jadwal-trainer.html" method="get" class="row g-2 align-items-end">' +
         '<div class="col-12 col-md-5"><label for="search" class="form-label small fw-medium mb-1">Cari Trainer / Kode / Spesialisasi</label>' +
-        '<input type="text" id="search" name="search" value="' + esc(search) + '" class="form-control" placeholder="Contoh: JWL-001, Rizky, atau HIIT..."></div>' +
+        '<input type="text" id="search" name="search" value="' + esc(search) + '" class="form-control" placeholder="Contoh: JWL-001, Coach Fahmi Albobotoh, atau HIIT..."></div>' +
         '<div class="col-12 col-md-4"><label for="hari" class="form-label small fw-medium mb-1">Filter Hari</label>' +
         '<select id="hari" name="hari" class="form-select"><option value="">-- Semua Hari --</option>' + hariOptions + '</select></div>' +
         '<div class="col-12 col-md-3 d-flex gap-2"><button type="submit" class="btn btn-dark w-100">Filter</button>' +
