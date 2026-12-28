@@ -545,14 +545,30 @@
       const mobileNav = document.getElementById('mobile-nav-clone');
       if (desktopNav && mobileNav) mobileNav.innerHTML = desktopNav.innerHTML;
 
+      // Polesan #2: Sinkronkan kelas .active di sidebar (desktop & mobile) saat tab diklik
+      function setActiveSidebarTab(targetSelector) {
+        document.querySelectorAll('.ember-sidebar .ember-nav-link, #mobile-nav-clone .ember-nav-link').forEach((link) => {
+          const isTabMatch = targetSelector && link.getAttribute('data-open-tab') === targetSelector;
+          link.classList.toggle('active', Boolean(isTabMatch));
+        });
+      }
+
       // Tab switcher from sidebar
       document.querySelectorAll('[data-open-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-open-tab');
+          setActiveSidebarTab(target);
           const tabTrigger = document.querySelector(`[data-bs-target="${target}"]`);
           if (tabTrigger) bootstrap.Tab.getOrCreateInstance(tabTrigger).show();
           const oc = bootstrap.Offcanvas.getInstance(document.getElementById('mobileSidebar'));
           if (oc) oc.hide();
+        });
+      });
+
+      // Sinkronkan juga kalau user klik nav-pills langsung
+      document.querySelectorAll('#memberSuiteTabs [data-bs-target]').forEach((pill) => {
+        pill.addEventListener('shown.bs.tab', (e) => {
+          setActiveSidebarTab(e.target.getAttribute('data-bs-target'));
         });
       });
 
@@ -646,6 +662,67 @@
         if (matchTier) tierFromDOM = matchTier[0].trim();
 
         return memberTier || tierFromDOM || 'Monthly Basic';
+      }
+
+      // Polesan #1: Sinkronkan KPI Bookings, Training Sessions, dan Weight Class dari localStorage
+      function syncKPIFromStorage(activeCode, activeName) {
+        const codeUpper = String(activeCode || '').trim().toUpperCase();
+        const nameLower = String(activeName || '').trim().toLowerCase();
+
+        // 1) Active Bookings (cek beberapa kemungkinan key localStorage)
+        let bookingCount = 0;
+        const bookingKeys = ['alboxing_bookings', 'gym_bookings', 'booking_kelas', 'member_bookings'];
+        for (const key of bookingKeys) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(key) || 'null');
+            if (!Array.isArray(raw)) continue;
+            const filtered = raw.filter((b) => {
+              if (!b || typeof b !== 'object') return false;
+              const bCode = String(b.kode_member || b.memberCode || '').toUpperCase();
+              const bEmail = String(b.email || '').toLowerCase();
+              const bName = String(b.nama_member || b.member_name || '').trim().toLowerCase();
+              if (!bCode && !bEmail && !bName) return true;
+              return (codeUpper && bCode === codeUpper) ||
+                (memberEmail && bEmail === memberEmail) ||
+                (nameLower && bName === nameLower);
+            });
+            bookingCount = filtered.length;
+            if (bookingCount > 0) break;
+          } catch (_) {}
+        }
+        const bookingEl = document.getElementById('stat-booking-count');
+        if (bookingEl) bookingEl.textContent = String(bookingCount);
+
+        // 2) Training Sessions & Total Rounds
+        let logCount = 0;
+        let totalRounds = 0;
+        try {
+          const logs = JSON.parse(localStorage.getItem('alboxing_training_logs') || '[]');
+          if (Array.isArray(logs)) {
+            logCount = logs.length;
+            totalRounds = logs.reduce((sum, item) => sum + (Number(item?.rounds) || 0), 0);
+          }
+        } catch (_) {}
+        const logCountEl = document.getElementById('stat-log-count');
+        const totalRoundsEl = document.getElementById('stat-total-rounds');
+        if (logCountEl) logCountEl.textContent = String(logCount);
+        if (totalRoundsEl) totalRoundsEl.textContent = `${totalRounds} rounds logged`;
+
+        // 3) Weight Class & Target Diff
+        try {
+          const weightProfile = JSON.parse(localStorage.getItem('alboxing_weight_profile') || 'null');
+          const classEl = document.getElementById('stat-weight-class');
+          const diffEl = document.getElementById('stat-weight-diff');
+          if (weightProfile && classEl && diffEl) {
+            if (weightProfile.weightClass) classEl.textContent = weightProfile.weightClass;
+            const cur = Number(weightProfile.current);
+            const tgt = Number(weightProfile.target);
+            if (!Number.isNaN(cur) && !Number.isNaN(tgt)) {
+              const diff = (cur - tgt).toFixed(1);
+              diffEl.textContent = Number(diff) > 0 ? `${diff} kg to cut` : `${Math.abs(Number(diff))} kg to gain`;
+            }
+          }
+        } catch (_) {}
       }
 
       function applyTierLocks() {
@@ -843,6 +920,16 @@
         }
       });
 
+      // Polesan #3: Reset state signature jika akun / kode member berganti
+      let lastSyncedMemberKey = '';
+      function resetAccountStateIfChanged(activeCode, activeName) {
+        const nextKey = `${String(activeCode || '').toUpperCase()}|${String(activeName || '').trim().toLowerCase()}`;
+        if (lastSyncedMemberKey && lastSyncedMemberKey !== nextKey) {
+          document.querySelectorAll('[data-pay-sig]').forEach((el) => delete el.dataset.paySig);
+        }
+        lastSyncedMemberKey = nextKey;
+      }
+
       function syncHeaderAndKPI() {
         cleanPortalDOM();
         const rootText = appRoot?.innerText || '';
@@ -851,6 +938,8 @@
         const activeName = (haloMatch?.[1] || memberLabel || 'Member').trim();
         const activeCode = domCode || memberCode;
         const activeTier = detectActiveTier();
+
+        resetAccountStateIfChanged(activeCode, activeName);
 
         document.getElementById('stat-member-name').textContent = activeName;
         document.getElementById('stat-member-code').textContent = activeCode;
@@ -872,6 +961,7 @@
           `;
         }
 
+        syncKPIFromStorage(activeCode, activeName);
         applyTierLocks();
         syncPaymentFallbackStrong(activeCode, activeName, activeTier);
         applyTrainerScheduleFilter();
@@ -1002,9 +1092,10 @@
         `;
       });
 
-      // Logout handler untuk tombol di hero banner
+      // Logout handler untuk tombol di hero banner (dengan konfirmasi singkat)
       document.getElementById('btn-hero-logout')?.addEventListener('click', (e) => {
         e.preventDefault();
+        if (!window.confirm('Logout dari akun member ALBOXING CAMP?')) return;
 
         if (typeof window.logoutMember === 'function') {
           window.logoutMember();
