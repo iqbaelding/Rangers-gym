@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal Kelas - ALBOXING CAMP🥊</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+  <link href="css/auth-ember.css" rel="stylesheet">
+  <style>
+    :root {
+      --abyss-bg: #070709;
+      --ember-base: #9E1B1E;
+      --ember-hover: #C42529;
+      --ember-glow: rgba(196, 37, 41, 0.42);
+      --bone-text: #F2EFE9;
+      --muted-steel: #9C9FA6;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--abyss-bg);
+      color: var(--bone-text);
+    }
+
+    body,
+    .ember-auth-bg,
+    .ember-auth-bg::before,
+    .ember-auth-bg::after {
+      background-image: none !important;
+    }
+
+    .bg-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .bg-layer img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 50% 20%;
+      opacity: 0.92;
+      filter: brightness(1.12) contrast(1.08) saturate(1.12);
+    }
+
+    .bg-layer::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 22%, rgba(196, 37, 41, 0.14), rgba(7, 7, 9, 0.56) 75%),
+        linear-gradient(180deg, rgba(7, 7, 9, 0.28) 0%, rgba(7, 7, 9, 0.76) 100%);
+    }
+
+    .ember-sparks {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .ember-sparks span {
+      position: absolute;
+      bottom: -12px;
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: #ff5733;
+      box-shadow: 0 0 8px 2px rgba(255, 69, 0, 0.65);
+      opacity: 0;
+      animation: floatEmber linear infinite;
+    }
+
+    .ember-sparks span:nth-child(1) { left: 7%; animation-duration: 9s; animation-delay: 0s; }
+    .ember-sparks span:nth-child(2) { left: 18%; animation-duration: 12s; animation-delay: 2s; width: 2px; height: 2px; }
+    .ember-sparks span:nth-child(3) { left: 31%; animation-duration: 8s; animation-delay: 4s; }
+    .ember-sparks span:nth-child(4) { left: 46%; animation-duration: 11s; animation-delay: 1s; width: 4px; height: 4px; }
+    .ember-sparks span:nth-child(5) { left: 61%; animation-duration: 10s; animation-delay: 3s; }
+    .ember-sparks span:nth-child(6) { left: 75%; animation-duration: 13s; animation-delay: 0.5s; width: 2px; height: 2px; }
+    .ember-sparks span:nth-child(7) { left: 88%; animation-duration: 9.5s; animation-delay: 2.5s; }
+    .ember-sparks span:nth-child(8) { left: 95%; animation-duration: 11.5s; animation-delay: 4.5s; }
+
+    @keyframes floatEmber {
+      0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+      15% { opacity: 0.85; }
+      70% { opacity: 0.5; }
+      100% { transform: translateY(-105vh) translateX(30px) scale(0.3); opacity: 0; }
+    }
+
+    .page-wrap {
+      position: relative;
+      z-index: 2;
+      min-height: 100dvh;
+      padding: 1.5rem 1rem 3rem;
+    }
+
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .font-tech {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .text-ember-accent {
+      color: #E04347 !important;
+    }
+
+    .chamfer-panel {
+      padding: 2px;
+      background: linear-gradient(155deg, rgba(196, 37, 41, 0.85), rgba(255, 255, 255, 0.14) 38%, rgba(255, 255, 255, 0.06) 70%, rgba(196, 37, 41, 0.75));
+      clip-path: polygon(18px 0, calc(100% - 18px) 0, 100% 18px, 100% calc(100% - 18px), calc(100% - 18px) 100%, 18px 100%, 0 calc(100% - 18px), 0 18px);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.82), 0 0 32px rgba(158, 27, 30, 0.16);
+    }
+
+    .ember-surface {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(196, 37, 41, 0.14), transparent 55%),
+        rgba(14, 15, 18, 0.9);
+      clip-path: polygon(17px 0, calc(100% - 17px) 0, 100% 17px, 100% calc(100% - 17px), calc(100% - 17px) 100%, 17px 100%, 0 calc(100% - 17px), 0 17px);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .ember-top-strip {
+      height: 3px;
+      background: linear-gradient(90deg, transparent, var(--ember-hover), #ff5a36, var(--ember-hover), transparent);
+    }
+
+    .fire-badge-mini {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 6px;
+    }
+
+    .fire-badge-mini::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255, 85, 0, 0.6), transparent 72%);
+      filter: blur(8px);
+      pointer-events: none;
+    }
+
+    .fire-badge-mini img {
+      position: relative;
+      z-index: 2;
+      height: 54px;
+      width: auto;
+      filter: drop-shadow(0 0 8px rgba(255, 69, 0, 0.6));
+    }
+
+    .btn-mech-ember {
+      background: linear-gradient(180deg, #B52226 0%, #7F1518 100%);
+      border: 1px solid #DE3A3E;
+      color: var(--bone-text);
+      border-radius: 2px;
+      font-family: 'Oswald', sans-serif;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    .btn-mech-ember:hover {
+      background: linear-gradient(180deg, #CE2B30 0%, #94191C 100%);
+      color: #FFFFFF;
+    }
+
+    .stat-box {
+      background: rgba(6, 6, 8, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 2px solid var(--ember-hover);
+      padding: 0.85rem 1rem;
+    }
+
+    .filter-pill {
+      border-radius: 2px !important;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+    }
+
+    .filter-pill.active {
+      background-color: var(--ember-hover) !important;
+      border-color: #ff6b6b !important;
+      color: #fff !important;
+    }
+
+    .class-card {
+      background: rgba(10, 11, 14, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-left: 3px solid var(--ember-hover);
+      transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .class-card:hover {
+      transform: translateY(-2px);
+      border-color: rgba(224, 67, 71, 0.7);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .badge-slot {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      background: rgba(158, 27, 30, 0.25);
+      border: 1px solid rgba(224, 67, 71, 0.55);
+      color: #ffb4b6;
+    }
+
+    .badge-booked {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      background: rgba(25, 135, 84, 0.22);
+      border: 1px solid rgba(46, 204, 113, 0.55);
+      color: #a6f3c5;
+    }
+
+    .form-control, .form-select {
+      background-color: rgba(6, 6, 8, 0.94) !important;
+      border: 1px solid rgba(255, 255, 255, 0.18) !important;
+      color: var(--bone-text) !important;
+      border-radius: 2px !important;
+    }
+
+    .form-control:focus, .form-select:focus {
+      border-color: var(--ember-hover) !important;
+      box-shadow: 0 0 0 1px var(--ember-hover), 0 0 14px rgba(196, 37, 41, 0.28) !important;
+    }
+
+    .micro-ops-footer {
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--muted-steel);
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-layer" aria-hidden="true">
+    <img src="images/bg-camp.png.jpeg?v=4" alt="">
+  </div>
+
+  <div class="ember-sparks" aria-hidden="true">
+    <span></span><span></span><span></span><span></span>
+    <span></span><span></span><span></span><span></span>
+  </div>
+
+  <div class="page-wrap">
+    <div class="container" style="max-width: 1080px;">
+      <!-- Header -->
+      <div class="chamfer-panel mb-4">
+        <div class="ember-surface overflow-hidden">
+          <div class="ember-top-strip"></div>
+          <div class="p-3 p-md-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
+            <div class="d-flex align-items-center gap-3">
+              <div class="fire-badge-mini">
+                <img src="images/logo-alboxing.png" alt="ALBOXING CAMP">
+              </div>
+              <div>
+                <div class="font-tech small text-ember-accent">ALBOXING CAMP🥊 // RING SCHEDULE</div>
+                <h1 class="h3 mb-0 font-display text-white">Jadwal Kelas &amp; Booking Ring</h1>
+                <div class="small text-secondary">Operasional 06.00 &ndash; 22.00 WIB &bull; Wajib sarung tangan &amp; handwrap</div>
+              </div>
+            </div>
+            <div class="d-flex flex-wrap gap-2">
+              <a href="login.html" class="btn btn-outline-light btn-sm">
+                <i class="bi bi-shield-lock me-1"></i>Login
+              </a>
+              <a href="daftar.html" class="btn btn-outline-secondary btn-sm text-light">
+                Daftar
+              </a>
+              <a href="index.html" class="btn btn-mech-ember btn-sm">
+                Frontpage
+              </a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Statistik -->
+      <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+          <div class="stat-box">
+            <div class="font-tech small text-secondary">TOTAL KELAS</div>
+            <div class="h4 font-display text-white mb-0" id="stat-total">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-box">
+            <div class="font-tech small text-secondary">SISA SLOT</div>
+            <div class="h4 font-display text-ember-accent mb-0" id="stat-slots">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-box">
+            <div class="font-tech small text-secondary">BOOKING SAYA</div>
+            <div class="h4 font-display text-white mb-0" id="stat-booked">0</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="stat-box">
+            <div class="font-tech small text-secondary">STATUS RING</div>
+            <div class="h4 font-display text-success mb-0">AKTIF</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Pencarian -->
+      <div class="chamfer-panel mb-4">
+        <div class="ember-surface p-3 p-md-4">
+          <div class="row g-3 align-items-end">
+            <div class="col-lg-6">
+              <div class="font-tech small text-secondary mb-2">FILTER HARI</div>
+              <div class="d-flex flex-wrap gap-2" id="day-filters">
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-pill active" data-day="ALL">Semua</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-pill" data-day="Senin">Senin</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-pill" data-day="Selasa">Selasa</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-pill" data-day="Rabu">Rabu</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-pill" data-day="Kamis">Kamis</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-pill" data-day="Jumat">Jumat</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary filter-pill" data-day="Sabtu">Sabtu</button>
+              </div>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <label for="category-filter" class="form-label font-tech small text-secondary mb-2">KATEGORI</label>
+              <select id="category-filter" class="form-select form-select-sm">
+                <option value="ALL">Semua Kategori</option>
+                <option value="Boxing">Boxing</option>
+                <option value="Muay Thai">Muay Thai</option>
+                <option value="Conditioning">Conditioning / Sparring</option>
+              </select>
+            </div>
+            <div class="col-md-6 col-lg-3">
+              <label for="search-input" class="form-label font-tech small text-secondary mb-2">CARI KELAS / COACH</label>
+              <input type="search" id="search-input" class="form-control form-control-sm" placeholder="Contoh: Sparring, Rizky...">
+            </div>
+          </div>
+
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3 pt-3 border-top border-secondary border-opacity-25 small">
+            <div class="text-secondary font-tech" id="result-count">Menampilkan 0 kelas</div>
+            <div class="d-flex gap-2">
+              <button type="button" class="btn btn-outline-secondary btn-sm text-light" id="btn-reset-filter">
+                Reset Filter
+              </button>
+              <button type="button" class="btn btn-outline-danger btn-sm" id="btn-clear-bookings">
+                Hapus Booking Lokal
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="page-alert"></div>
+
+      <!-- Daftar Kelas -->
+      <div id="schedule-list" class="row g-3"></div>
+
+      <!-- Footer -->
+      <div class="micro-ops-footer mt-5 pt-3 text-center small font-tech">
+        <div>Akses terenkripsi &bull; Operasional Gym: 06.00 &ndash; 22.00 WIB</div>
+        <div class="mt-1 d-flex flex-wrap justify-content-center gap-3">
+          <a href="login.html" class="text-ember-accent text-decoration-none">Login Akun</a>
+          <a href="portal-member.html" class="text-secondary text-decoration-none">Portal Member</a>
+          <a href="jadwal-create.html" class="text-secondary text-decoration-none">Kelola Jadwal</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Booking Kelas -->
+  <div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border border-secondary border-opacity-25">
+        <div class="modal-header border-secondary border-opacity-25">
+          <h5 class="modal-title font-display" id="bookingModalLabel">
+            <i class="bi bi-calendar-check-fill text-ember-accent me-2"></i>Booking Slot Kelas
+          </h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Tutup"></button>
+        </div>
+        <form id="booking-form">
+          <div class="modal-body">
+            <input type="hidden" id="book-class-id">
+            <div class="p-3 mb-3 rounded-1" style="background: rgba(255,255,255,0.04); border-left: 3px solid #C42529;">
+              <div class="font-tech small text-ember-accent" id="book-meta"></div>
+              <div class="h5 font-display text-white mb-1" id="book-title"></div>
+              <div class="small text-secondary" id="book-coach-level"></div>
+            </div>
+            <div class="mb-3">
+              <label for="book-name" class="form-label font-tech small text-secondary">NAMA MEMBER</label>
+              <input type="text" id="book-name" class="form-control" placeholder="Nama lengkap" required>
+            </div>
+            <div class="mb-2">
+              <label for="book-note" class="form-label font-tech small text-secondary">CATATAN (OPSIONAL)</label>
+              <input type="text" id="book-note" class="form-control" placeholder="Contoh: Pinjam handwrap / fokus jab-cross">
+            </div>
+          </div>
+          <div class="modal-footer border-secondary border-opacity-25">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-mech-ember btn-sm">Konfirmasi Booking</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (function () {
+      const BOOKINGS_KEY = 'alboxing_bookings_v1';
+
+      const DEFAULT_CLASSES = [
+        { id: 'cls-1', day: 'Senin', time: '07.00 - 08.30', title: 'Morning Boxing Fundamentals', category: 'Boxing', level: 'Pemula - Menengah', coach: 'Coach Rizky', ring: 'Ring A', capacity: 16, bookedBase: 10, desc: 'Dasar stance, guard, footwork, dan kombinasi jab-cross-hook di heavy bag.' },
+        { id: 'cls-2', day: 'Senin', time: '18.30 - 20.00', title: 'Evening Muay Thai Pads', category: 'Muay Thai', level: 'Semua Level', coach: 'Coach Dimas', ring: 'Ring Utama', capacity: 18, bookedBase: 15, desc: 'Latihan mitt work, roundhouse kick, elbow, dan knee conditioning.' },
+        { id: 'cls-3', day: 'Selasa', time: '17.00 - 18.30', title: 'Footwork & Speed Bag Lab', category: 'Boxing', level: 'Menengah', coach: 'Coach Aldi', ring: 'Zone 2', capacity: 16, bookedBase: 8, desc: 'Fokus timing, double-end bag, speed bag rhythm, dan slip-roll.' },
+        { id: 'cls-4', day: 'Rabu', time: '19.00 - 20.30', title: 'Technical Sparring & Defense', category: 'Conditioning', level: 'Terarah / Coach Approval', coach: 'Coach Rizky', ring: 'Ring Utama', capacity: 12, bookedBase: 8, desc: 'Situational sparring terkontrol dengan proteksi penuh dan evaluasi pelatih.' },
+        { id: 'cls-5', day: 'Kamis', time: '08.00 - 09.30', title: 'Core & Fight Conditioning', category: 'Conditioning', level: 'Semua Level', coach: 'Coach Nadia', ring: 'Functional Area', capacity: 20, bookedBase: 11, desc: 'HIIT interval, medicine ball slam, sprint, dan daya tahan ronde.' },
+        { id: 'cls-6', day: 'Jumat', time: '18.30 - 20.00', title: 'Muay Thai Clinch & Kicks', category: 'Muay Thai', level: 'Menengah - Lanjut', coach: 'Coach Dimas', ring: 'Ring A', capacity: 16, bookedBase: 11, desc: 'Kontrol clinch, sweep defense, dan kombinasi tendangan.' },
+        { id: 'cls-7', day: 'Sabtu', time: '09.00 - 11.00', title: 'Weekend Camp Sparring Session', category: 'Conditioning', level: 'Member Aktif', coach: 'All Coaches', ring: 'Ring Utama', capacity: 14, bookedBase: 12, desc: 'Sesi sparring akhir pekan lintas kelas untuk menguji stamina & mental.' }
+      ];
+
+      function getBookings() {
+        try {
+          const raw = localStorage.getItem(BOOKINGS_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function saveBookings(list) {
+        localStorage.setItem(BOOKINGS_KEY, JSON.stringify(list));
+      }
+
+      function loadClasses() {
+        const keys = ['gym_schedules', 'schedules', 'jadwal_kelas', 'rangers_schedules'];
+        for (const key of keys) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed) && parsed.length) {
+              return parsed.map((item, idx) => {
+                const cap = Number(item.capacity || item.kuota || 16) || 16;
+                const booked = Number(item.bookedBase || item.terisi || 6) || 0;
+                return {
+                  id: String(item.id || `custom-${idx}`),
+                  day: item.day || item.hari || 'Senin',
+                  time: item.time || item.jam || '18.00 - 19.30',
+                  title: item.title || item.nama || item.kelas || 'Kelas Latihan',
+                  category: item.category || item.kategori || 'Boxing',
+                  level: item.level || 'Semua Level',
+                  coach: item.coach || item.trainer || 'Coach Camp',
+                  ring: item.ring || item.lokasi || 'Ring Utama',
+                  capacity: cap,
+                  bookedBase: Math.min(booked, cap),
+                  desc: item.desc || item.deskripsi || 'Sesi latihan terstruktur bersama pelatih ALBOXING CAMP.'
+                };
+              });
+            }
+          } catch (_) {}
+        }
+        return DEFAULT_CLASSES;
+      }
+
+      function getActiveUserName() {
+        const keys = ['gym_current_user', 'current_user', 'auth_user', 'rangers_current_user'];
+        for (const key of keys) {
+          try {
+            const raw = localStorage.getItem(key);
+            if (!raw) continue;
+            const u = JSON.parse(raw);
+            if (u && (u.name || u.nama || u.email)) return u.name || u.nama || u.email;
+          } catch (_) {}
+        }
+        return '';
+      }
+
+      const classes = loadClasses();
+      const listEl = document.getElementById('schedule-list');
+      const categoryEl = document.getElementById('category-filter');
+      const searchEl = document.getElementById('search-input');
+      const resultCountEl = document.getElementById('result-count');
+      const alertEl = document.getElementById('page-alert');
+      const dayButtons = Array.from(document.querySelectorAll('#day-filters .filter-pill'));
+      const modalEl = document.getElementById('bookingModal');
+      const bookingModal = modalEl ? new bootstrap.Modal(modalEl) : null;
+
+      let selectedDay = 'ALL';
+      let activeClassObj = null;
+
+      function showAlert(type, msg) {
+        alertEl.innerHTML = `<div class="alert alert-${type} alert-dismissible fade show py-2 small" role="alert">${msg}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>`;
+      }
+
+      function computeStats(bookings) {
+        let totalRemaining = 0;
+        classes.forEach((cls) => {
+          const userBookedCount = bookings.filter((b) => b.classId === cls.id).length;
+          const remaining = Math.max(0, cls.capacity - cls.bookedBase - userBookedCount);
+          totalRemaining += remaining;
+        });
+        document.getElementById('stat-total').textContent = String(classes.length);
+        document.getElementById('stat-slots').textContent = String(totalRemaining);
+        document.getElementById('stat-booked').textContent = String(bookings.length);
+      }
+
+      function render() {
+        const bookings = getBookings();
+        computeStats(bookings);
+
+        const cat = categoryEl.value;
+        const q = searchEl.value.trim().toLowerCase();
+
+        const filtered = classes.filter((cls) => {
+          const matchDay = selectedDay === 'ALL' || cls.day.toLowerCase() === selectedDay.toLowerCase();
+          const matchCat = cat === 'ALL' || cls.category.toLowerCase().includes(cat.toLowerCase());
+          const matchSearch = !q ||
+            cls.title.toLowerCase().includes(q) ||
+            cls.coach.toLowerCase().includes(q) ||
+            cls.ring.toLowerCase().includes(q) ||
+            cls.category.toLowerCase().includes(q);
+          return matchDay && matchCat && matchSearch;
+        });
+
+        resultCountEl.textContent = `Menampilkan ${filtered.length} dari ${classes.length} kelas`;
+
+        if (!filtered.length) {
+          listEl.innerHTML = `
+            <div class="col-12">
+              <div class="class-card p-4 text-center text-secondary">
+                Tidak ada jadwal kelas yang cocok dengan filter saat ini.
+              </div>
+            </div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map((cls) => {
+          const myBooking = bookings.find((b) => b.classId === cls.id);
+          const extraBooked = bookings.filter((b) => b.classId === cls.id).length;
+          const remaining = Math.max(0, cls.capacity - cls.bookedBase - extraBooked);
+          const isFull = remaining === 0 && !myBooking;
+
+          return `
+            <div class="col-md-6">
+              <div class="class-card p-3 p-md-4 h-100 d-flex flex-column justify-content-between">
+                <div>
+                  <div class="d-flex justify-content-between align-items-center gap-2 mb-2">
+                    <span class="font-tech small text-ember-accent">${cls.day} &bull; ${cls.time}</span>
+                    ${myBooking
+                      ? '<span class="badge badge-booked"><i class="bi bi-check-circle me-1"></i>TERBOOKING</span>'
+                      : `<span class="badge badge-slot">Sisa ${remaining}/${cls.capacity} slot</span>`}
+                  </div>
+                  <h2 class="h5 font-display text-white mb-1">${cls.title}</h2>
+                  <div class="small text-secondary mb-2">
+                    <i class="bi bi-person-badge me-1 text-ember-accent"></i>${cls.coach}
+                    <span class="mx-1">&bull;</span>
+                    <span>${cls.category}</span>
+                    <span class="mx-1">&bull;</span>
+                    <span>${cls.ring}</span>
+                  </div>
+                  <p class="small text-secondary mb-3">${cls.desc}</p>
+                </div>
+
+                <div class="pt-2 border-top border-secondary border-opacity-25 d-flex justify-content-between align-items-center gap-2">
+                  <span class="font-tech small text-secondary">${cls.level}</span>
+                  ${myBooking
+                    ? `<button type="button" class="btn btn-outline-success btn-sm btn-cancel-book" data-id="${cls.id}">Batalkan Booking</button>`
+                    : `<button type="button" class="btn btn-mech-ember btn-sm btn-open-book" data-id="${cls.id}" ${isFull ? 'disabled' : ''}>${isFull ? 'Penuh' : 'Booking Kelas'}</button>`}
+                </div>
+              </div>
+            </div>`;
+        }).join('');
+
+        listEl.querySelectorAll('.btn-open-book').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const cls = classes.find((c) => c.id === btn.dataset.id);
+            if (!cls || !bookingModal) return;
+            activeClassObj = cls;
+            document.getElementById('book-class-id').value = cls.id;
+            document.getElementById('book-meta').textContent = `${cls.day} • ${cls.time} • ${cls.ring}`;
+            document.getElementById('book-title').textContent = cls.title;
+            document.getElementById('book-coach-level').textContent = `${cls.coach} • ${cls.category} • ${cls.level}`;
+            document.getElementById('book-name').value = getActiveUserName();
+            document.getElementById('book-note').value = '';
+            bookingModal.show();
+          });
+        });
+
+        listEl.querySelectorAll('.btn-cancel-book').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const updated = getBookings().filter((b) => b.classId !== btn.dataset.id);
+            saveBookings(updated);
+            showAlert('info', 'Booking kelas berhasil dibatalkan.');
+            render();
+          });
+        });
+      }
+
+      document.getElementById('booking-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (!activeClassObj) return;
+        const name = document.getElementById('book-name').value.trim();
+        const note = document.getElementById('book-note').value.trim();
+        if (!name) return;
+
+        const current = getBookings().filter((b) => b.classId !== activeClassObj.id);
+        current.push({
+          classId: activeClassObj.id,
+          title: activeClassObj.title,
+          name,
+          note,
+          savedAt: new Date().toISOString()
+        });
+        saveBookings(current);
+        if (bookingModal) bookingModal.hide();
+        showAlert('success', `Slot <strong>${activeClassObj.title}</strong> berhasil di-booking atas nama <strong>${name}</strong>.`);
+        render();
+      });
+
+      dayButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          dayButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          selectedDay = btn.dataset.day;
+          render();
+        });
+      });
+
+      categoryEl.addEventListener('change', render);
+      searchEl.addEventListener('input', render);
+
+      document.getElementById('btn-reset-filter').addEventListener('click', () => {
+        selectedDay = 'ALL';
+        categoryEl.value = 'ALL';
+        searchEl.value = '';
+        dayButtons.forEach((b) => b.classList.toggle('active', b.dataset.day === 'ALL'));
+        render();
+      });
+
+      document.getElementById('btn-clear-bookings').addEventListener('click', () => {
+        localStorage.removeItem(BOOKINGS_KEY);
+        showAlert('warning', 'Semua booking lokal di browser ini telah dihapus.');
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</body>
+</html>
