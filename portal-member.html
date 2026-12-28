@@ -658,7 +658,6 @@
 
           const locked = level < req.minLevel;
 
-          // Tandai semua tombol tab & sidebar (termasuk yang di-clone ke mobile) dengan ikon gembok
           document.querySelectorAll(`[data-bs-target="${selector}"], [data-open-tab="${selector}"]`).forEach((btn) => {
             btn.classList.toggle('opacity-50', locked);
             let lockIcon = btn.querySelector('.tier-lock-badge');
@@ -671,7 +670,6 @@
             }
           });
 
-          // Sembunyikan isi asli tab saat terkunci, tampilkan kartu upgrade
           const originalContent = pane.querySelectorAll(':scope > *:not(.ember-tier-lock)');
           originalContent.forEach((el) => {
             el.style.display = locked ? 'none' : '';
@@ -727,7 +725,6 @@
           matched = payments;
         }
 
-        // Cek apakah di DOM sudah ada nominal Pembayaran Terakhir (mis. Rp300.000)
         let domLastPaymentText = '';
         appRoot.querySelectorAll('*').forEach((el) => {
           if (el.children.length === 0 && /rp\s*[\d.,]+/i.test(el.textContent.trim())) {
@@ -795,6 +792,57 @@
         }
       }
 
+      // Filter tabel "Cek Jadwal Trainer" berdasarkan dropdown hari & tombol Filter
+      function applyTrainerScheduleFilter() {
+        if (!appRoot) return;
+        const tables = Array.from(appRoot.querySelectorAll('table'));
+        const scheduleTable = tables.find((t) => /trainer/i.test(t.innerText) && /hari/i.test(t.innerText));
+        if (!scheduleTable) return;
+
+        const card = scheduleTable.closest('.card, .ember-card') || scheduleTable.parentElement;
+        const daySelect = card?.querySelector('select');
+        if (!daySelect) return;
+
+        const rawVal = String(daySelect.value || '').trim().toLowerCase();
+        const showAll = !rawVal || rawVal === 'all' || rawVal.includes('semua') || rawVal.includes('setiap');
+
+        const rows = Array.from(scheduleTable.querySelectorAll('tbody tr'));
+        rows.forEach((tr) => {
+          if (tr.classList.contains('empty-filter-row')) return;
+          const rowText = tr.innerText.toLowerCase();
+          const match = showAll || rowText.includes(rawVal);
+          tr.style.display = match ? '' : 'none';
+        });
+
+        const tbody = scheduleTable.querySelector('tbody');
+        if (!tbody) return;
+        const visibleCount = rows.filter((r) => !r.classList.contains('empty-filter-row') && r.style.display !== 'none').length;
+        let emptyRow = tbody.querySelector('.empty-filter-row');
+
+        if (visibleCount === 0) {
+          if (!emptyRow) {
+            emptyRow = document.createElement('tr');
+            emptyRow.className = 'empty-filter-row';
+            emptyRow.innerHTML = `<td colspan="6" class="text-center text-secondary py-3">Tidak ada jadwal trainer untuk hari <strong>${daySelect.options[daySelect.selectedIndex]?.text || rawVal}</strong>.</td>`;
+            tbody.appendChild(emptyRow);
+          }
+        } else if (emptyRow) {
+          emptyRow.remove();
+        }
+      }
+
+      appRoot?.addEventListener('change', (e) => {
+        if (e.target.matches('select')) applyTrainerScheduleFilter();
+      });
+
+      appRoot?.addEventListener('click', (e) => {
+        const btn = e.target.closest('button');
+        if (btn && /filter/i.test(btn.textContent || '')) {
+          e.preventDefault();
+          applyTrainerScheduleFilter();
+        }
+      });
+
       function syncHeaderAndKPI() {
         cleanPortalDOM();
         const rootText = appRoot?.innerText || '';
@@ -826,6 +874,7 @@
 
         applyTierLocks();
         syncPaymentFallbackStrong(activeCode, activeName, activeTier);
+        applyTrainerScheduleFilter();
       }
 
       let syncTimer = null;
