@@ -7,38 +7,81 @@
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
-    .login-bg {
+    :root {
+      --ember-bg: #080709;
+      --ember-panel: #120e11;
+      --ember-panel-2: #191216;
+      --ember-border: rgba(239, 68, 68, 0.38);
+      --ember-accent: #ef4444;
+    }
+
+    body.ember-auth-bg {
       position: relative;
-      background-image: url('images/gym.jpg');
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      background-attachment: fixed;
+      min-height: 100vh;
+      margin: 0;
+      color: #f3f4f6;
+      background:
+        linear-gradient(135deg, rgba(8, 7, 9, 0.94) 0%, rgba(36, 9, 12, 0.86) 55%, rgba(8, 7, 9, 0.96) 100%),
+        radial-gradient(circle at 20% 20%, rgba(220, 38, 38, 0.32), transparent 50%),
+        url("images/hero-boxing.jpg") center/cover no-repeat fixed,
+        url("images/gym.jpg") center/cover no-repeat fixed,
+        var(--ember-bg);
     }
 
-    .login-bg::before {
-      content: "";
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.72);
-      z-index: 0;
-    }
-
-    .login-bg > .container {
+    body.ember-auth-bg > .container {
       position: relative;
       z-index: 1;
     }
 
+    .ember-auth-card {
+      background: rgba(18, 14, 17, 0.95);
+      border: 1px solid var(--ember-border);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
+      clip-path: polygon(0 0, calc(100% - 18px) 0, 100% 18px, 100% 100%, 18px 100%, 0 calc(100% - 18px));
+    }
+
+    .ember-kicker {
+      font-size: 0.7rem;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #f87171;
+      font-weight: 700;
+    }
+
+    .ember-auth-card .form-control,
+    .ember-auth-card .form-select {
+      background-color: #0b080a;
+      color: #f3f4f6;
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .ember-auth-card .form-control:focus,
+    .ember-auth-card .form-select:focus {
+      background-color: #0e0a0d;
+      color: #ffffff;
+      border-color: var(--ember-accent);
+      box-shadow: 0 0 0 0.2rem rgba(239, 68, 68, 0.22);
+    }
+
+    .ember-auth-card .form-control::placeholder {
+      color: #8b8b96;
+    }
+
+    .ember-auth-card .form-text,
+    .ember-auth-card .text-muted {
+      color: #a1a1aa !important;
+    }
+
     .register-link {
       text-align: center;
-      margin-top: 20px;
+      margin-top: 18px;
       font-size: 14px;
-      color: #666;
+      color: #a1a1aa;
     }
 
     .register-link a {
-      color: #dc3545;
-      font-weight: bold;
+      color: #f87171;
+      font-weight: 700;
       text-decoration: none;
     }
 
@@ -47,42 +90,43 @@
     }
   </style>
 </head>
-<body class="login-bg d-flex align-items-center min-vh-100 py-4">
+<body class="ember-auth-bg d-flex align-items-center py-4">
   <div class="container">
     <div class="row justify-content-center">
-      <div class="col-12 col-sm-10 col-md-6 col-lg-4">
-        <div class="card border-0 shadow-lg bg-white bg-opacity-95">
-          <div class="card-body p-4">
+      <div class="col-12 col-sm-10 col-md-7 col-lg-5 col-xl-4">
+        <div class="ember-auth-card">
+          <div class="p-4 p-md-5">
             <div class="text-center mb-4">
-              <div class="fw-bold fs-4">
+              <div class="ember-kicker mb-1">ALBOXING CAMP🥊 // JOIN THE RING</div>
+              <div class="fw-bold fs-4 text-white">
                 <i class="bi bi-activity text-danger me-1"></i>ALBOXING CAMP &#x1f94a;
               </div>
-              <p class="text-muted small mb-0">Create your member account &amp; choose a plan</p>
+              <p class="small mb-0 mt-1">Create your member account &amp; choose a plan</p>
             </div>
 
             <div id="alerts"></div>
 
             <form id="register-form" novalidate>
               <div class="mb-3">
-                <label for="nama" class="form-label small fw-medium">Full Name</label>
+                <label for="nama" class="form-label small fw-medium text-light">Full Name</label>
                 <input type="text" id="nama" name="nama" class="form-control" placeholder="Your full name" required>
                 <div class="invalid-feedback" id="err-nama">Full name is required.</div>
               </div>
 
               <div class="mb-3">
-                <label for="email" class="form-label small fw-medium">Email</label>
+                <label for="email" class="form-label small fw-medium text-light">Email</label>
                 <input type="email" id="email" name="email" class="form-control" placeholder="name@email.com" required>
                 <div class="invalid-feedback" id="err-email">Please enter a valid email.</div>
               </div>
 
               <div class="mb-3">
-                <label for="no_hp" class="form-label small fw-medium">WhatsApp / Phone</label>
+                <label for="no_hp" class="form-label small fw-medium text-light">WhatsApp / Phone</label>
                 <input type="tel" id="no_hp" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx" required>
                 <div class="invalid-feedback" id="err-hp">Phone number is required.</div>
               </div>
 
               <div class="mb-3">
-                <label for="membership_tier" class="form-label small fw-semibold">Membership Tier</label>
+                <label for="membership_tier" class="form-label small fw-semibold text-light">Membership Tier</label>
                 <select id="membership_tier" name="membership_tier" class="form-select" required>
                   <option value="Daily Pass (1-Day)">Daily Pass — 1-Day Drop-In</option>
                   <option value="Weekly Pass (7-Day)">Weekly Pass — 7-Day Access</option>
@@ -94,13 +138,13 @@
               </div>
 
               <div class="mb-3">
-                <label for="password" class="form-label small fw-medium">Password</label>
+                <label for="password" class="form-label small fw-medium text-light">Password</label>
                 <input type="password" id="password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
                 <div class="invalid-feedback" id="err-password">Password must be at least 6 characters.</div>
               </div>
 
               <div class="mb-4">
-                <label for="confirm_password" class="form-label small fw-medium">Confirm Password</label>
+                <label for="confirm_password" class="form-label small fw-medium text-light">Confirm Password</label>
                 <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
                 <div class="invalid-feedback" id="err-confirm">Passwords do not match.</div>
               </div>
@@ -189,26 +233,11 @@
         const hpVal = noHp.value.trim();
         const tierVal = tierSelect ? tierSelect.value : 'Monthly Basic';
 
-        if (!namaVal) {
-          nama.classList.add('is-invalid');
-          valid = false;
-        }
-        if (!emailVal || !email.checkValidity()) {
-          email.classList.add('is-invalid');
-          valid = false;
-        }
-        if (!hpVal) {
-          noHp.classList.add('is-invalid');
-          valid = false;
-        }
-        if (password.value.length < 6) {
-          password.classList.add('is-invalid');
-          valid = false;
-        }
-        if (confirmPassword.value !== password.value || !confirmPassword.value) {
-          confirmPassword.classList.add('is-invalid');
-          valid = false;
-        }
+        if (!namaVal) { nama.classList.add('is-invalid'); valid = false; }
+        if (!emailVal || !email.checkValidity()) { email.classList.add('is-invalid'); valid = false; }
+        if (!hpVal) { noHp.classList.add('is-invalid'); valid = false; }
+        if (password.value.length < 6) { password.classList.add('is-invalid'); valid = false; }
+        if (confirmPassword.value !== password.value || !confirmPassword.value) { confirmPassword.classList.add('is-invalid'); valid = false; }
         if (!valid) return;
 
         if (window.Gym && typeof Gym.seed === 'function') {
