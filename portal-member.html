@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard Member - ALBOXING CAMP🥊</title>
+  <title>Member Dashboard - ALBOXING CAMP🥊</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <link href="css/style.css" rel="stylesheet">
@@ -120,7 +120,7 @@
       height: 100%;
     }
 
-    /* Sembunyikan header ganda dari #app-root tapi pertahankan kontennya */
+    /* Hide duplicate top nav/sidebar from #app-root while keeping content */
     body[data-mode="portal"] #app-root > nav,
     body[data-mode="portal"] #app-root > header,
     body[data-mode="portal"] #app-root .navbar,
@@ -183,13 +183,13 @@
           <p class="ember-quote-text mb-1">
             &ldquo;To be a champ you have to believe in yourself when no one else will.&rdquo;
           </p>
-          <div class="small text-secondary" id="hero-member-subtitle">Halo, member — semua fitur camp ada di panel kiri dan tab.</div>
+          <div class="small text-secondary" id="hero-member-subtitle">Welcome, member — all camp tools are in the sidebar and tabs.</div>
         </div>
         <div class="d-flex flex-wrap gap-2">
           <button class="btn btn-outline-light btn-sm d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar">
             <i class="bi bi-list me-1"></i> Menu
           </button>
-          <a href="jadwal.html" class="btn btn-danger btn-sm fw-semibold">Jadwal &amp; Booking</a>
+          <a href="jadwal.html" class="btn btn-danger btn-sm fw-semibold">Schedule &amp; Booking</a>
           <a href="timer.html" class="btn btn-warning btn-sm fw-semibold">Round Timer</a>
           <button type="button" class="btn btn-outline-light btn-sm" id="btn-hero-logout">Logout</button>
         </div>
@@ -206,21 +206,21 @@
     <div class="offcanvas-body" id="mobile-nav-clone"></div>
   </div>
 
-  <!-- SHELL: SIDEBAR KIRI + KONTEN -->
+  <!-- SHELL: SIDEBAR + MAIN -->
   <div class="ember-shell">
     <aside class="ember-sidebar" id="desktop-sidebar">
-      <div class="ember-nav-title">Navigasi Member</div>
-      <a href="#sec-overview" class="ember-nav-link active"><i class="bi bi-speedometer2"></i> Dashboard Member</a>
-      <a href="jadwal.html" class="ember-nav-link"><i class="bi bi-calendar2-check"></i> Jadwal Kelas &amp; Ring</a>
+      <div class="ember-nav-title">Member Navigation</div>
+      <a href="#sec-overview" class="ember-nav-link active"><i class="bi bi-speedometer2"></i> Member Dashboard</a>
+      <a href="jadwal.html" class="ember-nav-link"><i class="bi bi-calendar2-check"></i> Classes &amp; Ring</a>
       <a href="timer.html" class="ember-nav-link"><i class="bi bi-stopwatch"></i> Round Timer</a>
-      <a href="daftar.html" class="ember-nav-link"><i class="bi bi-person-plus"></i> Registrasi / Akun</a>
+      <a href="daftar.html" class="ember-nav-link"><i class="bi bi-person-plus"></i> Sign Up / Account</a>
 
-      <div class="ember-nav-title mt-3">Fitur Latihan</div>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-bookings"><i class="bi bi-ticket-perforated"></i> Booking Saya</button>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-training"><i class="bi bi-journal-text"></i> Log Latihan &amp; Sparring</button>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-weight"><i class="bi bi-activity"></i> Berat &amp; Kelas Tinju</button>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-gear"><i class="bi bi-check2-square"></i> Checklist Gear</button>
-      <button type="button" class="ember-nav-link" data-open-tab="#tab-info"><i class="bi bi-megaphone"></i> Info &amp; Profil</button>
+      <div class="ember-nav-title mt-3">Training Suite</div>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-bookings"><i class="bi bi-ticket-perforated"></i> My Bookings</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-training"><i class="bi bi-journal-text"></i> Training &amp; Sparring Log</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-weight"><i class="bi bi-activity"></i> Weight &amp; Boxing Class</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-gear"><i class="bi bi-check2-square"></i> Gear Checklist</button>
+      <button type="button" class="ember-nav-link" data-open-tab="#tab-info"><i class="bi bi-megaphone"></i> Camp Info &amp; Profile</button>
     </aside>
 
     <main class="ember-main">
@@ -228,41 +228,42 @@
       <div class="row g-3 mb-4" id="sec-overview">
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
-            <div class="small text-secondary text-uppercase">Member</div>
+            <div class="small text-secondary text-uppercase">Active Member</div>
             <div class="fs-5 fw-bold text-white text-truncate" id="stat-member-name">Member</div>
             <div class="small text-secondary" id="stat-member-code">ALX-MEMBER</div>
+            <div class="small text-danger fw-semibold mt-1" id="member-tier-badge">Monthly Basic</div>
           </div>
         </div>
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
-            <div class="small text-secondary text-uppercase">Booking Aktif</div>
+            <div class="small text-secondary text-uppercase">Active Bookings</div>
             <div class="fs-5 fw-bold text-danger" id="stat-booking-count">0</div>
-            <div class="small text-secondary">Sinkron jadwal.html</div>
+            <div class="small text-secondary">Synced with jadwal.html</div>
           </div>
         </div>
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
-            <div class="small text-secondary text-uppercase">Sesi Latihan</div>
+            <div class="small text-secondary text-uppercase">Training Sessions</div>
             <div class="fs-5 fw-bold text-warning" id="stat-log-count">0</div>
-            <div class="small text-secondary" id="stat-total-rounds">0 ronde tercatat</div>
+            <div class="small text-secondary" id="stat-total-rounds">0 rounds logged</div>
           </div>
         </div>
         <div class="col-6 col-xl-3">
           <div class="ember-stat">
-            <div class="small text-secondary text-uppercase">Kelas Berat</div>
+            <div class="small text-secondary text-uppercase">Weight Class</div>
             <div class="fs-5 fw-bold text-success" id="stat-weight-class">-</div>
-            <div class="small text-secondary" id="stat-weight-diff">Isi di tab Berat</div>
+            <div class="small text-secondary" id="stat-weight-diff">Set in Weight tab</div>
           </div>
         </div>
       </div>
 
       <!-- TABS ALL-IN-ONE -->
       <ul class="nav nav-pills gap-2 mb-3 flex-wrap" id="memberSuiteTabs" role="tablist">
-        <li class="nav-item"><button class="nav-link active bg-danger" data-bs-toggle="pill" data-bs-target="#tab-bookings" type="button">Booking Saya</button></li>
-        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-training" type="button">Log Latihan &amp; Sparring</button></li>
-        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-weight" type="button">Berat &amp; Target</button></li>
-        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-gear" type="button">Checklist Gear</button></li>
-        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-info" type="button">Info &amp; Profil</button></li>
+        <li class="nav-item"><button class="nav-link active bg-danger" data-bs-toggle="pill" data-bs-target="#tab-bookings" type="button">My Bookings</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-training" type="button">Training &amp; Sparring Log</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-weight" type="button">Weight &amp; Target</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-gear" type="button">Gear Checklist</button></li>
+        <li class="nav-item"><button class="nav-link text-light border border-secondary" data-bs-toggle="pill" data-bs-target="#tab-info" type="button">Camp Info &amp; Profile</button></li>
       </ul>
 
       <div class="tab-content mb-4">
@@ -271,9 +272,9 @@
             <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
               <div>
                 <div class="ember-kicker">Sync // LocalStorage</div>
-                <h2 class="h5 mb-0 text-white">Booking Kelas Saya</h2>
+                <h2 class="h5 mb-0 text-white">My Class Bookings</h2>
               </div>
-              <a href="jadwal.html" class="btn btn-danger btn-sm">+ Booking Kelas Baru</a>
+              <a href="jadwal.html" class="btn btn-danger btn-sm">+ Book New Class</a>
             </div>
             <div id="member-bookings-list" class="row g-3"></div>
           </div>
@@ -283,7 +284,7 @@
           <div class="row g-3">
             <div class="col-lg-5">
               <div class="ember-card p-3 p-md-4 h-100">
-                <h2 class="h6 text-white mb-3">Catat Sesi Latihan</h2>
+                <h2 class="h6 text-white mb-3">Log Training Session</h2>
                 <form id="training-log-form" class="row g-2">
                   <div class="col-6"><input type="date" id="log-date" class="form-control form-control-sm" required></div>
                   <div class="col-6">
@@ -297,16 +298,16 @@
                   </div>
                   <div class="col-6"><input type="number" id="log-rounds" class="form-control form-control-sm" min="1" max="30" value="6" required></div>
                   <div class="col-6"><input type="text" id="log-coach" class="form-control form-control-sm" value="Coach Fahmi Albobotoh"></div>
-                  <div class="col-12"><textarea id="log-notes" class="form-control form-control-sm" rows="2" placeholder="Catatan evaluasi..."></textarea></div>
-                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Simpan Log</button></div>
+                  <div class="col-12"><textarea id="log-notes" class="form-control form-control-sm" rows="2" placeholder="Session notes &amp; feedback..."></textarea></div>
+                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Save Log</button></div>
                 </form>
               </div>
             </div>
             <div class="col-lg-7">
               <div class="ember-card p-3 p-md-4 h-100">
                 <div class="d-flex justify-content-between align-items-center mb-2">
-                  <h2 class="h6 text-white mb-0">Riwayat Latihan</h2>
-                  <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-clear-logs">Hapus Semua</button>
+                  <h2 class="h6 text-white mb-0">Training History</h2>
+                  <button type="button" class="btn btn-outline-secondary btn-sm" id="btn-clear-logs">Clear All</button>
                 </div>
                 <div id="training-log-list" class="d-flex flex-column gap-2"></div>
               </div>
@@ -319,16 +320,16 @@
             <div class="row g-3">
               <div class="col-lg-5">
                 <form id="weight-form" class="row g-2">
-                  <div class="col-6"><input type="number" step="0.1" id="w-current" class="form-control form-control-sm" placeholder="Berat (kg)" required></div>
-                  <div class="col-6"><input type="number" step="0.1" id="w-target" class="form-control form-control-sm" placeholder="Target (kg)" required></div>
-                  <div class="col-12"><input type="number" id="w-height" class="form-control form-control-sm" placeholder="Tinggi (cm)" required></div>
-                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Hitung &amp; Simpan</button></div>
+                  <div class="col-6"><input type="number" step="0.1" id="w-current" class="form-control form-control-sm" placeholder="Current Weight (kg)" required></div>
+                  <div class="col-6"><input type="number" step="0.1" id="w-target" class="form-control form-control-sm" placeholder="Target Weight (kg)" required></div>
+                  <div class="col-12"><input type="number" id="w-height" class="form-control form-control-sm" placeholder="Height (cm)" required></div>
+                  <div class="col-12"><button type="submit" class="btn btn-danger btn-sm w-100">Calculate &amp; Save</button></div>
                 </form>
               </div>
               <div class="col-lg-7">
                 <div class="p-3 bg-black border border-danger border-opacity-25">
-                  <div class="h5 text-white mb-1" id="w-result-class">Belum dihitung</div>
-                  <div class="small text-secondary mb-2" id="w-result-summary">Isi data berat &amp; tinggi badan.</div>
+                  <div class="h5 text-white mb-1" id="w-result-class">Not calculated</div>
+                  <div class="small text-secondary mb-2" id="w-result-summary">Enter current weight, target, and height.</div>
                   <div class="small text-warning mb-1" id="w-result-bmi">BMI: -</div>
                   <div class="progress bg-dark" style="height: 8px;"><div class="progress-bar bg-danger" id="w-progress-bar" style="width:0%"></div></div>
                 </div>
@@ -340,7 +341,7 @@
         <div class="tab-pane fade" id="tab-gear">
           <div class="ember-card p-3 p-md-4">
             <div class="d-flex justify-content-between align-items-center mb-3">
-              <h2 class="h6 text-white mb-0">Checklist Gear Wajib</h2>
+              <h2 class="h6 text-white mb-0">Required Gear Checklist</h2>
               <button type="button" class="btn btn-outline-warning btn-sm" id="btn-reset-gear">Reset</button>
             </div>
             <div class="row g-2" id="gear-checklist-container"></div>
@@ -350,16 +351,16 @@
         <div class="tab-pane fade" id="tab-info">
           <div class="ember-card p-3 p-md-4">
             <form id="profile-form" class="row g-2">
-              <div class="col-md-4"><input type="text" id="p-nickname" class="form-control form-control-sm" placeholder="Nama Ring"></div>
-              <div class="col-md-4"><input type="text" id="p-emergency" class="form-control form-control-sm" placeholder="WA Darurat"></div>
-              <div class="col-md-4"><button type="submit" class="btn btn-danger btn-sm w-100">Simpan Profil</button></div>
+              <div class="col-md-4"><input type="text" id="p-nickname" class="form-control form-control-sm" placeholder="Ring Name / Nickname"></div>
+              <div class="col-md-4"><input type="text" id="p-emergency" class="form-control form-control-sm" placeholder="Emergency WhatsApp"></div>
+              <div class="col-md-4"><button type="submit" class="btn btn-danger btn-sm w-100">Save Profile</button></div>
             </form>
-            <div class="small text-success mt-2 d-none" id="profile-saved-msg">Tersimpan!</div>
+            <div class="small text-success mt-2 d-none" id="profile-saved-msg">Saved!</div>
           </div>
         </div>
       </div>
 
-      <!-- DATA BAWAAN PORTAL.JS (Tabel Jadwal Trainer & Pembayaran) -->
+      <!-- LEGACY PORTAL.JS DATA (Trainer Schedule & Payments) -->
       <div id="app-root"></div>
     </main>
   </div>
@@ -379,12 +380,12 @@
         profile: 'alboxing_member_extra_profile'
       };
 
-      // Clone nav ke mobile offcanvas
+      // Clone nav to mobile offcanvas
       const desktopNav = document.getElementById('desktop-sidebar');
       const mobileNav = document.getElementById('mobile-nav-clone');
       if (desktopNav && mobileNav) mobileNav.innerHTML = desktopNav.innerHTML;
 
-      // Tab switcher dari sidebar
+      // Tab switcher from sidebar
       document.querySelectorAll('[data-open-tab]').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = btn.getAttribute('data-open-tab');
@@ -395,7 +396,7 @@
         });
       });
 
-      // Rebrand teks bawaan
+      // Rebrand legacy DOM text
       function cleanPortalDOM() {
         document.title = document.title.replace(/IRONPULSE|Rangers camp\s*&\s*Boxing Gym/gi, BRAND);
         const root = document.getElementById('app-root');
@@ -417,24 +418,79 @@
       const appRoot = document.getElementById('app-root');
       if (appRoot) new MutationObserver(cleanPortalDOM).observe(appRoot, { childList: true, subtree: true });
 
-      // Identitas & logout
-      const authKeys = ['alboxing_active_user', 'alboxing_user', 'currentUser', 'loggedInUser'];
+      // Identity & membership tier
+      const authKeys = ['gym_session', 'gym_current_user', 'gym_auth_user', 'alboxing_active_user', 'alboxing_user', 'currentUser', 'loggedInUser'];
       let memberLabel = 'Member';
+      let memberEmail = '';
+      let memberCode = 'ALX-MEMBER';
+
       for (const k of authKeys) {
         const raw = localStorage.getItem(k);
         if (!raw) continue;
         try {
           const obj = JSON.parse(raw);
-          memberLabel = obj?.nama || obj?.name || obj?.email || memberLabel;
-          if (obj?.kode_member) document.getElementById('stat-member-code').textContent = obj.kode_member;
+          const userObj = obj?.user || obj;
+          memberLabel = userObj?.nama || userObj?.name || userObj?.email || memberLabel;
+          memberEmail = (userObj?.email || '').trim().toLowerCase();
+          if (userObj?.kode_member) memberCode = userObj.kode_member;
           break;
-        } catch (_) { memberLabel = raw; break; }
+        } catch (_) {
+          memberLabel = raw;
+          break;
+        }
       }
+
+      // Check member record for tier & code
+      let resolvedTier = '';
+      try {
+        const members = JSON.parse(localStorage.getItem('gym_member_gym') || '[]');
+        const matched = members.find((m) =>
+          (memberEmail && String(m.email || '').toLowerCase() === memberEmail) ||
+          (memberCode !== 'ALX-MEMBER' && m.kode_member === memberCode)
+        );
+        if (matched) {
+          if (matched.kode_member) memberCode = matched.kode_member;
+          if (matched.paket_membership) resolvedTier = matched.paket_membership;
+        }
+      } catch (_) {}
+
+      const tierMap = (() => {
+        try { return JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}'); } catch (_) { return {}; }
+      })();
+      const finalTier = resolvedTier || (memberEmail && tierMap[memberEmail]) || localStorage.getItem('alboxing_selected_tier') || 'Monthly Basic';
+
       document.getElementById('stat-member-name').textContent = memberLabel;
-      document.getElementById('hero-member-subtitle').textContent = 'Halo, ' + memberLabel + ' — semua fitur camp ada di panel kiri dan tab.';
+      document.getElementById('stat-member-code').textContent = memberCode;
+      document.getElementById('member-tier-badge').textContent = finalTier;
+      document.getElementById('hero-member-subtitle').textContent = `Welcome, ${memberLabel} (${finalTier}) — all camp tools are in the sidebar and tabs.`;
+
+      // Reliable logout (clears session keys without wiping member database)
       document.getElementById('btn-hero-logout').addEventListener('click', () => {
-        authKeys.forEach((k) => localStorage.removeItem(k));
-        window.location.href = 'login.html';
+        if (window.Gym && window.Gym.auth && typeof window.Gym.auth.logout === 'function') {
+          try { window.Gym.auth.logout(); } catch (_) {}
+        }
+
+        const keepKeys = [
+          'gym_users_auth',
+          'gym_member_gym',
+          'gym_jadwal_trainer',
+          'gym_pembayaran',
+          'alboxing_training_logs',
+          'alboxing_weight_profile',
+          'alboxing_gear_checklist',
+          'alboxing_member_extra_profile',
+          'alboxing_user_tiers',
+          'alboxing_selected_tier'
+        ];
+
+        Object.keys(localStorage).forEach((key) => {
+          if (!keepKeys.includes(key) && /user|session|auth|login|token|active|current/i.test(key)) {
+            localStorage.removeItem(key);
+          }
+        });
+
+        sessionStorage.clear();
+        window.location.replace('login.html');
       });
 
       // Bookings sync
@@ -444,20 +500,20 @@
         const items = window.AlboxingBookingSync.getMyBookings(false);
         document.getElementById('stat-booking-count').textContent = items.length;
         if (!items.length) {
-          listEl.innerHTML = '<div class="col-12"><div class="p-3 border border-secondary border-opacity-50 text-secondary small">Belum ada booking aktif. Buka <a href="jadwal.html" class="text-warning">Jadwal Kelas</a>.</div></div>';
+          listEl.innerHTML = '<div class="col-12"><div class="p-3 border border-secondary border-opacity-50 text-secondary small">No active bookings yet. Open <a href="jadwal.html" class="text-warning">Class Schedule</a> to book.</div></div>';
           return;
         }
         listEl.innerHTML = items.map((b) => `
           <div class="col-md-6">
             <div class="p-3 border border-danger border-opacity-50 bg-black h-100 d-flex flex-column justify-content-between">
               <div>
-                <div class="d-flex justify-content-between mb-1"><strong class="text-white">${b.title}</strong><span class="badge text-bg-success">AKTIF</span></div>
+                <div class="d-flex justify-content-between mb-1"><strong class="text-white">${b.title}</strong><span class="badge text-bg-success">ACTIVE</span></div>
                 <div class="small text-secondary">${b.day} &bull; ${b.time} &bull; ${b.ring}</div>
                 <div class="small text-secondary">Coach: ${b.coach}</div>
               </div>
               <div class="mt-3 d-flex justify-content-between">
                 <a href="timer.html" class="btn btn-outline-warning btn-sm">Round Timer</a>
-                <button type="button" class="btn btn-outline-danger btn-sm btn-cancel-booking" data-id="${b.id}">Batalkan</button>
+                <button type="button" class="btn btn-outline-danger btn-sm btn-cancel-booking" data-id="${b.id}">Cancel</button>
               </div>
             </div>
           </div>
@@ -475,14 +531,14 @@
       function renderLogs() {
         const logs = getLogs();
         document.getElementById('stat-log-count').textContent = logs.length;
-        document.getElementById('stat-total-rounds').textContent = logs.reduce((s, x) => s + (Number(x.rounds) || 0), 0) + ' ronde tercatat';
+        document.getElementById('stat-total-rounds').textContent = logs.reduce((s, x) => s + (Number(x.rounds) || 0), 0) + ' rounds logged';
         const el = document.getElementById('training-log-list');
         el.innerHTML = logs.length ? logs.map((l, i) => `
           <div class="p-2 bg-black border border-secondary border-opacity-25 d-flex justify-content-between align-items-start">
             <div><strong class="text-white small">${l.type} (${l.rounds}R)</strong><div class="small text-secondary">${l.date} &bull; ${l.coach}</div>${l.notes ? `<div class="small text-light">${l.notes}</div>` : ''}</div>
             <button class="btn btn-outline-danger btn-sm" data-del="${i}"><i class="bi bi-trash"></i></button>
           </div>
-        `).join('') : '<div class="small text-secondary">Belum ada log latihan.</div>';
+        `).join('') : '<div class="small text-secondary">No training logs yet.</div>';
         el.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', () => {
           const a = getLogs(); a.splice(Number(b.dataset.del), 1); localStorage.setItem(KEYS.logs, JSON.stringify(a)); renderLogs();
         }));
@@ -490,7 +546,13 @@
       document.getElementById('training-log-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const a = getLogs();
-        a.unshift({ date: logDate.value, type: log-type.value, rounds: Number(document.getElementById('log-rounds').value) || 1, coach: document.getElementById('log-coach').value.trim(), notes: document.getElementById('log-notes').value.trim() });
+        a.unshift({
+          date: logDate.value,
+          type: document.getElementById('log-type').value,
+          rounds: Number(document.getElementById('log-rounds').value) || 1,
+          coach: document.getElementById('log-coach').value.trim(),
+          notes: document.getElementById('log-notes').value.trim()
+        });
         localStorage.setItem(KEYS.logs, JSON.stringify(a));
         document.getElementById('log-notes').value = '';
         renderLogs();
@@ -507,7 +569,7 @@
         const bmi = (d.current / ((d.height / 100) ** 2)).toFixed(1);
         const diff = Math.abs(d.current - d.target).toFixed(1);
         document.getElementById('stat-weight-class').textContent = cls;
-        document.getElementById('stat-weight-diff').textContent = `Selisih ${diff} kg`;
+        document.getElementById('stat-weight-diff').textContent = `${diff} kg to target`;
         document.getElementById('w-result-class').textContent = cls;
         document.getElementById('w-result-summary').textContent = `${d.current} kg -> ${d.target} kg`;
         document.getElementById('w-result-bmi').textContent = `BMI: ${bmi}`;
@@ -521,7 +583,7 @@
       renderWeight();
 
       // Gear
-      const gearList = ['Handwrap (4.5m)', 'Sarung Tinju', 'Mouthguard', 'Headgear', 'Sepatu Tinju', 'Botol Minum'];
+      const gearList = ['Handwraps (4.5m)', 'Boxing Gloves', 'Mouthguard', 'Headgear', 'Boxing Shoes', 'Water Bottle'];
       const getGear = () => { try { return JSON.parse(localStorage.getItem(KEYS.gear)) || {}; } catch (_) { return {}; } };
       function renderGear() {
         const s = getGear();
