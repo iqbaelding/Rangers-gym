@@ -528,6 +528,10 @@
         { name: 'VIP Camp All-Access', price: 650000, days: 30, level: 5, desc: 'Full ring, sparring eligibility & all camp tools.' }
       ];
 
+      const TIER_REQUIREMENTS = {
+        '#tab-training': { minLevel: 4, label: 'Annual VIP (12-Month)' }
+      };
+
       // Clone nav to mobile offcanvas
       const desktopNav = document.getElementById('desktop-sidebar');
       const mobileNav = document.getElementById('mobile-nav-clone');
@@ -585,6 +589,16 @@
         }
       }
 
+      function getTierLevel(tierName) {
+        const t = String(tierName || '').toLowerCase();
+        if (t.includes('all-access') || t.includes('vip camp')) return 5;
+        if (t.includes('annual') || t.includes('vip')) return 4;
+        if (t.includes('pro')) return 3;
+        if (t.includes('monthly') || t.includes('weekly')) return 2;
+        if (t.includes('daily')) return 1;
+        return 2;
+      }
+
       function getStoredUpgradeTier() {
         try {
           const map = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}');
@@ -626,48 +640,126 @@
         return memberTier || tierFromDOM || 'Monthly Basic';
       }
 
-      function syncPaymentFallback(activeCode, activeName) {
-        if (!appRoot) return;
-        let payments = [];
-        try { payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]'); } catch (_) {}
-        if (!Array.isArray(payments) || !payments.length) return;
+      function applyTierLocks() {
+        const activeTier = detectActiveTier();
+        const level = getTierLevel(activeTier);
 
+        Object.entries(TIER_REQUIREMENTS).forEach(([selector, req]) => {
+          const pane = document.querySelector(selector);
+          const tabBtn = document.querySelector(`[data-bs-target="${selector}"]`);
+          if (!pane) return;
+
+          const locked = level < req.minLevel;
+          tabBtn?.classList.toggle('opacity-50', locked);
+
+          let overlay = pane.querySelector('.ember-tier-lock');
+          if (locked && !overlay) {
+            overlay = document.createElement('div');
+            overlay.className = 'ember-card p-4 text-center mb-3 ember-tier-lock';
+            overlay.innerHTML = `
+              <div class="ember-kicker mb-1">Plan Locked // ${activeTier}</div>
+              <h3 class="h6 text-white mb-2">Requires ${req.label} or higher</h3>
+              <button type="button" class="btn btn-danger btn-sm" data-open-upgrade>Upgrade Membership</button>
+            `;
+            pane.prepend(overlay);
+          } else if (!locked && overlay) {
+            overlay.remove();
+          }
+        });
+      }
+
+      function readPaymentsFromStorage() {
+        const keys = ['gym_pembayaran', 'alboxing_payments', 'pembayaran_gym'];
+        for (const key of keys) {
+          try {
+            const raw = JSON.parse(localStorage.getItem(key) || 'null');
+            if (Array.isArray(raw) && raw.length) return raw;
+          } catch (_) {}
+        }
+        return [];
+      }
+
+      function syncPaymentFallbackStrong(activeCode, activeName, activeTier) {
+        if (!appRoot) return;
+        const payments = readPaymentsFromStorage();
         const nameLower = String(activeName || '').trim().toLowerCase();
         const codeUpper = String(activeCode || '').trim().toUpperCase();
-        const matched = payments.filter((p) =>
+
+        let matched = payments.filter((p) =>
           (codeUpper && String(p.kode_member || '').toUpperCase() === codeUpper) ||
           (memberEmail && String(p.email || '').toLowerCase() === memberEmail) ||
           (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
         );
-        if (!matched.length) return;
 
-        const latest = matched[matched.length - 1];
-        const nominalFmt = `Rp${Number(latest.nominal || 0).toLocaleString('id-ID')}`;
+        if (!matched.length && payments.length === 1) {
+          matched = payments;
+        }
 
+        // Cek apakah di DOM sudah ada nominal Pembayaran Terakhir (mis. Rp300.000)
+        let domLastPaymentText = '';
         appRoot.querySelectorAll('*').forEach((el) => {
-          if (el.children.length === 0 && /^belum ada$/i.test(el.textContent.trim())) {
+          if (el.children.length === 0 && /rp\s*[\d.,]+/i.test(el.textContent.trim())) {
             const parentText = el.parentElement?.innerText || '';
             if (/pembayaran terakhir/i.test(parentText)) {
-              el.textContent = nominalFmt;
+              domLastPaymentText = el.textContent.trim();
             }
           }
         });
 
-        const table = appRoot.querySelector('table');
-        if (table && /belum ada catatan pembayaran/i.test(table.innerText)) {
-          const tbody = table.querySelector('tbody');
-          if (tbody) {
-            tbody.innerHTML = matched.slice().reverse().map((p) => `
+        if (matched.length) {
+          const latest = matched[matched.length - 1];
+          const nominalNum = Number(String(latest.nominal ?? '').replace(/[^\d]/g, '')) || 0;
+          const nominalFmt = `Rp${nominalNum.toLocaleString('id-ID')}`;
+
+          appRoot.querySelectorAll('*').forEach((el) => {
+            if (el.children.length === 0 && /^belum ada$/i.test(el.textContent.trim())) {
+              const parentText = el.parentElement?.innerText || '';
+              if (/pembayaran terakhir/i.test(parentText) && nominalNum > 0) {
+                el.textContent = nominalFmt;
+              }
+            }
+          });
+        }
+
+        const tables = Array.from(appRoot.querySelectorAll('table'));
+        const payTable = tables.find((t) => /invoice/i.test(t.innerText) && /nominal/i.test(t.innerText));
+        if (!payTable) return;
+
+        const tbody = payTable.querySelector('tbody');
+        if (!tbody) return;
+
+        if (matched.length) {
+          const nextSig = matched.map((p) => `${p.no_invoice || p.invoice || ''}|${p.nominal}|${p.status}`).join('~');
+          if (tbody.dataset.paySig === nextSig) return;
+          tbody.dataset.paySig = nextSig;
+          tbody.innerHTML = matched.slice().reverse().map((p) => {
+            const amt = Number(String(p.nominal ?? '').replace(/[^\d]/g, '')) || 0;
+            const isPaid = /lunas|paid/i.test(String(p.status || ''));
+            return `
               <tr>
                 <td>${p.no_invoice || p.invoice || '-'}</td>
-                <td>${p.paket_membership || '-'}</td>
-                <td>Rp${Number(p.nominal || 0).toLocaleString('id-ID')}</td>
-                <td>${p.tanggal_bayar || '-'}</td>
+                <td>${p.paket_membership || p.paket || activeTier || '-'}</td>
+                <td>Rp${amt.toLocaleString('id-ID')}</td>
+                <td>${p.tanggal_bayar || p.tanggal || '-'}</td>
                 <td>${p.berlaku_sampai || '-'}</td>
-                <td><span class="badge text-bg-${/lunas|paid/i.test(p.status) ? 'success' : 'warning'}">${p.status || 'Menunggu'}</span></td>
+                <td><span class="badge text-bg-${isPaid ? 'success' : 'warning'}">${p.status || 'Menunggu'}</span></td>
               </tr>
-            `).join('');
-          }
+            `;
+          }).join('');
+        } else if (domLastPaymentText && /belum ada catatan pembayaran/i.test(tbody.innerText)) {
+          const sig = `dom:${codeUpper}:${domLastPaymentText}`;
+          if (tbody.dataset.paySig === sig) return;
+          tbody.dataset.paySig = sig;
+          tbody.innerHTML = `
+            <tr>
+              <td>${codeUpper || 'INV-SYNC'}</td>
+              <td>${activeTier || 'Monthly Basic'}</td>
+              <td>${domLastPaymentText}</td>
+              <td>-</td>
+              <td>-</td>
+              <td><span class="badge text-bg-success">Tercatat</span></td>
+            </tr>
+          `;
         }
       }
 
@@ -700,7 +792,8 @@
           `;
         }
 
-        syncPaymentFallback(activeCode, activeName);
+        applyTierLocks();
+        syncPaymentFallbackStrong(activeCode, activeName, activeTier);
       }
 
       let syncTimer = null;
