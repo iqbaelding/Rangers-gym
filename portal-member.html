@@ -528,8 +528,16 @@
         { name: 'VIP Camp All-Access', price: 650000, days: 30, level: 5, desc: 'Full ring, sparring eligibility & all camp tools.' }
       ];
 
+      // Level tier:
+      // 1 = Daily Pass (1-Day)
+      // 2 = Weekly Pass (7-Day) & Monthly Basic
+      // 3 = Monthly Pro
+      // 4 = Annual VIP (12-Month)
+      // 5 = VIP Camp All-Access
       const TIER_REQUIREMENTS = {
-        '#tab-training': { minLevel: 4, label: 'Annual VIP (12-Month)' }
+        '#tab-training': { minLevel: 4, label: 'Annual VIP (12-Month)' },
+        '#tab-weight':   { minLevel: 3, label: 'Monthly Pro' },
+        '#tab-gear':     { minLevel: 3, label: 'Monthly Pro' }
       };
 
       // Clone nav to mobile offcanvas
@@ -646,20 +654,44 @@
 
         Object.entries(TIER_REQUIREMENTS).forEach(([selector, req]) => {
           const pane = document.querySelector(selector);
-          const tabBtn = document.querySelector(`[data-bs-target="${selector}"]`);
           if (!pane) return;
 
           const locked = level < req.minLevel;
-          tabBtn?.classList.toggle('opacity-50', locked);
+
+          // Tandai semua tombol tab & sidebar (termasuk yang di-clone ke mobile) dengan ikon gembok
+          document.querySelectorAll(`[data-bs-target="${selector}"], [data-open-tab="${selector}"]`).forEach((btn) => {
+            btn.classList.toggle('opacity-50', locked);
+            let lockIcon = btn.querySelector('.tier-lock-badge');
+            if (locked && !lockIcon) {
+              lockIcon = document.createElement('i');
+              lockIcon.className = 'bi bi-lock-fill ms-1 small text-warning tier-lock-badge';
+              btn.appendChild(lockIcon);
+            } else if (!locked && lockIcon) {
+              lockIcon.remove();
+            }
+          });
+
+          // Sembunyikan isi asli tab saat terkunci, tampilkan kartu upgrade
+          const originalContent = pane.querySelectorAll(':scope > *:not(.ember-tier-lock)');
+          originalContent.forEach((el) => {
+            el.style.display = locked ? 'none' : '';
+          });
 
           let overlay = pane.querySelector('.ember-tier-lock');
           if (locked && !overlay) {
             overlay = document.createElement('div');
-            overlay.className = 'ember-card p-4 text-center mb-3 ember-tier-lock';
+            overlay.className = 'ember-card p-4 p-md-5 text-center ember-tier-lock';
             overlay.innerHTML = `
-              <div class="ember-kicker mb-1">Plan Locked // ${activeTier}</div>
-              <h3 class="h6 text-white mb-2">Requires ${req.label} or higher</h3>
-              <button type="button" class="btn btn-danger btn-sm" data-open-upgrade>Upgrade Membership</button>
+              <i class="bi bi-lock-fill fs-1 text-danger d-block mb-2"></i>
+              <div class="ember-kicker mb-1">Feature Locked // ${activeTier}</div>
+              <h3 class="h5 text-white mb-2">Upgrade to ${req.label}</h3>
+              <p class="small text-secondary mb-3">
+                Fitur ini terkunci untuk paket <strong>${activeTier}</strong> ke bawah.
+                Upgrade membership untuk membuka akses penuh.
+              </p>
+              <button type="button" class="btn btn-danger btn-sm fw-semibold" data-open-upgrade>
+                <i class="bi bi-arrow-up-circle me-1"></i> Upgrade Membership
+              </button>
             `;
             pane.prepend(overlay);
           } else if (!locked && overlay) {
