@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Daftar - Rangers Camp &amp; Boxing Gym</title>
+  <title>Sign Up - ALBOXING CAMP🥊</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
   <style>
@@ -20,7 +20,7 @@
       content: "";
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.65);
+      background: rgba(15, 23, 42, 0.72);
       z-index: 0;
     }
 
@@ -55,56 +55,68 @@
           <div class="card-body p-4">
             <div class="text-center mb-4">
               <div class="fw-bold fs-4">
-                <i class="bi bi-activity text-danger me-1"></i>Rangers Camp &amp; Boxing Gym &#x1f94a;
+                <i class="bi bi-activity text-danger me-1"></i>ALBOXING CAMP &#x1f94a;
               </div>
-              <p class="text-muted small mb-0">Buat akun member baru</p>
+              <p class="text-muted small mb-0">Create your member account &amp; choose a plan</p>
             </div>
 
             <div id="alerts"></div>
 
             <form id="register-form" novalidate>
               <div class="mb-3">
-                <label for="nama" class="form-label small fw-medium">Nama Lengkap</label>
-                <input type="text" id="nama" name="nama" class="form-control" placeholder="Nama lengkap kamu" required>
-                <div class="invalid-feedback" id="err-nama">Nama wajib diisi.</div>
+                <label for="nama" class="form-label small fw-medium">Full Name</label>
+                <input type="text" id="nama" name="nama" class="form-control" placeholder="Your full name" required>
+                <div class="invalid-feedback" id="err-nama">Full name is required.</div>
               </div>
 
               <div class="mb-3">
                 <label for="email" class="form-label small fw-medium">Email</label>
-                <input type="email" id="email" name="email" class="form-control" placeholder="nama@email.com" required>
-                <div class="invalid-feedback" id="err-email">Masukkan email yang valid.</div>
+                <input type="email" id="email" name="email" class="form-control" placeholder="name@email.com" required>
+                <div class="invalid-feedback" id="err-email">Please enter a valid email.</div>
               </div>
 
               <div class="mb-3">
-                <label for="no_hp" class="form-label small fw-medium">No. WhatsApp / HP</label>
+                <label for="no_hp" class="form-label small fw-medium">WhatsApp / Phone</label>
                 <input type="tel" id="no_hp" name="no_hp" class="form-control" placeholder="08xxxxxxxxxx" required>
-                <div class="invalid-feedback" id="err-hp">Nomor HP wajib diisi.</div>
+                <div class="invalid-feedback" id="err-hp">Phone number is required.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="membership_tier" class="form-label small fw-semibold">Membership Tier</label>
+                <select id="membership_tier" name="membership_tier" class="form-select" required>
+                  <option value="Daily Pass (1-Day)">Daily Pass — 1-Day Drop-In</option>
+                  <option value="Weekly Pass (7-Day)">Weekly Pass — 7-Day Access</option>
+                  <option value="Monthly Basic" selected>Monthly Basic — Standard Monthly</option>
+                  <option value="Annual VIP (12-Month)">Annual VIP — 12-Month Priority</option>
+                  <option value="VIP Camp All-Access">VIP Camp All-Access — Full Ring &amp; Sparring</option>
+                </select>
+                <div class="form-text" id="tier-benefits">Standard monthly membership with regular class booking.</div>
               </div>
 
               <div class="mb-3">
                 <label for="password" class="form-label small fw-medium">Password</label>
-                <input type="password" id="password" name="password" class="form-control" placeholder="Minimal 6 karakter" minlength="6" required>
-                <div class="invalid-feedback" id="err-password">Password minimal 6 karakter.</div>
+                <input type="password" id="password" name="password" class="form-control" placeholder="At least 6 characters" minlength="6" required>
+                <div class="invalid-feedback" id="err-password">Password must be at least 6 characters.</div>
               </div>
 
               <div class="mb-4">
-                <label for="confirm_password" class="form-label small fw-medium">Konfirmasi Password</label>
-                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Ulangi password" required>
-                <div class="invalid-feedback" id="err-confirm">Konfirmasi password tidak cocok.</div>
+                <label for="confirm_password" class="form-label small fw-medium">Confirm Password</label>
+                <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="Repeat password" required>
+                <div class="invalid-feedback" id="err-confirm">Passwords do not match.</div>
               </div>
 
               <button type="submit" class="btn btn-danger w-100 fw-semibold py-2">
-                Daftar Sekarang
+                Create Account
               </button>
             </form>
 
             <div class="register-link">
-              Sudah punya akun? <a href="login.html">Masuk di sini</a>
+              Already have an account? <a href="login.html">Sign in here</a>
             </div>
 
             <div class="text-center mt-3">
               <a href="index.html" class="small text-decoration-none text-muted">
-                &larr; Kembali ke Frontpage
+                &larr; Back to Frontpage
               </a>
             </div>
           </div>
@@ -115,10 +127,32 @@
 
   <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
   <script src="js/app.js"></script>
-   <script>
+  <script>
     (function () {
       const form = document.getElementById('register-form');
       const alerts = document.getElementById('alerts');
+      const tierSelect = document.getElementById('membership_tier');
+      const benefitsEl = document.getElementById('tier-benefits');
+
+      const benefits = {
+        'Daily Pass (1-Day)': 'Single-day entry for bag work, conditioning, and open ring.',
+        'Weekly Pass (7-Day)': 'Seven consecutive days of gym & scheduled group sessions.',
+        'Monthly Basic': 'Standard monthly membership with regular class booking.',
+        'Annual VIP (12-Month)': 'Best-value yearly plan with priority ring slots & perks.',
+        'VIP Camp All-Access': 'Unlimited classes, sparring eligibility, locker priority & VIP camp access.'
+      };
+
+      function syncTierPreview() {
+        if (!tierSelect) return;
+        const val = tierSelect.value;
+        if (benefitsEl) benefitsEl.textContent = benefits[val] || '';
+        localStorage.setItem('alboxing_selected_tier', val);
+      }
+
+      if (tierSelect) {
+        tierSelect.addEventListener('change', syncTierPreview);
+        syncTierPreview();
+      }
 
       function readList(key) {
         try {
@@ -153,6 +187,7 @@
         const namaVal = nama.value.trim();
         const emailVal = email.value.trim().toLowerCase();
         const hpVal = noHp.value.trim();
+        const tierVal = tierSelect ? tierSelect.value : 'Monthly Basic';
 
         if (!namaVal) {
           nama.classList.add('is-invalid');
@@ -184,7 +219,7 @@
         const sudahAda = existingUsers.some((u) => String(u.email || '').toLowerCase() === emailVal);
         if (sudahAda) {
           email.classList.add('is-invalid');
-          document.getElementById('err-email').textContent = 'Email sudah terdaftar.';
+          document.getElementById('err-email').textContent = 'Email is already registered.';
           return;
         }
 
@@ -199,33 +234,38 @@
           nama_member: namaVal,
           email: emailVal,
           no_hp: hpVal,
-          paket_membership: 'Monthly Basic',
+          paket_membership: tierVal,
           created_at: now,
           updated_at: now
         });
         localStorage.setItem('gym_member_gym', JSON.stringify(members));
 
+        const tierMap = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}');
+        tierMap[emailVal] = tierVal;
+        localStorage.setItem('alboxing_user_tiers', JSON.stringify(tierMap));
+        localStorage.setItem('alboxing_selected_tier', tierVal);
+
         const nextUserId = existingUsers.reduce((mx, u) => Math.max(mx, Number(u.id) || 0), 0) + 1;
-        // Simulasi lokal untuk GitHub Pages (tanpa backend).
         existingUsers.push({
           id: nextUserId,
           member_id: nextMemberId,
           nama: namaVal,
           email: emailVal,
           password: password.value,
-          role: 'member'
+          role: 'member',
+          membership_tier: tierVal
         });
         localStorage.setItem('gym_users_auth', JSON.stringify(existingUsers));
 
         alerts.innerHTML = `
           <div class="alert alert-success py-2 small" role="alert">
-            Akun berhasil dibuat (${kodeMember}). Silakan <a href="login.html" class="alert-link">masuk di sini</a>.
+            Account created (${kodeMember}) with <strong>${tierVal}</strong>. Please <a href="login.html" class="alert-link">sign in here</a>.
           </div>
         `;
         form.reset();
+        syncTierPreview();
       });
     })();
   </script>
-
 </body>
 </html>
