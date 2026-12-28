@@ -3,177 +3,639 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tambah Jadwal Trainer - ALBOXING CAMP🥊</title>
+  <title>Dashboard Member - ALBOXING CAMP</title>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <style>
     :root {
-      --ember-bg: #080709;
-      --ember-panel: #120e11;
-      --ember-crimson: #b91c1c;
-      --ember-accent: #ef4444;
-      --ember-border: rgba(239, 68, 68, 0.35);
+      --bg-abyss: #09080b;
+      --bg-sidebar: #0e0d11;
+      --bg-card: #151014;
+      --bg-card-soft: #1a1217;
+      --ember-crimson: #9e1b1e;
+      --ember-bright: #e03a3e;
+      --border-ember: rgba(224, 58, 62, 0.34);
+      --text-bone: #f3efe9;
+      --text-muted: #9f9a9e;
     }
+
+    * { box-sizing: border-box; }
 
     body {
-      background: transparent !important;
-      color: #f3f4f6 !important;
+      margin: 0;
       min-height: 100vh;
-      position: relative;
+      background:
+        radial-gradient(circle at 75% 8%, rgba(158, 27, 30, 0.24), transparent 42%),
+        var(--bg-abyss);
+      color: var(--text-bone);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
     }
 
-    .video-bg-wrap {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      overflow: hidden;
-      pointer-events: none;
-      background: var(--ember-bg);
+    .font-display {
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
-    .video-bg {
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .portal-shell {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 248px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 1.25rem 0.75rem;
+    }
+
+    .sidebar-section {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.14em;
+      color: var(--text-muted);
+      padding: 0.9rem 0.75rem 0.4rem;
+      text-transform: uppercase;
+    }
+
+    .nav-item-btn {
       width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: brightness(0.65) contrast(1.05);
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #d6d1d5;
+      padding: 0.58rem 0.75rem;
+      border-radius: 4px;
+      font-size: 0.88rem;
+      text-align: left;
+      text-decoration: none;
+      margin-bottom: 0.2rem;
+      cursor: pointer;
     }
 
-    .video-bg-overlay {
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(circle at center, rgba(15, 10, 12, 0.35), rgba(8, 6, 8, 0.78));
+    .nav-item-btn:hover,
+    .nav-item-btn.active {
+      background: rgba(158, 27, 30, 0.25);
+      border-color: rgba(224, 58, 62, 0.45);
+      color: #fff;
     }
 
-    main.container {
+    .main-area {
+      flex: 1;
+      min-width: 0;
+      padding: 1.5rem 1.75rem 3rem;
+    }
+
+    .hero-banner {
       position: relative;
-      z-index: 1;
+      border: 1px solid var(--border-ember);
+      border-radius: 6px;
+      overflow: hidden;
+      background:
+        linear-gradient(90deg, rgba(12, 10, 13, 0.92) 0%, rgba(12, 10, 13, 0.72) 55%, rgba(12, 10, 13, 0.88) 100%),
+        url('images/bg-camp.png.jpeg') center/cover no-repeat;
+      padding: 1.4rem 1.5rem;
     }
 
-    .ember-card {
-      background: rgba(18, 14, 17, 0.78);
-      border: 1px solid var(--ember-border);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-    }
-
-    .ember-kicker {
+    .tag-label {
+      font-family: 'JetBrains Mono', monospace;
       font-size: 0.72rem;
       letter-spacing: 0.16em;
+      color: #ff6b6e;
       text-transform: uppercase;
-      color: #f87171;
-      font-weight: 700;
     }
 
-    .form-control,
-    .form-select {
-      background: rgba(13, 10, 12, 0.85) !important;
-      color: #f3f4f6 !important;
-      border-color: rgba(255, 255, 255, 0.16) !important;
+    .btn-ember {
+      background: linear-gradient(180deg, #c6282c 0%, #871619 100%);
+      border: 1px solid #e44448;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .btn-ember:hover {
+      background: linear-gradient(180deg, #dc3236 0%, #9b1c1f 100%);
+      color: #fff;
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(224, 58, 62, 0.25);
+      border-radius: 6px;
+      padding: 1rem 1.1rem;
+      height: 100%;
+    }
+
+    .kpi-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .tab-pill-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin: 1.25rem 0;
+    }
+
+    .tab-pill {
+      background: var(--bg-card);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #d6d1d5;
+      padding: 0.48rem 0.95rem;
+      border-radius: 4px;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+
+    .tab-pill.active {
+      background: var(--ember-crimson);
+      border-color: #e44448;
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .panel-box {
+      background: var(--bg-card);
+      border: 1px solid rgba(224, 58, 62, 0.28);
+      border-radius: 6px;
+      padding: 1.35rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 2.5rem 1rem;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 991.98px) {
+      .portal-shell { flex-direction: column; }
+      .sidebar { width: 100%; border-right: none; border-bottom: 1px solid rgba(255,255,255,0.08); }
     }
   </style>
 </head>
 <body>
-  <div class="video-bg-wrap" aria-hidden="true">
-    <video class="video-bg" autoplay muted loop playsinline preload="metadata">
-      <source src="images/videos.ring-bg.mp4" type="video/mp4">
-    </video>
-    <div class="video-bg-overlay"></div>
+  <div class="portal-shell">
+    <aside class="sidebar">
+      <div class="sidebar-section">Member Navigation</div>
+      <button type="button" class="nav-item-btn active" data-tab="bookings">
+        <i class="bi bi-speedometer2"></i> Member Dashboard
+      </button>
+      <a href="jadwal.html" class="nav-item-btn">
+        <i class="bi bi-calendar3"></i> Classes & Ring
+      </a>
+      <button type="button" class="nav-item-btn" data-bs-toggle="modal" data-bs-target="#timerModal">
+        <i class="bi bi-stopwatch"></i> Round Timer
+      </button>
+      <a href="daftar.html" class="nav-item-btn">
+        <i class="bi bi-arrow-up-circle"></i> Upgrade Membership
+      </a>
+      <a href="login.html" class="nav-item-btn">
+        <i class="bi bi-person-plus"></i> Sign Up / Account
+      </a>
+
+      <div class="sidebar-section">Training Suite</div>
+      <button type="button" class="nav-item-btn" data-tab="bookings">
+        <i class="bi bi-journal-check"></i> My Bookings
+      </button>
+      <button type="button" class="nav-item-btn" data-tab="logs">
+        <i class="bi bi-activity"></i> Training & Sparring Log
+      </button>
+      <button type="button" class="nav-item-btn" data-tab="weight">
+        <i class="bi bi-graph-up"></i> Weight & Boxing Class
+      </button>
+      <button type="button" class="nav-item-btn" data-tab="gear">
+        <i class="bi bi-bag-check"></i> Gear Checklist
+      </button>
+      <button type="button" class="nav-item-btn" data-tab="profile">
+        <i class="bi bi-person-badge"></i> Camp Info & Profile
+      </button>
+    </aside>
+
+    <main class="main-area">
+      <section class="hero-banner mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+          <div>
+            <div class="tag-label mb-1">ALBOXING CAMP🥊 // MEMBER PORTAL</div>
+            <h1 class="font-display fs-2 mb-1" style="max-width: 720px;">
+              “To be a champ you have to believe in yourself when no one else will.”
+            </h1>
+            <div class="small text-light opacity-75" id="welcome-line">
+              Welcome, YUI (Annual VIP (12-Month)) — all camp tools are in the sidebar and tabs.
+            </div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <a href="jadwal.html" class="btn btn-ember btn-sm px-3 py-2">Schedule & Booking</a>
+            <button type="button" class="btn btn-outline-light btn-sm px-3 py-2" data-bs-toggle="modal" data-bs-target="#timerModal">
+              Round Timer
+            </button>
+            <button type="button" class="btn btn-outline-secondary btn-sm px-3 py-2 text-light" id="btn-logout">
+              Logout
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section class="row g-3 mb-2">
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card">
+            <div class="kpi-title">Active Member</div>
+            <div class="fs-4 font-display mt-1" id="kpi-member-name">YUI</div>
+            <div class="small text-secondary font-mono-code" id="kpi-member-id">MBR-008</div>
+            <div class="small text-danger mt-1" id="kpi-plan">Annual VIP (12-Month)</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card">
+            <div class="kpi-title">Active Bookings</div>
+            <div class="fs-4 font-display mt-1" id="kpi-bookings">0</div>
+            <div class="small text-secondary">Synced with jadwal.html</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card">
+            <div class="kpi-title">Training Sessions</div>
+            <div class="fs-4 font-display mt-1" id="kpi-sessions">0</div>
+            <div class="small text-secondary" id="kpi-rounds">0 rounds logged</div>
+          </div>
+        </div>
+        <div class="col-6 col-lg-3">
+          <div class="kpi-card">
+            <div class="kpi-title">Weight Class</div>
+            <div class="fs-6 fw-semibold mt-2" id="kpi-weight">Set in Weight tab</div>
+            <div class="small text-secondary" id="kpi-target">Target belum diatur</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="tab-pill-bar" role="tablist">
+        <button type="button" class="tab-pill active" data-tab="bookings">My Bookings</button>
+        <button type="button" class="tab-pill" data-tab="logs">Training & Sparring Log</button>
+        <button type="button" class="tab-pill" data-tab="weight">Weight & Target</button>
+        <button type="button" class="tab-pill" data-tab="gear">Gear Checklist</button>
+        <button type="button" class="tab-pill" data-tab="profile">Camp Info & Profile</button>
+      </div>
+
+      <!-- TAB 1: BOOKINGS -->
+      <section class="panel-box tab-panel" id="panel-bookings">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <div class="tag-label">Sync // LocalStorage</div>
+            <h2 class="font-display fs-4 mb-0">My Class Bookings</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#bookingModal">
+            + Book New Class
+          </button>
+        </div>
+        <div id="bookings-list"></div>
+      </section>
+
+      <!-- TAB 2: LOGS -->
+      <section class="panel-box tab-panel d-none" id="panel-logs">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <div>
+            <div class="tag-label">Session Tracker</div>
+            <h2 class="font-display fs-4 mb-0">Training & Sparring Log</h2>
+          </div>
+          <button type="button" class="btn btn-sm btn-ember" data-bs-toggle="modal" data-bs-target="#logModal">
+            + Log Session
+          </button>
+        </div>
+        <div id="logs-list"></div>
+      </section>
+
+      <!-- TAB 3: WEIGHT -->
+      <section class="panel-box tab-panel d-none" id="panel-weight">
+        <div class="tag-label">Division</div>
+        <h2 class="font-display fs-4 mb-3">Weight & Target</h2>
+        <form id="weight-form" class="row g-3" style="max-width: 540px;">
+          <div class="col-sm-6">
+            <label class="form-label small text-secondary">Berat Saat Ini (kg)</label>
+            <input type="number" step="0.1" class="form-control bg-black text-light border-secondary" id="weight-current" placeholder="Contoh: 66.5">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small text-secondary">Target Kelas / Berat</label>
+            <input type="text" class="form-control bg-black text-light border-secondary" id="weight-target" placeholder="Contoh: Welterweight 67 kg">
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-ember btn-sm px-4">Simpan Target</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- TAB 4: GEAR -->
+      <section class="panel-box tab-panel d-none" id="panel-gear">
+        <div class="tag-label">Fight Bag</div>
+        <h2 class="font-display fs-4 mb-3">Gear Checklist</h2>
+        <div id="gear-list" class="d-flex flex-column gap-2"></div>
+      </section>
+
+      <!-- TAB 5: PROFILE -->
+      <section class="panel-box tab-panel d-none" id="panel-profile">
+        <div class="tag-label">Member Account</div>
+        <h2 class="font-display fs-4 mb-3">Camp Info & Profile</h2>
+        <form id="profile-form" class="row g-3" style="max-width: 560px;">
+          <div class="col-sm-6">
+            <label class="form-label small text-secondary">Nama Member</label>
+            <input type="text" class="form-control bg-black text-light border-secondary" id="prof-name" value="YUI">
+          </div>
+          <div class="col-sm-6">
+            <label class="form-label small text-secondary">Member ID</label>
+            <input type="text" class="form-control bg-black text-light border-secondary" id="prof-id" value="MBR-008">
+          </div>
+          <div class="col-12">
+            <label class="form-label small text-secondary">Paket Membership</label>
+            <input type="text" class="form-control bg-black text-light border-secondary" id="prof-plan" value="Annual VIP (12-Month)">
+          </div>
+          <div class="col-12">
+            <button type="submit" class="btn btn-ember btn-sm px-4">Update Profil</button>
+          </div>
+        </form>
+      </section>
+    </main>
   </div>
 
-  <main class="container py-4" style="max-width:760px;">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-      <div>
-        <div class="ember-kicker">ALBOXING CAMP🥊 // ADMIN</div>
-        <h1 class="h4 text-white mb-0">Tambah Jadwal Trainer</h1>
+  <!-- Modal Book Class -->
+  <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title font-display">Book New Class</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <form id="booking-form">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small">Kelas / Sesi</label>
+              <input type="text" class="form-control bg-black text-light border-secondary" id="bk-class" placeholder="Heavy Bag & Sparring" required>
+            </div>
+            <div class="row g-2">
+              <div class="col-6">
+                <label class="form-label small">Hari</label>
+                <input type="text" class="form-control bg-black text-light border-secondary" id="bk-day" placeholder="Senin" required>
+              </div>
+              <div class="col-6">
+                <label class="form-label small">Jam</label>
+                <input type="text" class="form-control bg-black text-light border-secondary" id="bk-time" placeholder="18:00 - 19:30" required>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-ember btn-sm">Simpan Booking</button>
+          </div>
+        </form>
       </div>
-      <a href="index.html" class="btn btn-outline-light btn-sm"><i class="bi bi-arrow-left me-1"></i>Kembali</a>
     </div>
+  </div>
 
-    <div id="alert-box"></div>
-
-    <div class="ember-card p-3 p-md-4">
-      <form id="jadwal-form" class="row g-3">
-        <div class="col-md-6">
-          <label class="form-label small text-secondary">Nama Trainer</label>
-          <input type="text" id="j-trainer" class="form-control form-control-sm" value="Coach Fahmi Albobotoh" required>
+  <!-- Modal Log Session -->
+  <div class="modal fade" id="logModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content bg-dark text-light border-secondary">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title font-display">Log Training / Sparring</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
         </div>
-        <div class="col-md-6">
-          <label class="form-label small text-secondary">Hari</label>
-          <select id="j-hari" class="form-select form-select-sm" required>
-            <option selected>Senin</option>
-            <option>Selasa</option>
-            <option>Rabu</option>
-            <option>Kamis</option>
-            <option>Jumat</option>
-            <option>Sabtu</option>
-            <option>Minggu</option>
-          </select>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label small text-secondary">Jam</label>
-          <input type="text" id="j-jam" class="form-control form-control-sm" value="18:00 - 19:30" required>
-        </div>
-        <div class="col-md-6">
-          <label class="form-label small text-secondary">Kelas / Sesi</label>
-          <input type="text" id="j-kelas" class="form-control form-control-sm" placeholder="Contoh: Heavy Bag & Sparring" required>
-        </div>
-        <div class="col-12 d-flex flex-wrap gap-2">
-          <button type="submit" class="btn btn-danger btn-sm fw-semibold">+ Simpan Jadwal</button>
-          <a href="jadwal.html" class="btn btn-outline-light btn-sm">Lihat Jadwal Trainer</a>
-        </div>
-      </form>
+        <form id="log-form">
+          <div class="modal-body">
+            <div class="mb-3">
+              <label class="form-label small">Catatan Sesi</label>
+              <input type="text" class="form-control bg-black text-light border-secondary" id="lg-title" placeholder="Technical sparring 6 rounds" required>
+            </div>
+            <div class="mb-2">
+              <label class="form-label small">Jumlah Ronde</label>
+              <input type="number" min="1" class="form-control bg-black text-light border-secondary" id="lg-rounds" value="3" required>
+            </div>
+          </div>
+          <div class="modal-footer border-secondary">
+            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Batal</button>
+            <button type="submit" class="btn btn-ember btn-sm">Simpan Log</button>
+          </div>
+        </form>
+      </div>
     </div>
-  </main>
+  </div>
 
+  <!-- Modal Round Timer -->
+  <div class="modal fade" id="timerModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content bg-dark text-light border-secondary text-center">
+        <div class="modal-header border-secondary">
+          <h5 class="modal-title font-display w-100">Round Timer (3:00)</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body py-4">
+          <div class="display-4 font-mono-code mb-3" id="timer-display">03:00</div>
+          <div class="d-flex justify-content-center gap-2">
+            <button type="button" class="btn btn-ember btn-sm" id="timer-start">Start</button>
+            <button type="button" class="btn btn-outline-light btn-sm" id="timer-reset">Reset</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
   <script>
     (function () {
-      var alertBox = document.getElementById('alert-box');
-      var form = document.getElementById('jadwal-form');
-      var storageKeys = ['alboxing_jadwal_trainer', 'gym_jadwal_trainer', 'jadwal_trainer'];
+      const KEYS = {
+        profile: 'alboxing_member_profile',
+        bookings: 'alboxing_member_bookings',
+        logs: 'alboxing_member_logs',
+        weight: 'alboxing_member_weight',
+        gear: 'alboxing_member_gear'
+      };
 
-      function showAlert(msg, type) {
-        alertBox.innerHTML = '<div class="alert alert-' + (type || 'info') + ' py-2 small">' + msg + '</div>';
+      const defaultGear = [
+        { id: 'gloves', label: 'Boxing Gloves (14oz / 16oz)', checked: false },
+        { id: 'wraps', label: 'Hand Wraps', checked: false },
+        { id: 'mouthguard', label: 'Mouthguard', checked: false },
+        { id: 'shoes', label: 'Boxing Shoes / Indoor Sneakers', checked: false },
+        { id: 'towel', label: 'Towel & Water Bottle', checked: false }
+      ];
+
+      const read = (k, fallback) => {
+        try { return JSON.parse(localStorage.getItem(k)) ?? fallback; } catch { return fallback; }
+      };
+      const write = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('d-none'));
+        const target = document.getElementById('panel-' + tabName);
+        if (target) target.classList.remove('d-none');
+
+        document.querySelectorAll('.tab-pill').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
+        document.querySelectorAll('.sidebar .nav-item-btn[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === tabName));
       }
 
-      function readSchedules() {
-        for (var i = 0; i < storageKeys.length; i++) {
-          try {
-            var raw = JSON.parse(localStorage.getItem(storageKeys[i]) || 'null');
-            if (Array.isArray(raw)) return raw;
-          } catch (_) {}
-        }
-        return [];
-      }
-
-      function saveSchedules(list) {
-        var serialized = JSON.stringify(list);
-        storageKeys.forEach(function (key) {
-          try { localStorage.setItem(key, serialized); } catch (_) {}
-        });
-      }
-
-      form.addEventListener('submit', function (e) {
-        e.preventDefault();
-        var item = {
-          id: Date.now(),
-          trainer: document.getElementById('j-trainer').value.trim(),
-          hari: document.getElementById('j-hari').value,
-          jam: document.getElementById('j-jam').value.trim(),
-          kelas: document.getElementById('j-kelas').value.trim()
-        };
-
-        var list = readSchedules();
-        list.push(item);
-        saveSchedules(list);
-
-        showAlert(
-          'Jadwal <strong>' + item.kelas + '</strong> (' + item.hari + ', ' + item.jam + ') berhasil disimpan.',
-          'success'
-        );
-        document.getElementById('j-kelas').value = '';
+      document.querySelectorAll('[data-tab]').forEach(el => {
+        el.addEventListener('click', () => switchTab(el.dataset.tab));
       });
+
+      function renderAll() {
+        const prof = read(KEYS.profile, { name: 'YUI', id: 'MBR-008', plan: 'Annual VIP (12-Month)' });
+        const bookings = read(KEYS.bookings, []);
+        const logs = read(KEYS.logs, []);
+        const weight = read(KEYS.weight, { current: '', target: '' });
+        const gear = read(KEYS.gear, defaultGear);
+
+        document.getElementById('kpi-member-name').textContent = prof.name;
+        document.getElementById('kpi-member-id').textContent = prof.id;
+        document.getElementById('kpi-plan').textContent = prof.plan;
+        document.getElementById('welcome-line').textContent =
+          `Welcome, ${prof.name} (${prof.plan}) — all camp tools are in the sidebar and tabs.`;
+        document.getElementById('prof-name').value = prof.name;
+        document.getElementById('prof-id').value = prof.id;
+        document.getElementById('prof-plan').value = prof.plan;
+
+        document.getElementById('kpi-bookings').textContent = bookings.length;
+        const bkWrap = document.getElementById('bookings-list');
+        if (!bookings.length) {
+          bkWrap.innerHTML = `
+            <div class="empty-state">
+              <i class="bi bi-calendar-plus fs-2 text-danger d-block mb-2"></i>
+              <div class="fw-semibold text-light">No active class bookings yet</div>
+              <div class="small mb-3">Book a bag work, mitt, or sparring session to sync it here.</div>
+              <a href="jadwal.html" class="btn btn-outline-danger btn-sm">Open Schedule</a>
+            </div>`;
+        } else {
+          bkWrap.innerHTML = bookings.map((b, i) => `
+            <div class="d-flex justify-content-between align-items-center border border-secondary border-opacity-25 rounded p-2 mb-2">
+              <div>
+                <div class="fw-semibold">${b.className}</div>
+                <div class="small text-secondary">${b.day} • ${b.time}</div>
+              </div>
+              <button class="btn btn-sm btn-outline-secondary" data-del-bk="${i}">Hapus</button>
+            </div>`).join('');
+        }
+
+        const totalRounds = logs.reduce((acc, item) => acc + Number(item.rounds || 0), 0);
+        document.getElementById('kpi-sessions').textContent = logs.length;
+        document.getElementById('kpi-rounds').textContent = `${totalRounds} rounds logged`;
+        const lgWrap = document.getElementById('logs-list');
+        if (!logs.length) {
+          lgWrap.innerHTML = '<div class="empty-state">Belum ada catatan sesi latihan atau sparring.</div>';
+        } else {
+          lgWrap.innerHTML = logs.map(l => `
+            <div class="border border-secondary border-opacity-25 rounded p-2 mb-2 d-flex justify-content-between">
+              <span>${l.title}</span>
+              <span class="font-mono-code text-danger">${l.rounds} rounds</span>
+            </div>`).join('');
+        }
+
+        document.getElementById('weight-current').value = weight.current || '';
+        document.getElementById('weight-target').value = weight.target || '';
+        document.getElementById('kpi-weight').textContent = weight.current ? `${weight.current} kg` : 'Set in Weight tab';
+        document.getElementById('kpi-target').textContent = weight.target || 'Target belum diatur';
+
+        const gearWrap = document.getElementById('gear-list');
+        gearWrap.innerHTML = gear.map((g, i) => `
+          <label class="form-check border border-secondary border-opacity-25 rounded p-2 ps-5">
+            <input class="form-check-input" type="checkbox" data-gear="${i}" ${g.checked ? 'checked' : ''}>
+            <span class="form-check-label">${g.label}</span>
+          </label>`).join('');
+      }
+
+      document.getElementById('booking-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const bookings = read(KEYS.bookings, []);
+        bookings.push({
+          className: document.getElementById('bk-class').value.trim(),
+          day: document.getElementById('bk-day').value.trim(),
+          time: document.getElementById('bk-time').value.trim()
+        });
+        write(KEYS.bookings, bookings);
+        e.target.reset();
+        bootstrap.Modal.getInstance(document.getElementById('bookingModal'))?.hide();
+        renderAll();
+      });
+
+      document.getElementById('bookings-list').addEventListener('click', e => {
+        const idx = e.target.dataset.delBk;
+        if (idx === undefined) return;
+        const bookings = read(KEYS.bookings, []);
+        bookings.splice(Number(idx), 1);
+        write(KEYS.bookings, bookings);
+        renderAll();
+      });
+
+      document.getElementById('log-form').addEventListener('submit', e => {
+        e.preventDefault();
+        const logs = read(KEYS.logs, []);
+        logs.unshift({
+          title: document.getElementById('lg-title').value.trim(),
+          rounds: Number(document.getElementById('lg-rounds').value || 1)
+        });
+        write(KEYS.logs, logs);
+        e.target.reset();
+        bootstrap.Modal.getInstance(document.getElementById('logModal'))?.hide();
+        renderAll();
+      });
+
+      document.getElementById('weight-form').addEventListener('submit', e => {
+        e.preventDefault();
+        write(KEYS.weight, {
+          current: document.getElementById('weight-current').value.trim(),
+          target: document.getElementById('weight-target').value.trim()
+        });
+        renderAll();
+      });
+
+      document.getElementById('gear-list').addEventListener('change', e => {
+        const idx = e.target.dataset.gear;
+        if (idx === undefined) return;
+        const gear = read(KEYS.gear, defaultGear);
+        gear[Number(idx)].checked = e.target.checked;
+        write(KEYS.gear, gear);
+      });
+
+      document.getElementById('profile-form').addEventListener('submit', e => {
+        e.preventDefault();
+        write(KEYS.profile, {
+          name: document.getElementById('prof-name').value.trim() || 'YUI',
+          id: document.getElementById('prof-id').value.trim() || 'MBR-008',
+          plan: document.getElementById('prof-plan').value.trim() || 'Annual VIP (12-Month)'
+        });
+        renderAll();
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        localStorage.removeItem('gym_session');
+        localStorage.removeItem('session');
+        window.location.href = 'login.html';
+      });
+
+      let remaining = 180;
+      let interval = null;
+      const fmt = s => `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      const display = document.getElementById('timer-display');
+      document.getElementById('timer-start').addEventListener('click', () => {
+        if (interval) { clearInterval(interval); interval = null; return; }
+        interval = setInterval(() => {
+          remaining = remaining > 0 ? remaining - 1 : 180;
+          display.textContent = fmt(remaining);
+        }, 1000);
+      });
+      document.getElementById('timer-reset').addEventListener('click', () => {
+        clearInterval(interval); interval = null; remaining = 180; display.textContent = '03:00';
+      });
+
+      renderAll();
     })();
   </script>
-  <script src="js/alboxing-sound.js"></script>
 </body>
 </html>
