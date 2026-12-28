@@ -234,18 +234,17 @@
             </button>
           </div>
         `;
-      }
 
-      document.addEventListener('click', (e) => {
-        if (!e.target.closest('#btn-daftar-free-ok')) return;
-        freeConfirmed = true;
-        renderPaymentJokeBox();
-        if (typeof form.requestSubmit === 'function') {
-          form.requestSubmit();
-        } else {
-          form.submit();
-        }
-      });
+        document.getElementById('btn-daftar-free-ok')?.addEventListener('click', () => {
+          freeConfirmed = true;
+          renderPaymentJokeBox();
+          if (typeof form.requestSubmit === 'function') {
+            form.requestSubmit();
+          } else {
+            form.submit();
+          }
+        });
+      }
 
       if (paymentSelect) {
         paymentSelect.addEventListener('change', () => {
@@ -396,5 +395,4 @@
       });
     })();
   </script>
-</body>
-</html>
+bikinin lagi dong pake code ini
