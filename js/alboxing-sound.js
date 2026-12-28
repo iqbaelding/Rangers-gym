@@ -8,10 +8,16 @@
   audio.preload = "auto";
   audio.loop = true;
   audio.volume = 0.65;
+  audio.playsInline = true;
 
   let ctx = null;
   let muted = localStorage.getItem(MUTE_KEY) === "1";
-  let unlocked = false;
+  let audioBroken = false;
+  let playingLock = false;
+
+  audio.addEventListener("error", () => {
+    audioBroken = true;
+  });
 
   function getAudioCtx() {
     if (muted) return null;
@@ -55,13 +61,22 @@
   audio.addEventListener("loadedmetadata", restoreTimeOnce, { once: true });
 
   async function playAudio() {
-    if (muted) return false;
+    if (muted || playingLock) return false;
+    playingLock = true;
+    getAudioCtx();
     restoreTimeOnce();
+
     try {
+      audio.load();
       await audio.play();
+      audioBroken = false;
       localStorage.setItem(STORAGE_KEY, "1");
+      playingLock = false;
       return true;
     } catch (_) {
+      playingLock = false;
+      // Fallback bunyi singkat biar user tetap dapat feedback audio di HP
+      tone(523.25, 0.12, "triangle", 0.08, 0);
       return false;
     }
   }
@@ -82,6 +97,11 @@
     },
     bell() {
       if (muted) return;
+      if (audioBroken) {
+        tone(880, 0.35, "triangle", 0.14, 0);
+        tone(1318.5, 0.55, "sine", 0.12, 0.12);
+        return;
+      }
       const bellAudio = new Audio(AUDIO_SRC);
       bellAudio.volume = 0.85;
       bellAudio.play().catch(() => {
@@ -93,6 +113,7 @@
       tone(220, 0.18, "sawtooth", 0.07);
     },
     isMuted: () => muted,
+    isBroken: () => audioBroken,
     async toggleMute() {
       muted = !muted;
       localStorage.setItem(MUTE_KEY, muted ? "1" : "0");
@@ -110,15 +131,24 @@
 
   window.AlboxingSound = AlboxingSound;
 
-  function unlockOnFirstInteraction() {
-    if (unlocked || muted) return;
-    unlocked = true;
-    getAudioCtx();
-    playAudio();
+  async function tryUnlockFromGesture() {
+    if (muted) return;
+    if (!audio.paused) return;
+    const ok = await playAudio();
+    if (ok) {
+      cleanupGestureListeners();
+    }
   }
 
-  ["pointerdown", "keydown", "touchstart"].forEach((evt) => {
-    window.addEventListener(evt, unlockOnFirstInteraction, { once: true, passive: true });
+  const gestureEvents = ["touchend", "click", "pointerup", "keydown"];
+  function cleanupGestureListeners() {
+    gestureEvents.forEach((evt) => {
+      window.removeEventListener(evt, tryUnlockFromGesture, true);
+    });
+  }
+
+  gestureEvents.forEach((evt) => {
+    window.addEventListener(evt, tryUnlockFromGesture, { capture: true, passive: true });
   });
 
   window.addEventListener("pagehide", saveCurrentTime);
