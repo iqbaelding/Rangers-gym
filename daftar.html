@@ -128,13 +128,22 @@
               <div class="mb-3">
                 <label for="membership_tier" class="form-label small fw-semibold text-light">Membership Tier</label>
                 <select id="membership_tier" name="membership_tier" class="form-select" required>
-                  <option value="Daily Pass (1-Day)">Daily Pass — 1-Day Drop-In</option>
-                  <option value="Weekly Pass (7-Day)">Weekly Pass — 7-Day Access</option>
-                  <option value="Monthly Basic" selected>Monthly Basic — Standard Monthly</option>
-                  <option value="Annual VIP (12-Month)">Annual VIP — 12-Month Priority</option>
-                  <option value="VIP Camp All-Access">VIP Camp All-Access — Full Ring &amp; Sparring</option>
+                  <option value="Daily Pass (1-Day)">Daily Pass — 1-Day Drop-In (Rp50.000)</option>
+                  <option value="Weekly Pass (7-Day)">Weekly Pass — 7-Day Access (Rp175.000)</option>
+                  <option value="Monthly Basic" selected>Monthly Basic — Standard Monthly (Rp300.000)</option>
+                  <option value="Annual VIP (12-Month)">Annual VIP — 12-Month Priority (Rp2.800.000)</option>
+                  <option value="VIP Camp All-Access">VIP Camp All-Access — Full Ring &amp; Sparring (Rp650.000)</option>
                 </select>
-                <div class="form-text" id="tier-benefits">Standard monthly membership with regular class booking.</div>
+                <div class="form-text" id="tier-benefits">Rp300.000 (30 days) — Standard monthly membership with regular class booking.</div>
+              </div>
+
+              <div class="mb-3">
+                <label for="payment_method" class="form-label small fw-semibold text-light">Payment Method</label>
+                <select id="payment_method" name="payment_method" class="form-select">
+                  <option value="Transfer Bank">Bank Transfer</option>
+                  <option value="QRIS">QRIS</option>
+                  <option value="Cash at Camp">Cash at Camp</option>
+                </select>
               </div>
 
               <div class="mb-3">
@@ -176,7 +185,16 @@
       const form = document.getElementById('register-form');
       const alerts = document.getElementById('alerts');
       const tierSelect = document.getElementById('membership_tier');
+      const paymentSelect = document.getElementById('payment_method');
       const benefitsEl = document.getElementById('tier-benefits');
+
+      const TIER_PRICING = {
+        'Daily Pass (1-Day)': { price: 50000, label: 'Rp50.000', days: 1 },
+        'Weekly Pass (7-Day)': { price: 175000, label: 'Rp175.000', days: 7 },
+        'Monthly Basic': { price: 300000, label: 'Rp300.000', days: 30 },
+        'Annual VIP (12-Month)': { price: 2800000, label: 'Rp2.800.000', days: 365 },
+        'VIP Camp All-Access': { price: 650000, label: 'Rp650.000', days: 30 }
+      };
 
       const benefits = {
         'Daily Pass (1-Day)': 'Single-day entry for bag work, conditioning, and open ring.',
@@ -189,7 +207,10 @@
       function syncTierPreview() {
         if (!tierSelect) return;
         const val = tierSelect.value;
-        if (benefitsEl) benefitsEl.textContent = benefits[val] || '';
+        const plan = TIER_PRICING[val] || { price: 300000, label: 'Rp300.000', days: 30 };
+        if (benefitsEl) {
+          benefitsEl.textContent = `${plan.label} (${plan.days} days) — ${benefits[val] || ''}`;
+        }
         localStorage.setItem('alboxing_selected_tier', val);
       }
 
@@ -232,6 +253,8 @@
         const emailVal = email.value.trim().toLowerCase();
         const hpVal = noHp.value.trim();
         const tierVal = tierSelect ? tierSelect.value : 'Monthly Basic';
+        const payMethod = paymentSelect ? paymentSelect.value : 'Transfer Bank';
+        const plan = TIER_PRICING[tierVal] || { price: 300000, label: 'Rp300.000', days: 30 };
 
         if (!namaVal) { nama.classList.add('is-invalid'); valid = false; }
         if (!emailVal || !email.checkValidity()) { email.classList.add('is-invalid'); valid = false; }
@@ -269,6 +292,25 @@
         });
         localStorage.setItem('gym_member_gym', JSON.stringify(members));
 
+        // Save payment record so portal-member.html reflects the chosen tier price
+        const payments = readList('gym_pembayaran');
+        const nextPayId = payments.reduce((mx, p) => Math.max(mx, Number(p.id) || 0), 0) + 1;
+        const expDate = new Date(Date.now() + plan.days * 86400000).toISOString().slice(0, 10);
+
+        payments.push({
+          id: nextPayId,
+          member_id: nextMemberId,
+          kode_member: kodeMember,
+          nama_member: namaVal,
+          paket_membership: tierVal,
+          metode_bayar: payMethod,
+          nominal: plan.price,
+          status: 'Menunggu Pembayaran',
+          tanggal_bayar: now.slice(0, 10),
+          berlaku_sampai: expDate
+        });
+        localStorage.setItem('gym_pembayaran', JSON.stringify(payments));
+
         const tierMap = JSON.parse(localStorage.getItem('alboxing_user_tiers') || '{}');
         tierMap[emailVal] = tierVal;
         localStorage.setItem('alboxing_user_tiers', JSON.stringify(tierMap));
@@ -288,7 +330,8 @@
 
         alerts.innerHTML = `
           <div class="alert alert-success py-2 small" role="alert">
-            Account created (${kodeMember}) with <strong>${tierVal}</strong>. Please <a href="login.html" class="alert-link">sign in here</a>.
+            Account created (${kodeMember}) with <strong>${tierVal}</strong> — ${plan.label} (${payMethod}).<br>
+            Valid until <strong>${expDate}</strong>. Please <a href="login.html" class="alert-link">sign in here</a>.
           </div>
         `;
         form.reset();
