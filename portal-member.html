@@ -11,14 +11,17 @@
     :root {
       --ember-bg: #080709;
       --ember-panel: #120e11;
+      --ember-panel-2: #191216;
       --ember-border: rgba(239, 68, 68, 0.35);
     }
 
     body[data-mode="portal"] {
-      background-color: var(--ember-bg);
-      color: #f3f4f6;
+      background-color: var(--ember-bg) !important;
+      color: #f3f4f6 !important;
+      margin: 0;
     }
 
+    /* Hero Quote Banner */
     .ember-quote-hero {
       position: relative;
       overflow: hidden;
@@ -28,7 +31,7 @@
         radial-gradient(circle at 20% 50%, rgba(220, 38, 38, 0.32), transparent 55%),
         url("images/hero-boxing.jpg") center/cover no-repeat,
         #0d090b;
-      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 32px) 100%, 0 100%);
+      clip-path: polygon(0 0, 100% 0, 100% calc(100% - 16px), calc(100% - 28px) 100%, 0 100%);
     }
 
     .ember-kicker {
@@ -40,30 +43,72 @@
     }
 
     .ember-quote-text {
-      font-size: clamp(1.2rem, 2.5vw, 1.9rem);
+      font-size: clamp(1.2rem, 2.4vw, 1.85rem);
       font-weight: 800;
       line-height: 1.25;
       color: #ffffff;
       text-shadow: 0 2px 20px rgba(0, 0, 0, 0.8);
     }
 
+    /* Sembunyikan topbar/sidebar ganda bawaan layout lama di portal member */
+    body[data-mode="portal"] #app-root > nav,
+    body[data-mode="portal"] #app-root > header,
+    body[data-mode="portal"] #app-root .navbar,
+    body[data-mode="portal"] #app-root .sidebar,
+    body[data-mode="portal"] #app-root aside {
+      display: none !important;
+    }
+
+    body[data-mode="portal"] #app-root .container,
+    body[data-mode="portal"] #app-root .container-fluid,
+    body[data-mode="portal"] #app-root main {
+      max-width: 1180px !important;
+      margin: 0 auto !important;
+      padding-left: 16px !important;
+      padding-right: 16px !important;
+    }
+
+    /* Dark Ember Cards & Tables */
     body[data-mode="portal"] .card,
     body[data-mode="portal"] .bg-white,
-    body[data-mode="portal"] .table {
+    body[data-mode="portal"] .list-group-item {
       background-color: var(--ember-panel) !important;
       color: #f3f4f6 !important;
       border-color: var(--ember-border) !important;
     }
 
+    body[data-mode="portal"] .table,
+    body[data-mode="portal"] .table tbody,
+    body[data-mode="portal"] .table tr,
+    body[data-mode="portal"] .table td {
+      background-color: var(--ember-panel) !important;
+      color: #f3f4f6 !important;
+      border-color: rgba(255, 255, 255, 0.08) !important;
+    }
+
     body[data-mode="portal"] .table thead th,
     body[data-mode="portal"] .table-light {
-      background-color: #1a1114 !important;
+      background-color: var(--ember-panel-2) !important;
       color: #fca5a5 !important;
       border-color: var(--ember-border) !important;
     }
 
-    body[data-mode="portal"] .text-muted {
+    body[data-mode="portal"] .text-muted,
+    body[data-mode="portal"] .text-secondary {
       color: #a1a1aa !important;
+    }
+
+    body[data-mode="portal"] .form-control,
+    body[data-mode="portal"] .form-select {
+      background-color: #0d0a0c !important;
+      color: #f3f4f6 !important;
+      border-color: rgba(255, 255, 255, 0.16) !important;
+    }
+
+    body[data-mode="portal"] .btn-outline-secondary,
+    body[data-mode="portal"] .btn-outline-dark {
+      color: #f3f4f6 !important;
+      border-color: rgba(255, 255, 255, 0.25) !important;
     }
   </style>
 </head>
@@ -87,7 +132,7 @@
 
   <div id="app-root"></div>
 
-  <div class="container my-4" style="max-width: 1080px;">
+  <div class="container my-4" style="max-width: 1180px;">
     <div class="card border-danger" id="member-bookings-panel">
       <div class="card-body">
         <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
@@ -109,33 +154,36 @@
   <script>
     (function () {
       const BRAND = 'ALBOXING CAMP\u{1F94A}';
+      const COACH = 'Coach Fahmi Albobotoh';
 
-      function rebrandPortal() {
+      function cleanPortalDOM() {
         document.title = document.title
           .replace(/IRONPULSE/gi, BRAND)
           .replace(/Rangers camp\s*&\s*Boxing Gym/gi, BRAND);
 
         const root = document.getElementById('app-root');
         if (!root) return;
+
         const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
         const targets = [];
         let node;
         while ((node = walker.nextNode())) {
-          if (/ranger\s*camp\s*&\s*fitness|ironpulse/i.test(node.nodeValue)) {
+          if (/ranger\s*camp\s*&\s*fitness|ironpulse|coach\s*rizky/i.test(node.nodeValue)) {
             targets.push(node);
           }
         }
         targets.forEach((n) => {
           n.nodeValue = n.nodeValue
             .replace(/RANGER CAMP\s*&\s*FITNESS/gi, BRAND)
-            .replace(/IRONPULSE/gi, BRAND);
+            .replace(/IRONPULSE/gi, BRAND)
+            .replace(/Coach\s*Rizky/gi, COACH);
         });
       }
 
-      rebrandPortal();
+      cleanPortalDOM();
       const appRoot = document.getElementById('app-root');
       if (appRoot) {
-        new MutationObserver(rebrandPortal).observe(appRoot, { childList: true, subtree: true });
+        new MutationObserver(cleanPortalDOM).observe(appRoot, { childList: true, subtree: true });
       }
 
       const listEl = document.getElementById('member-bookings-list');
