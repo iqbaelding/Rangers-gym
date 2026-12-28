@@ -517,12 +517,6 @@
     (function () {
       const BRAND = 'ALBOXING CAMP\u{1F94A}';
       const COACH = 'Coach Fahmi Albobotoh';
-      const KEYS = {
-        logs: 'alboxing_training_logs',
-        weight: 'alboxing_weight_profile',
-        gear: 'alboxing_gear_checklist',
-        profile: 'alboxing_member_extra_profile'
-      };
 
       const TIER_CATALOG = [
         { name: 'Daily Pass (1-Day)', price: 50000, days: 1, level: 1, desc: 'Single-day drop-in for bag work & conditioning.' },
@@ -549,7 +543,6 @@
         });
       });
 
-      // Rebrand legacy DOM text
       const appRoot = document.getElementById('app-root');
       function cleanPortalDOM() {
         document.title = document.title.replace(/IRONPULSE|Rangers camp\s*&\s*Boxing Gym/gi, BRAND);
@@ -632,6 +625,54 @@
         return memberTier || tierFromDOM || 'Monthly Basic';
       }
 
+      // Sinkronkan tampilan pembayaran jika portal.js belum menampilkannya
+      function syncPaymentFallback(activeCode, activeName) {
+        if (!appRoot) return;
+        let payments = [];
+        try { payments = JSON.parse(localStorage.getItem('gym_pembayaran') || '[]'); } catch (_) {}
+        if (!Array.isArray(payments) || !payments.length) return;
+
+        const nameLower = String(activeName || '').trim().toLowerCase();
+        const codeUpper = String(activeCode || '').trim().toUpperCase();
+        const matched = payments.filter((p) =>
+          (codeUpper && String(p.kode_member || '').toUpperCase() === codeUpper) ||
+          (memberEmail && String(p.email || '').toLowerCase() === memberEmail) ||
+          (nameLower && String(p.nama_member || '').trim().toLowerCase() === nameLower)
+        );
+        if (!matched.length) return;
+
+        const latest = matched[matched.length - 1];
+        const nominalFmt = `Rp${Number(latest.nominal || 0).toLocaleString('id-ID')}`;
+
+        // Update "Pembayaran Terakhir" jika masih "Belum Ada"
+        appRoot.querySelectorAll('*').forEach((el) => {
+          if (el.children.length === 0 && /^belum ada$/i.test(el.textContent.trim())) {
+            const parentText = el.parentElement?.innerText || '';
+            if (/pembayaran terakhir/i.test(parentText)) {
+              el.textContent = nominalFmt;
+            }
+          }
+        });
+
+        // Update tabel riwayat pembayaran jika masih kosong
+        const table = appRoot.querySelector('table');
+        if (table && /belum ada catatan pembayaran/i.test(table.innerText)) {
+          const tbody = table.querySelector('tbody');
+          if (tbody) {
+            tbody.innerHTML = matched.slice().reverse().map((p) => `
+              <tr>
+                <td>${p.no_invoice || p.invoice || '-'}</td>
+                <td>${p.paket_membership || '-'}</td>
+                <td>Rp${Number(p.nominal || 0).toLocaleString('id-ID')}</td>
+                <td>${p.tanggal_bayar || '-'}</td>
+                <td>${p.berlaku_sampai || '-'}</td>
+                <td><span class="badge text-bg-${/lunas|paid/i.test(p.status) ? 'success' : 'warning'}">${p.status || 'Menunggu'}</span></td>
+              </tr>
+            `).join('');
+          }
+        }
+      }
+
       function syncHeaderAndKPI() {
         cleanPortalDOM();
         const rootText = appRoot?.innerText || '';
@@ -660,11 +701,19 @@
             </div>
           `;
         }
+
+        syncPaymentFallback(activeCode, activeName);
+      }
+
+      let syncTimer = null;
+      function scheduleSync() {
+        clearTimeout(syncTimer);
+        syncTimer = setTimeout(syncHeaderAndKPI, 60);
       }
 
       syncHeaderAndKPI();
       if (appRoot) {
-        new MutationObserver(() => syncHeaderAndKPI()).observe(appRoot, { childList: true, subtree: true });
+        new MutationObserver(scheduleSync).observe(appRoot, { childList: true, subtree: true });
       }
 
       // Upgrade modal logic
